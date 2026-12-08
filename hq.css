@@ -163,3 +163,17 @@ ul.dates em{font-style:normal;color:var(--muted);font-size:.8rem}
 .money th{text-align:right;font-weight:600;color:var(--muted);font-size:.8rem;padding:6px 8px;border-bottom:1px solid var(--line)}
 .money td{padding:6px 8px;border-bottom:1px solid var(--line)}
 .money td.n{text-align:right;font-variant-numeric:tabular-nums}
+
+/* traffic lights */
+.tl{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 6px 1px;vertical-align:middle;flex:none}
+.tl.green{background:#30A46C}.tl.amber{background:#F5A524}.tl.red{background:#E5484D}.tl.grey{background:var(--muted)}
+.res a b .tl{margin-left:0}
+.res a b{display:flex;align-items:center}
+.label em.due,.next em.due{color:#D97706;font-weight:600}
+.label em.late,.next em.late{color:#E5484D;font-weight:600}
+.next em{font-style:normal}
+.note{display:block;font-size:.75rem;color:var(--muted);line-height:1.3;margin-top:2px}
+.res a.has-note{flex-wrap:wrap}.res a.has-note .note{flex-basis:100%;margin-top:0}
+a.chip.svc{text-decoration:none}a.chip.svc:hover{border-color:var(--teal)}
+.chip i.tl{margin:0;width:8px;height:8px}
+.chip i.tl.green{background:#30A46C}.chip i.tl.amber{background:#F5A524}.chip i.tl.red{background:#E5484D}

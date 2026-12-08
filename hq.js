@@ -156,6 +156,28 @@
     if (mo - t.getMonth() < -6) y += 1; else if (mo - t.getMonth() > 6) y -= 1;
     return new Date(y, mo, +m[1], 12);
   }
+
+  // traffic lights: time problems colour the date, other problems get a dot
+  function lateness(s) {
+    if (s.done) return '';
+    var d = stepDate(s); if (!d) return '';
+    var t = new Date(data.today + 'T12:00:00'), n = Math.round((t - d) / 864e5);
+    return n > 2 ? 'late' : n >= 0 ? 'due' : '';
+  }
+  var DOT = { 'Attention': 'amber', 'Broken': 'red', 'Parked': 'grey', 'OK': 'green' };
+  function dot(status, note) {
+    var c = DOT[status]; if (!c) return null;
+    var i = el('i', 'tl ' + c); i.title = status + (note ? ': ' + note : ''); i.setAttribute('aria-label', i.title); i.setAttribute('role', 'img');
+    return i;
+  }
+  function labelFor(s) {
+    var lab = el('span', 'label'), st = el('strong', null, s.title);
+    var dt = (s.status && s.status !== 'OK') ? dot(s.status, s.note) : null; if (dt) st.append(dt);
+    lab.append(st);
+    if (s.when) { var lt = lateness(s), em = el('em', lt || null, s.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')); lab.append(em); }
+    if (dt && s.note) lab.append(el('small', 'note', s.note));
+    return lab;
+  }
   function weekBounds() {
     var t = new Date(data.today + 'T12:00:00'), dow = (t.getDay() + 6) % 7;
     var a = new Date(t); a.setDate(t.getDate() - dow); a.setHours(0, 0, 0, 0);
@@ -226,7 +248,7 @@
       b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!s.done));
       b.style.setProperty('--c', 'var(' + def.color + ')');
       var box = el('span', 'box'); box.append(tick());
-      var lab = el('span', 'label'); lab.append(el('strong', null, s.title)); if (s.when) lab.append(el('em', null, s.when));
+      var lab = labelFor(s);
       b.append(box, lab);
       b.addEventListener('click', function () {
         s.done = !s.done; render();
@@ -282,7 +304,7 @@
     b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!s.done));
     b.style.setProperty('--c', 'var(' + color + ')');
     var box = el('span', 'box'); box.append(tick());
-    var lab = el('span', 'label'); lab.append(el('strong', null, s.title)); if (s.when) lab.append(el('em', null, s.when));
+    var lab = labelFor(s);
     b.append(box, lab);
     b.addEventListener('click', function () {
       s.done = !s.done; render();
@@ -429,7 +451,9 @@
         if (!/^https:\/\//.test(r.url)) return;
         var a = el('a', null); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
         var host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {}
-        a.append(el('b', null, r.title), el('span', null, host));
+        var b = el('b', null, r.title); var dd = dot(r.status || 'OK', r.note); if (dd) b.prepend(dd);
+        a.append(b, el('span', null, host));
+        if (r.note && r.status && r.status !== 'OK') { a.classList.add('has-note'); a.append(el('small', 'note', r.note)); }
         ul.append(a);
       });
       c.append(ul); grid.append(c);
@@ -512,6 +536,16 @@
       chips.append(c);
     });
 
+    var bad = (data.resources || []).filter(function (r) { return r.status === 'Broken' || r.status === 'Attention'; });
+    if (bad.length) {
+      var broken = bad.filter(function (r) { return r.status === 'Broken'; }).length;
+      var sc = el('a', 'chip svc'); sc.href = '#resources';
+      sc.append(el('i', 'tl ' + (broken ? 'red' : 'amber')), document.createTextNode(broken ? broken + ' broken, ' + (bad.length - broken) + ' need attention' : bad.length + ' services need attention'));
+      chips.append(sc);
+    }
+    var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
+    if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
+
     var nav = $('nav'); nav.replaceChildren();
     [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['resources', 'Resources']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
@@ -519,7 +553,7 @@
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
     var nextEl = $('next'); nextEl.replaceChildren();
-    if (nx) nextEl.append(el('small', null, 'Next up'), el('b', null, nx.title), el('span', null, (nx.when ? nx.when + '. ' : '') + 'First 5 minutes only.'));
+    if (nx) nextEl.append(el('small', null, 'Next up'), el('b', null, nx.title), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     else nextEl.append(el('small', null, 'Next up'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     var cl = calendarLine(); if (cl) nextEl.append(cl);
 
