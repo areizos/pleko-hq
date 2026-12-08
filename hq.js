@@ -7,7 +7,8 @@
     request: N8N + 'hq-auth-request',
     verify: N8N + 'hq-auth-verify',
     data: N8N + 'hq-data',
-    update: N8N + 'hq-update'
+    update: N8N + 'hq-update',
+    chat: N8N + 'hq-chat'
   };
   var KEY = 'pleko-hq-session';
   var WIDE = window.matchMedia('(min-width:1100px)');
@@ -499,6 +500,117 @@
     return d;
   }
 
+  /* ---------- chat drawer + mic (talks to n8n "pleko HQ – 5 chat") ---------- */
+  var chatHist = [];
+  function chatOpen(first) {
+    $('chat').hidden = false; document.body.classList.add('chat-open');
+    if (first && !$('chatLog').childElementCount) ask({ quick: 'attention' }, 'What needs me?');
+    setTimeout(function () { $('chatInput').focus(); }, 50);
+  }
+  function chatClose() { $('chat').hidden = true; document.body.classList.remove('chat-open'); }
+  function addMsg(role, text) {
+    var m = el('div', 'msg-' + role, text); $('chatLog').append(m); m.scrollIntoView({ block: 'end' }); return m;
+  }
+  function addCards(cards) {
+    (cards || []).slice(0, 25).forEach(function (c) {
+      var box = el('div', 'ccard');
+      var h = el('div', 'ch'); h.append(el('b', null, c.title || ''));
+      if (c.badge) h.append(el('span', 'badge b-' + String(c.badge).toLowerCase().replace(/[^a-z]/g, ''), c.badge));
+      box.append(h);
+      if (c.meta) box.append(el('small', null, c.meta));
+      if (c.summary) box.append(el('p', null, c.summary));
+      var row = el('div', 'acts');
+      if (c.link && /^https:\/\//.test(c.link)) { var a = el('a', null, (c.linkLabel || 'Open') + ' ↗'); a.href = c.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; row.append(a); }
+      (c.actions || []).forEach(function (ac) {
+        var b = el('button', null, ac.label); b.type = 'button';
+        b.addEventListener('click', function () {
+          row.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+          api(URLS.chat, { auth: true, body: { action: { item: c.id, do: ac.id } } }).then(function (r) {
+            if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
+            if (r.status !== 200) { row.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); toast('Not done. Try again.'); return; }
+            box.classList.add('done'); row.replaceChildren(el('span', 'ok', '✓ ' + (r.body.reply || 'Done.')));
+            load();
+          }).catch(function () { row.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); toast('No connection.'); });
+        });
+        row.append(b);
+      });
+      box.append(row); $('chatLog').append(box);
+    });
+    var last = $('chatLog').lastElementChild; if (last) last.scrollIntoView({ block: 'end' });
+  }
+  function ask(body, label) {
+    if (label) addMsg('user', label);
+    if (body.message) chatHist.push({ role: 'user', text: body.message });
+    var wait = addMsg('assistant', body.audio ? 'Listening back and sorting it…' : '…'); wait.classList.add('wait');
+    if (body.message) body.history = chatHist.slice(-7, -1);
+    api(URLS.chat, { auth: true, body: body }).then(function (r) {
+      wait.remove();
+      if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
+      if (r.status !== 200) { addMsg('assistant', 'That did not work. Try again.'); return; }
+      var t = String(r.body.reply || '').slice(0, 3000);
+      if (t) { addMsg('assistant', t); chatHist.push({ role: 'assistant', text: t }); }
+      addCards(r.body.cards);
+      if (body.audio) load();
+    }).catch(function () { wait.remove(); addMsg('assistant', 'No connection to HQ.'); });
+  }
+  $('chatForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('chatInput').value.trim().slice(0, 500); if (!v) return;
+    $('chatInput').value = ''; ask({ message: v }, v);
+  });
+  $('chatClose').addEventListener('click', chatClose);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('chat').hidden) chatClose(); });
+  document.querySelectorAll('[data-quick]').forEach(function (b) {
+    b.addEventListener('click', function () { ask({ quick: b.getAttribute('data-quick') }, b.textContent); });
+  });
+
+  var rec = null;
+  function micButton() {
+    var b = el('button', 'mic' + (rec ? ' on' : ''), null); b.type = 'button'; b.id = 'micBtn';
+    b.setAttribute('aria-label', rec ? 'Stop recording' : 'Record a voice note'); b.title = b.getAttribute('aria-label');
+    b.append(el('span', null, rec ? '■' : '🎙'));
+    b.addEventListener('click', toggleMic); return b;
+  }
+  function setMicState() { var o = $('micBtn'); if (o) o.replaceWith(micButton()); }
+  function toggleMic() {
+    if (rec) { rec.stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('This browser cannot record.'); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var types = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'];
+      var mime = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '';
+      var r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+      var chunks = [], AC = window.AudioContext || window.webkitAudioContext, ctx = AC ? new AC() : null, an = null, buf = null;
+      if (ctx) { an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); buf = new Float32Array(an.fftSize); }
+      var start = Date.now(), lastLoud = start, heard = false;
+      (function watch() {
+        if (r.state !== 'recording') return;
+        var now = Date.now();
+        if (an) {
+          an.getFloatTimeDomainData(buf); var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+          if (Math.sqrt(sum / buf.length) > 0.02) { heard = true; lastLoud = now; }
+          if (heard && now - lastLoud > 2000) { r.stop(); return; }
+          if (!heard && now - start > 10000) { r.stop(); return; }
+        }
+        if (now - start > 180000) { r.stop(); return; }
+        requestAnimationFrame(watch);
+      })();
+      r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      r.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); }); if (ctx) ctx.close();
+        rec = null; setMicState();
+        var blob = new Blob(chunks, { type: (r.mimeType || mime || 'audio/webm') });
+        if (blob.size < 2000) { toast('I did not hear anything.'); return; }
+        var fr = new FileReader();
+        fr.onload = function () {
+          var data64 = String(fr.result).split(',')[1] || '';
+          chatOpen(false); ask({ audio: { mime: blob.type, data: data64 } }, '🎙 Voice note');
+        };
+        fr.readAsDataURL(blob);
+      };
+      rec = r; r.start(250); setMicState(); toast('Listening… stops when you go quiet.');
+    }).catch(function () { toast('Microphone blocked. Allow it in the address bar.'); });
+  }
+
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
@@ -543,6 +655,7 @@
       sc.append(el('i', 'tl ' + (broken ? 'red' : 'amber')), document.createTextNode(broken ? broken + ' broken, ' + (bad.length - broken) + ' need attention' : bad.length + ' services need attention'));
       chips.append(sc);
     }
+    if (data.inbox) { var ic = el('button', 'chip inbox'); ic.type = 'button'; ic.append(el('i', 'tl amber'), document.createTextNode(data.inbox + ' in your inbox')); ic.addEventListener('click', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); }); chips.append(ic); }
     var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
     if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
@@ -550,6 +663,9 @@
     [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['resources', 'Resources']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
     });
+    var tools = el('span', 'navtools');
+    var cb = el('button', 'chatbtn', '💬 Chat'); cb.type = 'button'; cb.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); });
+    tools.append(cb, micButton()); nav.append(tools);
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
     var nextEl = $('next'); nextEl.replaceChildren();

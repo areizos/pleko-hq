@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#006565">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hq.css?v=5">
+<link rel="stylesheet" href="hq.css?v=6">
 </head>
 <body>
 
@@ -44,7 +44,14 @@
   <div class="foot" id="foot"></div>
 </main>
 
+<aside id="chat" class="chat" hidden aria-label="HQ chat">
+  <header><b>Chat</b><button type="button" id="chatClose" aria-label="Close chat">✕</button></header>
+  <div id="chatLog" class="chatlog" aria-live="polite"></div>
+  <div class="quick"><button type="button" data-quick="attention">What needs me?</button><button type="button" data-quick="emails">Email to-dos</button></div>
+  <form id="chatForm" autocomplete="off"><input id="chatInput" type="text" maxlength="500" placeholder="Ask anything…" aria-label="Message"><button type="submit">Send</button></form>
+</aside>
+
 <div class="toast" id="toast" role="status"></div>
-<script src="hq.js?v=5"></script>
+<script src="hq.js?v=6"></script>
 </body>
 </html>
