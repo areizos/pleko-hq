@@ -637,7 +637,8 @@
   function eveSkip(day) { try { localStorage.setItem(EVE_KEY, day); } catch (e) {} var b = $('eve'); b.hidden = true; b.replaceChildren(); }
   function maybeEvening(force) {
     var n = madridNow(), box = $('eve');
-    if (!force && (n.mins < 20 * 60 + 30 || eveSkipped(n.day) || !box.hidden)) return;
+    if (!force && (eveSkipped(n.day) || !box.hidden || Date.now() - (maybeEvening.at || 0) < 10 * 60 * 1000)) return;
+    maybeEvening.at = Date.now();
     api(URLS.chat, { auth: true, body: { quick: 'evening' } }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200 || !r.body || !r.body.form || !Array.isArray(r.body.form.fields)) { if (force) toast('Already done for today.'); return; }
@@ -694,7 +695,7 @@
     sb.addEventListener('click', function () {
       var req = f.fields.filter(function (fd) { return fd.required && (val[fd.key] == null || val[fd.key] === ''); });
       if (req.length) { toast('Pick a number first.'); return; }
-      var stepId = val.step || ''; var out = {}; Object.keys(val).forEach(function (q) { if (q !== 'step') out[q] = val[q]; });
+      var stepId = val.step || ''; var out = {}; Object.keys(val).forEach(function (q) { if (q !== 'step') out[q] = val[q]; }); out.form = String(f.id || '').slice(0, 40);
       sb.disabled = true;
       api(URLS.chat, { auth: true, body: { checkin: out } }).then(function (r) {
         if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
