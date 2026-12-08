@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pleko HQ</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://n8n-t5ly.srv2030958.hstgr.cloud; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#006565">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="hq.css?v=1">
+</head>
+<body>
+
+<!-- Sign in: nothing personal is on this page until n8n says the session is valid. -->
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <h1>pleko HQ</h1>
+    <form id="emailForm" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      <button type="submit">Send me a code</button>
+    </form>
+    <form id="codeForm" novalidate hidden>
+      <label for="code">6-digit code from your inbox</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" required>
+      <button type="submit">Sign in</button>
+      <button type="button" id="back" class="linkish">Use another email or send a new code</button>
+    </form>
+    <p id="loginMsg" class="msg" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<main id="board" hidden>
+  <div class="top">
+    <div class="hero" id="hero"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <nav id="nav" aria-label="HQ sections"></nav>
+  <section class="next" id="next" aria-live="polite"></section>
+  <div class="lanes" id="app"></div>
+  <div class="foot" id="foot"></div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="hq.js?v=1"></script>
+</body>
+</html>
