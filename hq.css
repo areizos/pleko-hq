@@ -107,3 +107,12 @@ a.focus:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
   .next b{margin:0}
 }
 @media (min-width:1600px){body{font-size:17px}h1{font-size:1.9rem}}
+
+/* weekly rings in the hero */
+svg.rings circle{stroke-width:10}
+svg.rings .t{stroke:color-mix(in srgb,var(--c) 18%,var(--track))}
+.wk-title{font-weight:600;color:var(--ink)!important}
+.legend{flex-direction:row;flex-wrap:wrap;gap:4px 14px;margin-top:4px;font-size:.9rem}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.hero p.plan{font-size:.8rem}

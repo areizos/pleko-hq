@@ -148,6 +148,46 @@
     s.append(t, p, tx); return s;
   }
 
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function stepDate(s) {
+    var m = /(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/.exec(s.when || '');
+    if (!m) return null;
+    var t = new Date(data.today + 'T12:00:00'), mo = MONTHS.indexOf(m[2]), y = t.getFullYear();
+    if (mo - t.getMonth() < -6) y += 1; else if (mo - t.getMonth() > 6) y -= 1;
+    return new Date(y, mo, +m[1], 12);
+  }
+  function weekBounds() {
+    var t = new Date(data.today + 'T12:00:00'), dow = (t.getDay() + 6) % 7;
+    var a = new Date(t); a.setDate(t.getDate() - dow); a.setHours(0, 0, 0, 0);
+    var b = new Date(a); b.setDate(a.getDate() + 7);
+    return [a, b];
+  }
+  // steps that count this week: dated this week, plus older ones still open
+  function weekSteps(lane) {
+    var wb = weekBounds();
+    return data.steps.filter(function (s) {
+      if (s.lane !== lane) return false;
+      var d = stepDate(s); if (!d) return false;
+      return (d >= wb[0] && d < wb[1]) || (d < wb[0] && !s.done);
+    });
+  }
+  function rings(size, items, label) {
+    var s = document.createElementNS(SVGNS, 'svg');
+    s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('width', size); s.setAttribute('height', size);
+    s.setAttribute('class', 'ring rings'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label);
+    items.forEach(function (it, i) {
+      var r = 44 - i * 12, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, it.frac));
+      var t = document.createElementNS(SVGNS, 'circle'); t.setAttribute('class', 't'); t.setAttribute('cx', 50); t.setAttribute('cy', 50); t.setAttribute('r', r);
+      t.style.setProperty('--c', 'var(' + it.color + ')');
+      var p = document.createElementNS(SVGNS, 'circle'); p.setAttribute('class', 'p'); p.setAttribute('cx', 50); p.setAttribute('cy', 50); p.setAttribute('r', r);
+      p.style.setProperty('--c', 'var(' + it.color + ')');
+      p.setAttribute('transform', 'rotate(-90 50 50)'); p.setAttribute('stroke-dasharray', c); p.setAttribute('stroke-dashoffset', c * (1 - f));
+      if (f === 0) p.setAttribute('stroke-opacity', '0');
+      s.append(t, p);
+    });
+    return s;
+  }
+
   function tick() {
     var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24');
     var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', 'M5 12.5l4.5 4.5L19 7.5'); s.append(p); return s;
@@ -178,7 +218,7 @@
     var d = steps.filter(function (s) { return s.done; }).length, n = steps.length;
     var sec = el('section', 'lane' + (n && d === n ? ' complete' : '')); sec.style.setProperty('--c', 'var(' + def.color + ')');
     var h = el('header'); h.append(ring(72, n ? d / n : 0, def.name + ' progress', def.color));
-    var hd = el('div'); hd.append(el('h2', null, def.icon + ' ' + def.name), el('p', null, d + ' of ' + n + ' done. ' + def.sub));
+    var hd = el('div'); hd.append(el('h2', null, def.icon + ' ' + def.name), el('p', null, d + ' of ' + n + ' done in the whole plan. ' + def.sub));
     h.append(hd); sec.append(h);
     var ul = el('ul');
     steps.forEach(function (s) {
@@ -244,10 +284,25 @@
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
 
     var hero = $('hero'); hero.replaceChildren();
-    hero.append(ring(104, total ? done / total : 0, 'Overall plan progress', '--teal'));
-    var ht = el('div');
+    var wk = [['pleko', 'pleko', '--teal'], ['Clients', 'Clients', '--navy']].map(function (l) {
+      var ws = weekSteps(l[0]), d = ws.filter(function (s) { return s.done; }).length;
+      return { name: l[1], color: l[2], done: d, total: ws.length, frac: ws.length ? d / ws.length : 1 };
+    });
     var gym = data.habits[0];
-    ht.append(el('h1', null, 'pleko HQ'), el('p', null, done + ' of ' + total + ' plan steps done.' + (gym ? ' ' + gym.title + ' this week: ' + Math.min(gym.count, gym.target) + ' of ' + gym.target + '.' : '')));
+    wk.push(gym ? { name: gym.title, color: '--orange', done: Math.min(gym.count, gym.target), total: gym.target, frac: Math.min(gym.count, gym.target) / gym.target }
+                : { name: 'Me', color: '--orange', done: 0, total: 0, frac: 1 });
+    var closed = wk.filter(function (w) { return w.frac >= 1; }).length;
+    hero.append(rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', ')));
+    var ht = el('div');
+    ht.append(el('h1', null, 'pleko HQ'));
+    ht.append(el('p', 'wk-title', 'This week (' + data.week_label + '): ' + (closed === 3 ? 'all three rings closed. Well played.' : closed + ' of 3 rings closed.')));
+    var leg = el('ul', 'legend');
+    wk.forEach(function (w) {
+      var li = el('li'); li.style.setProperty('--c', 'var(' + w.color + ')');
+      li.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + ' of ' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
+      leg.append(li);
+    });
+    ht.append(leg, el('p', 'plan', 'Whole plan: ' + done + ' of ' + total + ' steps done.'));
     hero.append(ht);
 
     var chips = $('chips'); chips.replaceChildren();
@@ -281,7 +336,7 @@
         var a = el('a', 'tile'); a.href = '#' + t[0]; a.style.setProperty('--c', 'var(' + t[2] + ')');
         a.append(ring(88, L.total ? L.done / L.total : 0, t[1] + ' progress', t[2]));
         var d = el('div');
-        d.append(el('h2', null, t[1]), el('p', null, L.done + ' of ' + L.total + ' done'), el('p', null, L.next ? 'Next: ' + L.next : 'All done'), el('span', 'go', 'Open →'));
+        d.append(el('h2', null, t[1]), el('p', null, L.done + ' of ' + L.total + (t[0] === 'personal' ? ' this week' : ' done (whole plan)')), el('p', null, L.next ? 'Next: ' + L.next : 'All done'), el('span', 'go', 'Open →'));
         a.append(d); app.append(a);
       });
       app.className = 'lanes';
