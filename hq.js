@@ -11,7 +11,7 @@
   };
   var KEY = 'pleko-hq-session';
   var WIDE = window.matchMedia('(min-width:1100px)');
-  var VIEWS = ['overview', 'pleko', 'clients', 'personal'];
+  var VIEWS = ['overview', 'pleko', 'clients', 'personal', 'resources'];
   var LANES = [
     { id: 'pleko', lane: 'pleko', icon: '🏗', name: 'pleko development', sub: 'Make it safe to take a client', color: '--teal' },
     { id: 'clients', lane: 'Clients', icon: '🤝', name: 'Clients and growth', sub: 'Proof is the real gap', color: '--navy' }
@@ -275,6 +275,206 @@
     return { el: sec, done: main ? Math.min(main.count, main.target) : 0, total: main ? main.target : 1, next: main ? main.title + (main.when ? '. ' + main.when : '') : '' };
   }
 
+
+  /* ---------- lane focus pages ---------- */
+  function rowFor(s, color) {
+    var b = el('button', 'row' + (s.done ? ' on' : '')); b.type = 'button';
+    b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!s.done));
+    b.style.setProperty('--c', 'var(' + color + ')');
+    var box = el('span', 'box'); box.append(tick());
+    var lab = el('span', 'label'); lab.append(el('strong', null, s.title)); if (s.when) lab.append(el('em', null, s.when));
+    b.append(box, lab);
+    b.addEventListener('click', function () {
+      s.done = !s.done; render();
+      send({ kind: 'step', id: s.id, done: s.done }, function () { s.done = !s.done; });
+    });
+    return b;
+  }
+  function card(title, color, cls) {
+    var c = el('section', 'card' + (cls ? ' ' + cls : '')); if (color) c.style.setProperty('--c', 'var(' + color + ')');
+    if (title) c.append(el('h3', null, title));
+    return c;
+  }
+  function stat(n, label, warn) {
+    var d = el('div', 'stat' + (warn ? ' warn' : '')); d.append(el('b', null, String(n)), el('span', null, label)); return d;
+  }
+  function bars(items, target, color, labelFn) {
+    var max = Math.max(target || 0, 1); items.forEach(function (i) { max = Math.max(max, i.count); });
+    var w = el('div', 'bars'); w.style.setProperty('--c', 'var(' + color + ')');
+    items.forEach(function (i, k) {
+      var col = el('div', 'bar' + (target && i.count >= target ? ' hit' : '') + (k === items.length - 1 ? ' now' : ''));
+      var tr = el('div', 'track'); var f = el('i'); f.style.height = Math.round(i.count / max * 100) + '%'; tr.append(f);
+      var lab = el('span', null, i.label); var v = el('small', null, String(i.count));
+      col.append(v, tr, lab); col.setAttribute('title', labelFn ? labelFn(i) : i.label + ': ' + i.count);
+      w.append(col);
+    });
+    return w;
+  }
+  function laneDates(lane) {
+    return data.dates.filter(function (d) { return d.lane === lane || d.lane === 'All' || !d.lane; });
+  }
+  function datesCard(lane, color) {
+    var ds = laneDates(lane); if (!ds.length) return null;
+    var c = card('Key dates', color); var ul = el('ul', 'dates');
+    ds.slice(0, 5).forEach(function (d) {
+      var n = daysTo(d.date); var li = el('li');
+      li.append(el('b', null, fmtDate(d.date)), el('span', null, d.title), el('em', null, n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days'));
+      ul.append(li);
+    });
+    c.append(ul); return c;
+  }
+
+  function focusSteps(def) {
+    var steps = data.steps.filter(function (s) { return s.lane === def.lane; });
+    var wb = weekBounds(), today = new Date(data.today + 'T00:00:00');
+    var groups = { overdue: [], week: [], later: [], undated: [], done: [] };
+    steps.forEach(function (s) {
+      var d = stepDate(s);
+      if (s.done) groups.done.push(s);
+      else if (!d) groups.undated.push(s);
+      else if (d < today) groups.overdue.push(s);
+      else if (d < wb[1]) groups.week.push(s);
+      else groups.later.push(s);
+    });
+    var wrap = el('div', 'focus'); wrap.style.setProperty('--c', 'var(' + def.color + ')');
+    var dn = groups.done.length, n = steps.length, left = n - dn;
+
+    var head = card(null, def.color, 'focus-head');
+    var h = el('header'); h.append(ring(96, n ? dn / n : 0, def.name + ' progress', def.color));
+    var hd = el('div'); hd.append(el('h2', null, def.icon + ' ' + def.name), el('p', null, def.sub));
+    var pace;
+    if (!left) pace = 'Every step in this lane is done.';
+    else if (groups.overdue.length) pace = groups.overdue.length + ' overdue. Start with the oldest one, 5 minutes only.';
+    else {
+      var lastD = null; steps.forEach(function (s) { var d = stepDate(s); if (!s.done && d && (!lastD || d > lastD)) lastD = d; });
+      pace = 'On track: ' + left + ' left' + (lastD ? ', last one due ' + lastD.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '') + '.';
+    }
+    hd.append(el('p', 'pace' + (groups.overdue.length ? ' warn' : ''), pace));
+    h.append(hd); head.append(h);
+    var st = el('div', 'stats');
+    var ws = weekSteps(def.lane), wd = ws.filter(function (s) { return s.done; }).length;
+    st.append(stat(wd + '/' + ws.length, 'this week'), stat(groups.overdue.length, 'overdue', groups.overdue.length > 0), stat(dn + '/' + n, 'whole plan'));
+    var pk = (data.parked_by_lane || {})[def.lane]; if (pk) st.append(stat(pk, 'parked ideas'));
+    head.append(st);
+    wrap.append(head);
+
+    var main = el('div', 'focus-cols');
+    var left1 = el('div', 'col'); var right1 = el('div', 'col');
+    [['overdue', 'Overdue', 'warn'], ['week', 'This week'], ['later', 'Coming up'], ['undated', 'No date yet'], ['done', 'Done']].forEach(function (g) {
+      var list = groups[g[0]]; if (!list.length) return;
+      var c = card(g[1] + ' (' + list.length + ')', def.color, g[2] || (g[0] === 'done' ? 'muted' : ''));
+      var ul = el('ul'); list.forEach(function (s) { var li = el('li'); li.append(rowFor(s, def.color)); ul.append(li); });
+      c.append(ul); left1.append(c);
+    });
+    if (def.lane === 'Clients') clientNumbers(right1);
+    var dc = datesCard(def.lane, def.color); if (dc) right1.append(dc);
+    var lr = linksRow(def.lane, def.color); if (lr) { var lc = card('Open in Notion', def.color); lc.append(lr); right1.append(lc); }
+    main.append(left1, right1); wrap.append(main);
+    return wrap;
+  }
+
+  function clientNumbers(into) {
+    var c = data.clients;
+    var lc = card('Leads from pleko.es', '--navy');
+    if (!c || !c.leads || c.leads_ok === false) {
+      lc.append(el('p', 'meta-l', 'No lead numbers yet. Share the Notion database "Leads · pleko.es" with the pleko n8n connection.'));
+      into.append(lc);
+    } else {
+      var L = c.leads, st = el('div', 'stats');
+      st.append(stat(L.week, 'this week'), stat(L.month, 'this month'), stat(L.waiting, 'not contacted yet', L.waiting > 0), stat(L.followups_due, 'follow-ups due', L.followups_due > 0));
+      lc.append(st);
+      if (L.months && L.months.length) lc.append(bars(L.months, 0, '--navy'));
+      if (L.top_source) lc.append(el('p', 'meta-l', 'Top source this month: ' + L.top_source + '.'));
+      into.append(lc);
+    }
+    if (c && c.journey) {
+      var J = c.journey, jc = card('Client Journey', '--navy'), js = el('div', 'stats');
+      js.append(stat(J.talking, 'talking'), stat(J.proposals, 'proposals out'), stat(J.active, 'active projects'), stat(J.running, 'on Acompañamiento'));
+      jc.append(js);
+      jc.append(el('p', 'meta-l', J.total ? 'Monthly retainers: ' + J.mrr.toLocaleString('es-ES') + ' € + IVA.' : 'No real clients in the Client Journey database yet. Add one there and it shows up here.'));
+      into.append(jc);
+    }
+  }
+
+  function focusPersonal() {
+    var wrap = el('div', 'focus'); wrap.style.setProperty('--c', 'var(--orange)');
+    var main = el('div', 'focus-cols'); var a = el('div', 'col'); var b = el('div', 'col');
+    a.append(personalLane().el);
+    data.habits.filter(function (h) { return h.lane === 'Personal'; }).forEach(function (hb) {
+      if (!hb.history) return;
+      if (hb.history.length) hb.history[hb.history.length - 1].count = hb.count;
+      var c = card(hb.title + ': last 8 weeks', '--orange');
+      var st = el('div', 'stats');
+      var hits = hb.history.filter(function (w) { return w.count >= hb.target; }).length;
+      st.append(stat(hb.streak, hb.streak === 1 ? 'week in a row' : 'weeks in a row'), stat(hb.best || 0, 'best streak'), stat(hits + '/8', 'weeks on target'));
+      c.append(st, bars(hb.history, hb.target, '--orange', function (w) { return 'Week of ' + w.label + ': ' + w.count + ' of ' + hb.target; }));
+      c.append(el('p', 'meta-l', 'Full colour = a week on target (' + hb.target + ' or more).'));
+      b.append(c);
+    });
+    var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
+    main.append(a, b); wrap.append(main);
+    return wrap;
+  }
+
+  function resourcesView() {
+    var wrap = el('div', 'focus');
+    var list = data.resources || [];
+    if (!list.length) { wrap.append(el('p', 'loading', 'No resources yet. Add rows with Kind "Resource" in the pleko HQ database.')); return wrap; }
+    var groups = {}, order = [];
+    list.forEach(function (r) { if (!groups[r.group]) { groups[r.group] = []; order.push(r.group); } groups[r.group].push(r); });
+    var grid = el('div', 'res-grid');
+    order.forEach(function (g) {
+      var c = card(g, '--teal'); var ul = el('div', 'res');
+      groups[g].forEach(function (r) {
+        if (!/^https:\/\//.test(r.url)) return;
+        var a = el('a', null); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        var host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {}
+        a.append(el('b', null, r.title), el('span', null, host));
+        ul.append(a);
+      });
+      c.append(ul); grid.append(c);
+    });
+    wrap.append(grid);
+    wrap.append(moneyCard());
+    return wrap;
+  }
+
+  var moneyShown = false;
+  function moneyCard() {
+    var c = card('Money at a glance (monthly, from My Expenses)', '--teal', 'money');
+    var m = data.money;
+    if (!m || !m.rows || !m.rows.length) {
+      c.append(el('p', 'meta-l', 'Not connected yet. The Google connection in n8n needs the Sheets permission.'));
+      return c;
+    }
+    var b = el('button', 'show', moneyShown ? 'Hide amounts' : 'Show amounts'); b.type = 'button';
+    b.setAttribute('aria-expanded', String(moneyShown));
+    b.addEventListener('click', function () { moneyShown = !moneyShown; render(); });
+    c.append(b);
+    if (moneyShown) {
+      var t = el('table'), thead = el('tr'); thead.append(el('th'));
+      m.head.forEach(function (h) { thead.append(el('th', null, h)); }); t.append(thead);
+      m.rows.forEach(function (r) {
+        var tr = el('tr'); tr.append(el('td', null, r.label));
+        r.values.forEach(function (v) { tr.append(el('td', 'n', v)); }); t.append(tr);
+      });
+      c.append(t);
+    }
+    return c;
+  }
+
+  function calendarLine() {
+    var ev = (data.calendar || []).slice(0, 3); if (!ev.length) return null;
+    var d = el('div', 'cal'); d.append(el('small', null, 'Calendar'));
+    ev.forEach(function (e) {
+      var t = new Date(e.start), when;
+      var day = t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+      when = e.allDay ? day : day + ', ' + t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      var s = el('span'); s.append(el('b', null, when), document.createTextNode(' ' + e.title)); d.append(s);
+    });
+    return d;
+  }
+
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
@@ -313,7 +513,7 @@
     });
 
     var nav = $('nav'); nav.replaceChildren();
-    [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal']].forEach(function (v) {
+    [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['resources', 'Resources']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
     });
 
@@ -321,6 +521,7 @@
     var nextEl = $('next'); nextEl.replaceChildren();
     if (nx) nextEl.append(el('small', null, 'Next up'), el('b', null, nx.title), el('span', null, (nx.when ? nx.when + '. ' : '') + 'First 5 minutes only.'));
     else nextEl.append(el('small', null, 'Next up'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
+    var cl = calendarLine(); if (cl) nextEl.append(cl);
 
     var app = $('app'); app.replaceChildren();
     if (view === 'overview' && WIDE.matches) {
@@ -340,9 +541,12 @@
         a.append(d); app.append(a);
       });
       app.className = 'lanes';
+    } else if (view === 'resources') {
+      app.append(resourcesView()); app.className = '';
+    } else if (view === 'personal') {
+      app.append(focusPersonal()); app.className = '';
     } else {
-      app.append(lanes[view].el);
-      app.className = 'lanes single';
+      app.append(focusSteps(view === 'pleko' ? LANES[0] : LANES[1])); app.className = '';
     }
 
     var foot = $('foot'); foot.replaceChildren();
