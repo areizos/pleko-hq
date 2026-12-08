@@ -136,7 +136,10 @@
     api(URLS.data, { method: 'GET', auth: true }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load HQ. Try again in a minute.'); return; }
-      data = r.body; loadedAt = Date.now(); render(); maybeEvening();
+      data = r.body; loadedAt = Date.now();
+      data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
+      data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
+      render(); maybeEvening();
     }).catch(function () { toast('No connection to HQ.'); });
   }
 
@@ -487,8 +490,72 @@
       b.append(c);
     });
     var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
+    a.append(homeCard());
+    var bc = birthdaysCard(); if (bc) b.prepend(bc);
     var tc = el('div'); a.append(tc); trendsInto(tc);
     main.append(a, b); wrap.append(main);
+    return wrap;
+  }
+
+  function homeCard() {
+    var list = data.home || [];
+    var open = list.filter(function (s) { return !s.done; }), done = list.filter(function (s) { return s.done; });
+    var c = card('🏠 Home (' + open.length + ' to do)', '--orange');
+    if (!list.length) { c.append(el('p', 'meta-l', 'Nothing here yet. Add a row in Notion with Lane "Home", or say it to the mic.')); return c; }
+    var ul = el('ul');
+    open.concat(done.slice(0, 5)).forEach(function (s) { var li = el('li'); li.append(rowFor(s, '--orange')); ul.append(li); });
+    c.append(ul);
+    if (done.length) c.append(el('p', 'meta-l', done.length + ' done. Nice. Hide old ones in Notion by unticking Show.'));
+    return c;
+  }
+  function birthdaysCard() {
+    var list = (data.birthdays || []).filter(function (b) { return daysTo(b.date) >= 0; });
+    if (!list.length) return null;
+    var c = card('🎂 Birthdays, next 3 weeks', '--orange');
+    var ul = el('ul', 'bdays');
+    list.forEach(function (b) {
+      var n = daysTo(b.date), li = el('li', n <= 1 ? 'soon' : null);
+      li.append(el('b', null, n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtDate(b.date)), el('span', null, b.name));
+      ul.append(li);
+    });
+    c.append(ul);
+    return c;
+  }
+
+  function calendarView() {
+    var wrap = el('div', 'focus');
+    var items = data.agenda || [];
+    var c = card('📅 Next 3 weeks', '--teal');
+    if (!items.length) { c.append(el('p', 'meta-l', 'No events found, or the calendar could not be read just now.')); wrap.append(c); return wrap; }
+    var days = {}, order = [];
+    items.forEach(function (e) {
+      var key = String(e.start).slice(0, 10);
+      if (!e.allDay) { var d = new Date(e.start); key = d.toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }); }
+      if (key < data.today) return;
+      if (!days[key]) { days[key] = []; order.push(key); }
+      days[key].push(e);
+    });
+    var bd = {}; (data.birthdays || []).forEach(function (b) { (bd[b.date] = bd[b.date] || []).push(b.name); });
+    Object.keys(bd).forEach(function (k) { if (!days[k] && k >= data.today) { days[k] = []; order.push(k); } });
+    order.sort();
+    order.forEach(function (k) {
+      var n = daysTo(k);
+      var sec = el('section', 'cal-day' + (n === 0 ? ' today' : ''));
+      sec.append(el('h4', null, (n === 0 ? 'Today · ' : n === 1 ? 'Tomorrow · ' : '') + fmtDate(k)));
+      var ul = el('ul');
+      (bd[k] || []).forEach(function (name) { var li = el('li', 'cal-bday'); li.append(el('span', 'cal-t', '🎂'), el('span', null, name + "'s birthday")); ul.append(li); });
+      days[k].forEach(function (e) {
+        var li = el('li');
+        var t = e.allDay ? 'All day' : new Date(e.start).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+        var title = e.link ? el('a', null, e.title) : el('span', null, e.title);
+        if (e.link) { title.href = e.link; title.target = '_blank'; title.rel = 'noopener'; }
+        li.append(el('span', 'cal-t', t), title);
+        ul.append(li);
+      });
+      sec.append(ul); c.append(sec);
+    });
+    c.append(el('p', 'meta-l', 'From your pleko.es Google Calendar. Tap an event to open it in Google.'));
+    wrap.append(c);
     return wrap;
   }
 
@@ -808,7 +875,7 @@
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
-    if (VIEWS.indexOf(view) < 0) view = 'overview';
+    if (VIEWS.concat(['calendar']).indexOf(view) < 0) view = 'overview';
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
@@ -843,6 +910,12 @@
       chips.append(c);
     });
 
+    (data.birthdays || []).filter(function (b) { var n = daysTo(b.date); return n >= 0 && n <= 1; }).slice(0, 2).forEach(function (b) {
+      var n = daysTo(b.date), c = el('a', 'chip bday'); c.href = '#personal';
+      c.append(document.createTextNode('🎂 ' + b.name + (n === 0 ? ' today' : ' tomorrow')));
+      chips.append(c);
+    });
+
     var bad = (data.resources || []).filter(function (r) { return r.status === 'Broken' || r.status === 'Attention'; });
     if (bad.length) {
       var broken = bad.filter(function (r) { return r.status === 'Broken'; }).length;
@@ -855,7 +928,7 @@
     if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
     var nav = $('nav'); nav.replaceChildren();
-    [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['resources', 'Resources']].forEach(function (v) {
+    [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
     });
     var tools = el('span', 'navtools');
@@ -888,6 +961,8 @@
       app.className = 'lanes';
     } else if (view === 'resources') {
       app.append(resourcesView()); app.className = '';
+    } else if (view === 'calendar') {
+      app.append(calendarView()); app.className = '';
     } else if (view === 'personal') {
       app.append(focusPersonal()); app.className = '';
     } else {

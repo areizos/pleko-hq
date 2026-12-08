@@ -268,3 +268,18 @@ li.busy{opacity:.5}
 .why button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .why button.go{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (max-width:600px){.why{margin:4px 0 10px 0}}
+
+.chip.bday{text-decoration:none;color:inherit}
+.bdays{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.bdays li{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:.95rem}
+.bdays li b{font-weight:600;color:var(--muted)}
+.bdays li.soon b{color:var(--orange)}
+.cal-day{border-top:1px solid var(--line);padding-top:10px}
+.cal-day:first-of-type{border-top:0;padding-top:0}
+.cal-day h4{margin:0 0 6px;font-size:.9rem;color:var(--muted);font-weight:600}
+.cal-day.today h4{color:var(--teal)}
+.cal-day ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cal-day li{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:baseline}
+.cal-t{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.cal-day a{color:var(--ink);text-decoration:none}
+.cal-day a:hover{text-decoration:underline}
