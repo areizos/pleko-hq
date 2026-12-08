@@ -217,3 +217,27 @@ button.chip{font:inherit;font-size:.8rem;cursor:pointer}
 #chatForm button{font:inherit;font-weight:600;padding:10px 14px;border-radius:10px;border:0;background:var(--teal);color:#fff;cursor:pointer}
 @media (prefers-color-scheme:dark){#chatForm button{color:#0F1C1B}}
 @media (min-width:1100px){body.chat-open main{margin-right:440px}}
+
+/* celebration */
+.cheer{position:fixed;left:50%;bottom:90px;width:0;height:0;z-index:40;pointer-events:none}
+.cheer i{position:absolute;width:8px;height:8px;border-radius:2px;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.6) rotate(200deg);opacity:0}}
+/* evening card */
+.eve{border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:14px;background:var(--card);padding:14px 16px;margin:0 0 14px;display:flex;flex-direction:column;gap:10px;max-width:640px}
+.eve-h{display:flex;justify-content:space-between;align-items:center}
+.eve-h b{font-size:1.05rem}
+.eve-x{font:inherit;background:none;border:0;color:var(--muted);cursor:pointer;padding:2px 6px}
+.eve-intro{margin:0;color:var(--muted);font-size:.85rem}
+.eve-f{display:flex;flex-direction:column;gap:6px}
+.eve-f label{font-size:.8rem;color:var(--muted)}
+.eve-scale{display:flex;gap:8px}
+.eve-scale button{font:inherit;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.eve-scale button[aria-pressed="true"],.eve-chips button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.eve-lh{display:flex;justify-content:space-between;max-width:252px;font-size:.72rem;color:var(--muted)}
+.eve-chips{display:flex;flex-wrap:wrap;gap:6px}
+.eve-chips button{font:inherit;font-size:.8rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.eve input{font:inherit;font-size:.92rem;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.eve-go{display:flex;gap:8px}
+.eve-save{font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;cursor:pointer}
+.eve-later{font:inherit;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+@media (prefers-color-scheme:dark){.eve-save,.eve-scale button[aria-pressed="true"],.eve-chips button[aria-pressed="true"]{color:#0F1C1B}}
