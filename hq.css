@@ -241,3 +241,13 @@ button.chip{font:inherit;font-size:.8rem;cursor:pointer}
 .eve-save{font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;border:0;background:var(--teal);color:#fff;cursor:pointer}
 .eve-later{font:inherit;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
 @media (prefers-color-scheme:dark){.eve-save,.eve-scale button[aria-pressed="true"],.eve-chips button[aria-pressed="true"]{color:#0F1C1B}}
+
+.trend-svg{width:100%;height:auto;display:block}
+.trend-grid{stroke:var(--line);stroke-width:1}
+.trend-ax{fill:var(--muted);font-size:11px}
+.trend-line{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;opacity:.85}
+.trend-line.main{stroke-width:3;opacity:1}
+.trend-dot{fill:currentColor}
+.trend-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
+.trend-key{display:inline-flex;align-items:center;gap:6px}
+.trend-key i{width:12px;height:4px;border-radius:2px;display:inline-block}

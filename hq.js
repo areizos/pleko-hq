@@ -449,8 +449,68 @@
       b.append(c);
     });
     var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
+    var tc = el('div'); a.append(tc); trendsInto(tc);
     main.append(a, b); wrap.append(main);
     return wrap;
+  }
+
+  // Wellbeing trends: labels and numbers come from n8n after login; nothing personal in this file.
+  var trends = null, trendsAt = 0;
+  var SERIES_COLORS = ['#006565', '#3F8F5B', '#24476B', '#7A63A8', '#A8842A', '#CC5500', '#2F8DA6'];
+  function trendsInto(box) {
+    if (trends && Date.now() - trendsAt < 10 * 60 * 1000) { box.replaceChildren(trendsCard(trends)); return; }
+    api(URLS.chat, { auth: true, body: { quick: 'trends' } }).then(function (r) {
+      if (r.status !== 200 || !r.body || !r.body.chart) return;
+      trends = r.body.chart; trendsAt = Date.now();
+      box.replaceChildren(trendsCard(trends));
+    }).catch(function () {});
+  }
+  function svgEl(tag, attrs) {
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return e;
+  }
+  function trendsCard(ch) {
+    var c = card(String(ch.title || ''), '--teal', 'trend');
+    if (ch.intro) c.append(el('p', 'meta-l', String(ch.intro)));
+    var weeks = Array.isArray(ch.weeks) ? ch.weeks.map(String) : [];
+    var series = (Array.isArray(ch.series) ? ch.series : []).slice(0, 8);
+    if (!weeks.length || !series.length) { c.append(el('p', 'meta-l', String(ch.empty || ''))); return c; }
+    var min = Number(ch.min) || 1, max = Number(ch.max) || 5;
+    var W = 560, H = 220, L = 26, R = 12, T = 10, B = 26;
+    var x = function (i) { return L + (weeks.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (weeks.length - 1)); };
+    var y = function (v) { return T + (max - v) * (H - T - B) / (max - min); };
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'trend-svg', role: 'img', 'aria-label': String(ch.title || '') });
+    for (var v = min; v <= max; v++) {
+      svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'trend-grid' }));
+      var t = svgEl('text', { x: L - 8, y: y(v) + 4, class: 'trend-ax', 'text-anchor': 'end' }); t.textContent = String(v); svg.append(t);
+    }
+    weeks.forEach(function (w, i) {
+      if (weeks.length > 4 && i % 2 && i !== weeks.length - 1) return;
+      var t = svgEl('text', { x: x(i), y: H - 6, class: 'trend-ax', 'text-anchor': 'middle' }); t.textContent = w; svg.append(t);
+    });
+    var legend = el('div', 'trend-legend');
+    series.forEach(function (s, si) {
+      var col = SERIES_COLORS[si % SERIES_COLORS.length];
+      var vals = (Array.isArray(s.values) ? s.values : []).slice(0, weeks.length).map(function (v) { return typeof v === 'number' && v >= min && v <= max ? v : null; });
+      var g = svgEl('g', { class: 'trend-s' }); g.style.color = col;
+      var d = '', pen = false;
+      vals.forEach(function (v, i) { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+      if (d) g.append(svgEl('path', { d: d, class: 'trend-line' + (si === 0 ? ' main' : '') }));
+      vals.forEach(function (v, i) {
+        if (v === null) return;
+        var dot = svgEl('circle', { cx: x(i), cy: y(v), r: si === 0 ? 4 : 3, class: 'trend-dot' });
+        var tt = svgEl('title'); tt.textContent = String(s.name) + ', week of ' + weeks[i] + ': ' + v; dot.append(tt);
+        g.append(dot);
+      });
+      svg.append(g);
+      var lastV = null; vals.forEach(function (v) { if (v !== null) lastV = v; });
+      var li = el('span', 'trend-key'); var sw = el('i'); sw.style.background = col;
+      li.append(sw, document.createTextNode(String(s.name) + (lastV !== null ? ' ' + lastV : '')));
+      legend.append(li);
+    });
+    c.append(svg, legend);
+    return c;
   }
 
   function resourcesView() {
