@@ -327,6 +327,43 @@
     });
     return b;
   }
+  // Reorder: up/down swaps with the neighbour; n8n decides when to ask "why?" and never blocks.
+  function moveButtons(s, open) {
+    var i = open.indexOf(s), box = el('span', 'mv');
+    [['up', '↑', 'Move up', open[i - 1]], ['down', '↓', 'Move down', open[i + 1]]].forEach(function (m) {
+      var b = el('button', null, m[1]); b.type = 'button'; b.setAttribute('aria-label', m[2] + ': ' + s.title); b.title = m[2];
+      if (!m[3]) b.disabled = true;
+      else b.addEventListener('click', function () { move(s, m[3], m[0], m[0] === 'up' && i === 1, b.closest('li')); });
+      box.append(b);
+    });
+    return box;
+  }
+  function move(s, other, dir, top, li, why) {
+    var body = { reorder: { item: s.id, other: other.id, dir: dir, top: top } };
+    if (typeof why === 'string') body.reorder.why = why;
+    li.classList.add('busy');
+    api(URLS.chat, { auth: true, body: body }).then(function (r) {
+      li.classList.remove('busy');
+      var j = r.body || {};
+      if (r.status === 200 && j.ask) return askWhy(j.ask, li, function (w) { move(s, other, dir, top, li, w); });
+      if (r.status === 200 && j.ok) { toast(j.reply || 'Moved.'); load(); return; }
+      if (r.status === 401) return showLogin('Your session ended. Sign in again.');
+      toast(j.reply || 'Could not move it. Try again.');
+    }).catch(function () { li.classList.remove('busy'); toast('Could not reach HQ. Try again.'); });
+  }
+  function askWhy(a, li, go) {
+    var old = li.parentNode && li.parentNode.querySelector('.why-li'); if (old) old.remove();
+    var f = el('form', 'why'); var id = 'why' + Date.now();
+    var q = el('label', null, String(a.question || '')); q.htmlFor = id;
+    var inp = el('input'); inp.id = id; inp.maxLength = 200; inp.autocomplete = 'off'; inp.placeholder = String(a.hint || '');
+    var row = el('div', 'acts');
+    var g = el('button', 'go', String(a.go || 'Move it')); g.type = 'submit';
+    var c = el('button', null, String(a.cancel || 'Cancel')); c.type = 'button';
+    var w = el('li', 'why-li');
+    c.addEventListener('click', function () { w.remove(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); w.remove(); go(inp.value.trim()); });
+    row.append(g, c); f.append(q, inp, row); w.append(f); li.after(w); inp.focus();
+  }
   function card(title, color, cls) {
     var c = el('section', 'card' + (cls ? ' ' + cls : '')); if (color) c.style.setProperty('--c', 'var(' + color + ')');
     if (title) c.append(el('h3', null, title));
@@ -395,12 +432,13 @@
     head.append(st);
     wrap.append(head);
 
+    var open = groups.overdue.concat(groups.week, groups.later, groups.undated);
     var main = el('div', 'focus-cols');
     var left1 = el('div', 'col'); var right1 = el('div', 'col');
     [['overdue', 'Overdue', 'warn'], ['week', 'This week'], ['later', 'Coming up'], ['undated', 'No date yet'], ['done', 'Done']].forEach(function (g) {
       var list = groups[g[0]]; if (!list.length) return;
       var c = card(g[1] + ' (' + list.length + ')', def.color, g[2] || (g[0] === 'done' ? 'muted' : ''));
-      var ul = el('ul'); list.forEach(function (s) { var li = el('li'); li.append(rowFor(s, def.color)); ul.append(li); });
+      var ul = el('ul'); list.forEach(function (s) { var li = el('li'); li.append(rowFor(s, def.color)); if (!s.done) li.append(moveButtons(s, open)); ul.append(li); });
       c.append(ul); left1.append(c);
     });
     if (def.lane === 'Clients') clientNumbers(right1);
@@ -798,7 +836,8 @@
     hero.append(ht);
 
     var chips = $('chips'); chips.replaceChildren();
-    data.dates.slice(0, 1).forEach(function (d) {
+    var soon = data.dates.filter(function (d) { return daysTo(d.date) <= 21; }).slice(0, 2);
+    soon.forEach(function (d) {
       var n = daysTo(d.date);
       var c = el('span', 'chip'); c.append(el('i'), document.createTextNode(d.title + ', ' + fmtDate(d.date) + (n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : ' (in ' + n + ' days)')));
       chips.append(c);
@@ -856,7 +895,7 @@
     }
 
     var foot = $('foot'); foot.replaceChildren();
-    var later = data.dates.slice(1).map(function (d) { return fmtDate(d.date) + ' ' + d.title; }).join(' · ');
+    var later = data.dates.filter(function (d) { return daysTo(d.date) > 21; }).slice(0, 3).map(function (d) { return fmtDate(d.date) + ' ' + d.title; }).join(' · ');
     foot.append(el('span', null, 'Parking lot: ' + data.parked + ' ' + (data.parked === 1 ? 'idea' : 'ideas') + ' waiting for Friday.'));
     if (later) foot.append(el('span', null, later));
     var so = el('button', null, 'Sign out'); so.type = 'button'; so.addEventListener('click', signOutWithToken); foot.append(so);

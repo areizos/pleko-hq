@@ -251,3 +251,20 @@ button.chip{font:inherit;font-size:.8rem;cursor:pointer}
 .trend-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted)}
 .trend-key{display:inline-flex;align-items:center;gap:6px}
 .trend-key i{width:12px;height:4px;border-radius:2px;display:inline-block}
+
+.focus li{display:flex;align-items:flex-start;gap:4px}
+.focus li>button.row{flex:1}
+.mv{display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.mv button{all:unset;cursor:pointer;width:28px;height:22px;display:grid;place-items:center;border-radius:6px;color:var(--muted);font-size:.9rem}
+.mv button:hover{background:color-mix(in srgb,var(--track) 60%,transparent);color:var(--ink)}
+.mv button:focus-visible{outline:3px solid var(--teal)}
+.mv button:disabled{opacity:.25;cursor:default}
+li.busy{opacity:.5}
+.focus li.why-li{display:block}
+.why{display:flex;flex-direction:column;gap:8px;margin:4px 32px 10px 36px;padding:12px;border-radius:10px;background:color-mix(in srgb,var(--mint) 18%,var(--card));border:1px solid var(--line);list-style:none}
+.why label{font-size:.92rem}
+.why input{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.why .acts{display:flex;gap:8px;flex-wrap:wrap}
+.why button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.why button.go{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (max-width:600px){.why{margin:4px 0 10px 0}}
