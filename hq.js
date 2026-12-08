@@ -10,6 +10,7 @@
     update: N8N + 'hq-update'
   };
   var KEY = 'pleko-hq-session';
+  var WIDE = window.matchMedia('(min-width:1100px)');
   var VIEWS = ['overview', 'pleko', 'clients', 'personal'];
   var LANES = [
     { id: 'pleko', lane: 'pleko', icon: '🏗', name: 'pleko development', sub: 'Make it safe to take a client', color: '--teal' },
@@ -267,7 +268,14 @@
     else nextEl.append(el('small', null, 'Next up'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
 
     var app = $('app'); app.replaceChildren();
-    if (view === 'overview') {
+    if (view === 'overview' && WIDE.matches) {
+      [['pleko', lanes.pleko], ['clients', lanes.clients], ['personal', lanes.personal]].forEach(function (t) {
+        var f = el('a', 'focus', 'Focus →'); f.href = '#' + t[0];
+        t[1].el.querySelector('header').append(f);
+        app.append(t[1].el);
+      });
+      app.className = 'lanes wide';
+    } else if (view === 'overview') {
       [['pleko', '🏗 pleko development', '--teal'], ['clients', '🤝 Clients and growth', '--navy'], ['personal', '🌱 Personal', '--orange']].forEach(function (t) {
         var L = lanes[t[0]];
         var a = el('a', 'tile'); a.href = '#' + t[0]; a.style.setProperty('--c', 'var(' + t[2] + ')');
@@ -290,6 +298,7 @@
   }
 
   window.addEventListener('hashchange', render);
+  if (WIDE.addEventListener) WIDE.addEventListener('change', render);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && data && Date.now() - loadedAt > 5 * 60 * 1000) load();
   });
