@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 39; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 40; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -458,7 +458,8 @@
     var left1 = el('div', 'col'); var right1 = el('div', 'col');
     [['overdue', 'Overdue', 'warn'], ['week', 'This week'], ['later', 'Coming up'], ['undated', 'No date yet'], ['done', 'Done']].forEach(function (g) {
       var list = groups[g[0]]; if (!list.length) return;
-      var c = card(g[1] + ' (' + list.length + ')', def.color, g[2] || (g[0] === 'done' ? 'muted' : ''));
+      var c = card(null, def.color, g[2] || (g[0] === 'done' ? 'muted' : ''));
+      var h3 = el('h3'); var ha = el('a', 'h-link', g[1] + ' (' + list.length + ') →'); ha.href = '#tasks'; ha.title = 'See all tasks'; h3.append(ha); c.append(h3);
       var ul = el('ul'); list.forEach(function (s) { var li = el('li'); li.append(rowFor(s, def.color)); if (!s.done) li.append(moveButtons(s, open)); ul.append(li); });
       c.append(ul); left1.append(c);
     });
@@ -466,6 +467,51 @@
     var dc = datesCard(def.lane, def.color); if (dc) right1.append(dc);
     var lr = linksRow(def.lane, def.color); if (lr) { var lc = card('Open in Notion', def.color); lc.append(lr); right1.append(lc); }
     main.append(left1, right1); wrap.append(main);
+    return wrap;
+  }
+
+  function allTasksView() {
+    var LC = { pleko: '--teal', Clients: '--navy', Home: '--orange' };
+    var LN = { pleko: 'pleko', Clients: 'Clients', Home: 'Home' };
+    var all = data.steps.concat(data.home || []);
+    var wb = weekBounds(), today = new Date(data.today + 'T00:00:00');
+    var groups = { overdue: [], week: [], later: [], undated: [], done: [] };
+    all.forEach(function (s) {
+      var d = stepDate(s);
+      if (s.done) groups.done.push(s);
+      else if (!d) groups.undated.push(s);
+      else if (d < today) groups.overdue.push(s);
+      else if (d < wb[1]) groups.week.push(s);
+      else groups.later.push(s);
+    });
+    ['overdue', 'week', 'later'].forEach(function (k) { groups[k].sort(function (a, b) { return stepDate(a) - stepDate(b); }); });
+    var wrap = el('div', 'focus tasks'); wrap.style.setProperty('--c', 'var(--teal)');
+    var open = all.length - groups.done.length;
+    var head = card(null, '--teal', 'focus-head');
+    head.append(el('h2', null, '📋 All tasks'), el('p', 'meta-l', open + ' open, ' + groups.done.length + ' done, across pleko, Clients and Home. Tap a box to tick it.'));
+    wrap.append(head);
+    function list(title, items, cls, max) {
+      if (!items.length) return;
+      var c = card(title + ' (' + items.length + ')', '--teal', cls || '');
+      var ul = el('ul');
+      items.slice(0, max || 200).forEach(function (s) {
+        var li = el('li'); var lane = s.lane || 'pleko';
+        li.append(rowFor(s, LC[lane] || '--teal'), el('small', 'lane-tag', LN[lane] || lane));
+        ul.append(li);
+      });
+      c.append(ul); wrap.append(c);
+    }
+    list('Overdue', groups.overdue, 'warn');
+    list('This week', groups.week);
+    list('Coming up', groups.later);
+    var ck = (data.checkins || []).filter(function (x) { return !x.done; });
+    if (ck.length) {
+      var cc = card('Waiting on someone (' + ck.length + ')', '--teal');
+      var ul = el('ul'); ck.forEach(function (x) { var li = el('li'); var sp = el('span', 'label'); sp.append(el('strong', null, x.title)); if (x.when) sp.append(el('em', null, x.when)); li.append(sp); ul.append(li); });
+      cc.append(ul); wrap.append(cc);
+    }
+    list('No date yet', groups.undated);
+    list('Done', groups.done.slice().reverse(), 'muted', 15);
     return wrap;
   }
 
@@ -1072,7 +1118,7 @@
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
-    if (VIEWS.concat(['calendar']).indexOf(view) < 0) view = 'overview';
+    if (VIEWS.concat(['calendar', 'tasks']).indexOf(view) < 0) view = 'overview';
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
@@ -1129,7 +1175,7 @@
     if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
     var nav = $('nav'); nav.replaceChildren();
-    [['overview', 'Overview'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {
+    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
     });
     var tools = el('span', 'navtools');
@@ -1149,6 +1195,7 @@
     })();
     if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); var q = quickTag(nx); if (q) a.append(q); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
+    if (nx) { var at = el('a', 'all-link', 'All tasks →'); at.href = '#tasks'; nextEl.append(at); }
     else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     (data.checkins || []).slice(0, 2).forEach(function (ck) {
       var row = el('div', 'cal checkin'); row.append(el('small', null, 'Check in:'));
@@ -1203,6 +1250,8 @@
       app.append(resourcesView()); app.className = '';
     } else if (view === 'calendar') {
       app.append(calendarView()); app.className = '';
+    } else if (view === 'tasks') {
+      app.append(allTasksView()); app.className = '';
     } else if (view === 'personal') {
       app.append(focusPersonal()); app.className = '';
     } else {
