@@ -1093,7 +1093,7 @@
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
     var nextEl = $('next'); nextEl.replaceChildren();
-    if (nx) nextEl.append(el('small', null, 'Next up'), el('b', null, nx.title), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
+    if (nx) nextEl.append(el('small', null, 'Next up'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     else nextEl.append(el('small', null, 'Next up'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     var cl = calendarLine(); if (cl) nextEl.append(cl);
     outdRender();
