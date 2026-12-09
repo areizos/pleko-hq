@@ -519,6 +519,16 @@
       var acts = el('span', 'bd-acts');
       if (/^https:\/\/wa\.me\//.test(b.wa || '')) { var w = el('a', 'bd-btn', '💬'); w.href = b.wa; w.target = '_blank'; w.rel = 'noopener noreferrer'; w.title = 'Write on WhatsApp'; w.setAttribute('aria-label', 'Write to ' + b.name + ' on WhatsApp'); acts.append(w); }
       if (/^https:\/\/contacts\.google\.com\//.test(b.card || '')) { var k = el('a', 'bd-btn', '👤'); k.href = b.card; k.target = '_blank'; k.rel = 'noopener noreferrer'; k.title = b.exact ? 'Open contact card' : 'Find in Google Contacts'; k.setAttribute('aria-label', k.title + ': ' + b.name); acts.append(k); }
+      var r = el('button', 'bd-btn' + (b.remind ? ' on' : '')); r.type = 'button';
+      r.title = b.remind ? 'Reminder set for the day (tap to cancel)' : 'Remind me on the day'; r.setAttribute('aria-label', r.title + ': ' + b.name); r.setAttribute('aria-pressed', String(!!b.remind));
+      var cs = document.createElementNS(SVGNS, 'svg'); cs.setAttribute('viewBox', '0 0 24 24'); cs.setAttribute('width', '15'); cs.setAttribute('height', '15'); cs.setAttribute('aria-hidden', 'true'); cs.setAttribute('class', 'mic-ico');
+      [['circle', { cx: 12, cy: 13, r: 8 }], ['path', { d: 'M12 9v4l2.5 2' }], ['path', { d: 'M9.5 2.5h5' }]].forEach(function (d) { var n = document.createElementNS(SVGNS, d[0]); Object.keys(d[1]).forEach(function (k) { n.setAttribute(k, d[1][k]); }); cs.append(n); });
+      r.append(cs);
+      r.addEventListener('click', function () {
+        var was = !!b.remind; b.remind = !was; render(); toast(b.remind ? 'I\'ll remind you on the day at 9:00.' : 'Reminder cancelled.');
+        send({ kind: 'bday_remind', name: b.name, date: b.date, on: b.remind }, function () { b.remind = was; });
+      });
+      if (n > 0 || b.remind) acts.append(r);
       var x = el('button', 'bd-btn', '✕'); x.type = 'button'; x.title = 'Ignore from now on'; x.setAttribute('aria-label', 'Ignore ' + b.name + ' from now on');
       x.addEventListener('click', function () {
         var all = data.birthdays || [], i = all.indexOf(b); if (i < 0) return;
