@@ -2,7 +2,20 @@
 (function () {
   'use strict';
 
+  var BUILD = 39; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
+  // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
+  function checkUpdate() {
+    if (typeof rec !== 'undefined' && rec) return;
+    var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.value) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      var v = j && Number(j.v); if (!v || v <= BUILD) return;
+      try { if (sessionStorage.getItem('hq-upd') === String(v)) return; sessionStorage.setItem('hq-upd', String(v)); } catch (e) {}
+      location.replace(location.pathname + '?v=' + v + location.hash);
+    }).catch(function () {});
+  }
+  setTimeout(checkUpdate, 1500);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkUpdate(); });
   var URLS = {
     request: N8N + 'hq-auth-request',
     verify: N8N + 'hq-auth-verify',
