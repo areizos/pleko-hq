@@ -895,7 +895,7 @@
     var x = el('button', 'eve-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', String(f.later || 'Close')); x.addEventListener('click', function () { eveSkip(day); });
     h.append(x); box.append(h);
     if (f.intro) box.append(el('p', 'eve-intro', String(f.intro).slice(0, 160)));
-    f.fields.slice(0, 8).forEach(function (fd) {
+    f.fields.slice(0, 12).forEach(function (fd) {
       var k = String(fd.key || ''); if (!/^[a-z]{1,20}$/.test(k)) return;
       var w = el('div', 'eve-f'); w.append(el('label', null, String(fd.label || '').slice(0, 80)));
       if (fd.type === 'scale') {
@@ -908,10 +908,14 @@
         w.append(row);
         if (fd.low || fd.high) { var lh = el('div', 'eve-lh'); lh.append(el('span', null, String(fd.low || '')), el('span', null, String(fd.high || ''))); w.append(lh); }
       } else if (fd.type === 'chips') {
-        var cr = el('div', 'eve-chips'); val[k] = [];
+        var cr = el('div', 'eve-chips'); var one = fd.single === true; val[k] = one ? '' : [];
         (fd.options || []).slice(0, 12).forEach(function (o) {
           var b = el('button', null, String(o).slice(0, 30)); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-          b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); val[k] = on ? val[k].concat([String(o)]) : val[k].filter(function (z) { return z !== String(o); }); });
+          b.addEventListener('click', function () {
+            var on = b.getAttribute('aria-pressed') !== 'true';
+            if (one) { cr.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(on)); val[k] = on ? String(o) : ''; return; }
+            b.setAttribute('aria-pressed', String(on)); val[k] = on ? val[k].concat([String(o)]) : val[k].filter(function (z) { return z !== String(o); });
+          });
           cr.append(b);
         });
         w.append(cr);
