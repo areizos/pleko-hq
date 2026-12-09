@@ -837,7 +837,12 @@
   function micButton() {
     var b = el('button', 'mic' + (rec ? ' on' : ''), null); b.type = 'button'; b.id = 'micBtn';
     b.setAttribute('aria-label', rec ? 'Stop recording' : 'Record a voice note'); b.title = b.getAttribute('aria-label');
-    b.append(el('span', null, rec ? '■' : '🎙'));
+    if (rec) b.append(el('span', null, '■'));
+    else {
+      var sv = document.createElementNS(SVGNS, 'svg'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '20'); sv.setAttribute('height', '20'); sv.setAttribute('aria-hidden', 'true'); sv.setAttribute('class', 'mic-ico');
+      [['rect', { x: 9, y: 3, width: 6, height: 11, rx: 3 }], ['path', { d: 'M5.5 11a6.5 6.5 0 0 0 13 0' }], ['path', { d: 'M12 17.5V21' }]].forEach(function (d) { var n = document.createElementNS(SVGNS, d[0]); Object.keys(d[1]).forEach(function (k) { n.setAttribute(k, d[1][k]); }); sv.append(n); });
+      b.append(sv);
+    }
     b.addEventListener('click', toggleMic); return b;
   }
   function setMicState() { var o = $('micBtn'); if (o) o.replaceWith(micButton()); }
