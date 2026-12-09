@@ -216,7 +216,7 @@
     s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('width', size); s.setAttribute('height', size);
     s.setAttribute('class', 'ring rings'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label);
     items.forEach(function (it, i) {
-      var r = 44 - i * 12, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, it.frac));
+      var r = 46 - i * 9, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, it.frac));
       var t = document.createElementNS(SVGNS, 'circle'); t.setAttribute('class', 't'); t.setAttribute('cx', 50); t.setAttribute('cy', 50); t.setAttribute('r', r);
       t.style.setProperty('--c', 'var(' + it.color + ')');
       var p = document.createElementNS(SVGNS, 'circle'); p.setAttribute('class', 'p'); p.setAttribute('cx', 50); p.setAttribute('cy', 50); p.setAttribute('r', r);
