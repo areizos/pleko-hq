@@ -188,12 +188,17 @@
     var i = el('i', 'tl ' + c); i.title = status + (note ? ': ' + note : ''); i.setAttribute('aria-label', i.title); i.setAttribute('role', 'img');
     return i;
   }
+  function quickTag(s) {
+    var m = /^quick\b[:\s·-]*(.*)$/i.exec(String(s.note || '')); if (!m) return null;
+    var t = el('span', 'quick', '⚡ ' + (m[1].trim() || 'Quick')); t.title = 'Quick task'; return t;
+  }
   function labelFor(s) {
     var lab = el('span', 'label'), st = el('strong', null, s.title);
     var dt = (s.status && s.status !== 'OK') ? dot(s.status, s.note) : null; if (dt) st.append(dt);
+    var qt = quickTag(s); if (qt) st.append(qt);
     lab.append(st);
     if (s.when) { var lt = lateness(s), em = el('em', lt || null, s.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')); lab.append(em); }
-    if (dt && s.note) lab.append(el('small', 'note', s.note));
+    if (dt && s.note && !qt) lab.append(el('small', 'note', s.note));
     return lab;
   }
   function weekBounds() {
@@ -297,7 +302,7 @@
           var b = el('button', 'dot', '✓'); b.type = 'button';
           b.setAttribute('aria-pressed', String(hb.count >= k)); b.setAttribute('aria-label', hb.title + ' ' + k);
           b.addEventListener('click', function () {
-            var before = hb.count; hb.count = (hb.count === k) ? k - 1 : k;
+            var before = hb.count; hb.count = (hb.count === k) ? k - 1 : k; if (hb.count > before) hb.today = true;
             if (hb.count >= hb.target && before < hb.target) hb.streak += 1;
             if (hb.count < hb.target && before >= hb.target) hb.streak = Math.max(0, hb.streak - 1);
             render();
@@ -582,7 +587,7 @@
   }
 
   // Asks log: every word comes from n8n after login; nothing personal in this file.
-  var asks = null;
+  var asks = null, asksTried = false;
   function asksInto(box, body) {
     if (asks && !body) box.replaceChildren(asksCard(asks, box));
     api(URLS.chat, { auth: true, body: body || { quick: 'asks' } }).then(function (r) {
@@ -1130,7 +1135,7 @@
       var d = el('div', 'cal nudge'); d.append(el('small', null, 'Nudge:')); var it = el('div', 'cal-items'); var txt = parts.join(' ') + ' First 5 minutes only.', nid = nx ? String(nx.id || '').replace(/-/g, '') : '', href = nx && /^https:\/\//.test(nx.link || '') ? nx.link : (/^[0-9a-f]{32}$/.test(nid) ? 'https://www.notion.so/' + nid : '');
       if (href) { var na = el('a', 'nudge-link'); na.href = href; na.target = '_blank'; na.rel = 'noopener noreferrer'; na.append(el('span', null, txt + ' ↗')); it.append(na); } else it.append(el('span', null, txt)); d.append(it); nextEl.append(d);
     })();
-    if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
+    if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); var q = quickTag(nx); if (q) a.append(q); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
     else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     (data.checkins || []).slice(0, 2).forEach(function (ck) {
@@ -1143,6 +1148,24 @@
       ok.addEventListener('click', function () { var all = data.checkins, i = all.indexOf(ck); if (i < 0) return; all.splice(i, 1); render(); celebrate(); send({ kind: 'step', id: ck.id, done: true }, function () { all.splice(i, 0, ck); }); });
       it.append(sp, ok); row.append(it); nextEl.append(row);
     });
+    (function () {
+      var mn = madridNow(), t = new Date(data.today + 'T12:00:00'), wd = t.getDay(), weekday = wd >= 1 && wd <= 5;
+      function row(label, text, href) {
+        var r = el('div', 'cal extra'); r.append(el('small', null, label)); var it = el('div', 'cal-items');
+        var a = el('a', 'nudge-link'); a.href = href; a.append(el('span', null, text + ' →')); it.append(a); r.append(it); nextEl.append(r);
+      }
+      var gym = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0];
+      var close = weekday ? 15 * 60 : 21 * 60;
+      if (gym && gym.count < gym.target && !gym.today && mn.mins >= 10 * 60 + 30 && mn.mins < close) {
+        var gt = mn.mins < 11 * 60 ? 'Gym at 11:00. Bag ready? Leave in 20 minutes.' : mn.mins < 12 * 60 ? 'Gym time. Shoes on, 5 minutes.' : (weekday ? 'Gym is open until 15:00. Shoes on, 5 minutes.' : 'Gym is still open today. Shoes on, 5 minutes.');
+        row('Gym:', gt + ' (' + gym.count + '/' + gym.target + ' this week)', '#personal');
+      }
+      if (weekday) {
+        var tail = asks ? ' (' + Math.max(0, Number(asks.count) || 0) + '/' + (Number(asks.goal) || 5) + ' this week)' : '';
+        row('Outreach:', 'Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up.' + tail, '#clients');
+        if (!asks && !asksTried) { asksTried = true; api(URLS.chat, { auth: true, body: { quick: 'asks' } }).then(function (r) { if (r.status === 200 && r.body && r.body.asks) { asks = r.body.asks; render(); } }).catch(function () {}); }
+      }
+    })();
     var cl = calendarLine(); if (cl) nextEl.append(cl);
     outdRender();
 

@@ -335,3 +335,6 @@ a.next-go{display:inline-block;margin-left:10px;padding:4px 12px;border:1px soli
 .next .cal.nudge{border-top:0;margin:0 0 4px;padding:0 0 8px;border-bottom:1px solid var(--line)}.next .cal.nudge span{color:var(--teal);font-weight:600}
 a.nudge-link{text-decoration:none}a.nudge-link:hover span{text-decoration:underline;text-underline-offset:3px}
 .next .cal.checkin .cal-items{align-items:center}.next .cal.checkin+.cal.checkin{border-top:0;padding-top:0}
+
+.quick{display:inline-block;margin-left:8px;font-size:.72em;font-weight:600;padding:1px 8px;border-radius:999px;background:#e6f2f1;color:#006565;vertical-align:middle;white-space:nowrap}
+.next .cal.extra .cal-items{align-items:center}.next .cal.checkin+.cal.extra,.next .cal.extra+.cal.extra{border-top:0;padding-top:0}
