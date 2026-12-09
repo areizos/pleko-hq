@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 46; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 47; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -1006,7 +1006,27 @@
     }
     b.addEventListener('click', toggleMic); return b;
   }
-  function setMicState() { var o = $('micBtn'); if (o) o.replaceWith(micButton()); }
+  function setMicState() { var o = $('micBtn'); if (o) o.replaceWith(micButton()); var dm = document.querySelector('.dock .dmic'); if (dm) dm.classList.toggle('on', !!rec); }
+  // Phone dock: thumb-reach navigation + mic + chat (shown only on narrow screens by CSS).
+  function dockIcon(paths) {
+    var sv = document.createElementNS(SVGNS, 'svg'); sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('width', '22'); sv.setAttribute('height', '22'); sv.setAttribute('aria-hidden', 'true');
+    paths.forEach(function (d) { var n = document.createElementNS(SVGNS, d[0]); Object.keys(d[1]).forEach(function (k) { n.setAttribute(k, d[1][k]); }); sv.append(n); });
+    return sv;
+  }
+  function renderDock(view) {
+    var d = document.querySelector('.dock');
+    if (!d) { d = el('div', 'dock'); d.setAttribute('role', 'navigation'); d.setAttribute('aria-label', 'Quick actions'); document.body.append(d); document.body.classList.add('has-dock'); }
+    d.replaceChildren();
+    var item = function (href, label, icon, on) { var a = el('a', on ? 'on' : null); a.href = href; a.append(dockIcon(icon), el('span', null, label)); if (on) a.setAttribute('aria-current', 'page'); return a; };
+    d.append(item('#overview', 'Today', [['path', { d: 'M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z' }]], view === 'overview'));
+    d.append(item('#tasks', 'Tasks', [['path', { d: 'M9 6h11M9 12h11M9 18h11' }], ['path', { d: 'M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' }]], view === 'tasks'));
+    var m = el('button', 'dmic' + (rec ? ' on' : '')); m.type = 'button'; m.setAttribute('aria-label', 'Record a voice note');
+    m.append(dockIcon([['rect', { x: 9, y: 3, width: 6, height: 11, rx: 3 }], ['path', { d: 'M5.5 11a6.5 6.5 0 0 0 13 0' }], ['path', { d: 'M12 17.5V21' }]]));
+    m.addEventListener('click', toggleMic); d.append(m);
+    var c = el('button', null); c.type = 'button'; c.append(dockIcon([['path', { d: 'M4 5h16v11H9l-5 4z' }]]), el('span', null, 'Chat'));
+    c.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); }); d.append(c);
+    d.append(item('#me', 'Me', [['circle', { cx: 12, cy: 8, r: 4 }], ['path', { d: 'M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6' }]], view === 'me'));
+  }
   function toggleMic() {
     if (rec) { rec.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) { toast('This browser cannot record.'); return; }
@@ -1266,6 +1286,7 @@
     var tools = el('span', 'navtools');
     var cb = el('button', 'chatbtn', '💬 Chat'); cb.type = 'button'; cb.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); });
     tools.append(cb, micButton()); nav.append(tools);
+    renderDock(view);
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
     var nextEl = $('next'); nextEl.replaceChildren();

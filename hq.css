@@ -397,3 +397,17 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .lifts-l li{display:block}
 .lift-bars{max-width:420px}
 .mgrid{max-width:440px}
+/* v47: phone dock */
+.dock{display:none}
+@media (max-width:700px){
+  body.has-dock main{padding-bottom:110px}
+  .dock{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;justify-content:space-around;align-items:center;gap:4px;padding:8px 10px;border-radius:22px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(20,48,47,.08);box-shadow:0 10px 30px -10px rgba(20,48,47,.35)}
+  .dock a,.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:.68rem;font-weight:600;color:var(--muted);text-decoration:none;background:none;border:0;padding:4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dock svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .dock a.on{color:var(--teal)}
+  .dock .dmic{flex:0 0 56px;height:56px;margin-top:-26px;border-radius:50%;background:linear-gradient(160deg,#0B7272,#005656);color:#fff;justify-content:center;box-shadow:0 8px 18px -6px rgba(0,86,86,.6);border:3px solid var(--bg)}
+  .dock .dmic.on{background:#C0392B;animation:dpulse 1.2s ease-in-out infinite}
+  @keyframes dpulse{50%{box-shadow:0 0 0 8px rgba(192,57,43,.18)}}
+  nav .navtools{display:none}
+}
+@media (prefers-reduced-motion:reduce){.dock .dmic.on{animation:none}}
