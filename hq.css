@@ -316,3 +316,4 @@ li.busy{opacity:.5}
 .hq-title{display:flex;align-items:center;gap:10px}
 .hq-logo{width:46px;height:46px;flex:none;border-radius:50%}
 .login-logo{display:block;width:88px;height:88px;margin:0 auto;border-radius:50%}
+a.chip{text-decoration:none}a.chip:hover{border-color:var(--teal)}

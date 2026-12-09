@@ -1058,7 +1058,9 @@
     var soon = data.dates.filter(function (d) { return daysTo(d.date) <= 21; }).slice(0, 2);
     soon.forEach(function (d) {
       var n = daysTo(d.date);
-      var c = el('span', 'chip'); c.append(el('i'), document.createTextNode(d.title + ', ' + fmtDate(d.date) + (n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : ' (in ' + n + ' days)')));
+      var ok = /^https:\/\/(app\.notion\.com|www\.notion\.so|docs\.google\.com|drive\.google\.com)\//.test(d.link || '');
+      var c = el(ok ? 'a' : 'span', 'chip'); if (ok) { c.href = d.link; c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open in Notion'; }
+      c.append(el('i'), document.createTextNode(d.title + ', ' + fmtDate(d.date) + (n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : ' (in ' + n + ' days)') + (ok ? ' ↗' : '')));
       chips.append(c);
     });
 
