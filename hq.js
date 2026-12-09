@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 45; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 46; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -570,7 +570,7 @@
     var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
     a.append(homeCard());
     var bc = birthdaysCard(); if (bc) b.prepend(bc);
-    var tc = el('div'); a.append(tc); trendsInto(tc);
+    var tl = el('a', 'all-link', 'Mood and trends over time →'); tl.href = '#me'; a.append(tl);
     main.append(a, b); wrap.append(main);
     return wrap;
   }
@@ -737,29 +737,98 @@
   }
 
   // Wellbeing trends: labels and numbers come from n8n after login; nothing personal in this file.
-  var trends = null, trendsAt = 0;
-  var SERIES_COLORS = ['#006565', '#3F8F5B', '#24476B', '#7A63A8', '#A8842A', '#CC5500', '#2F8DA6'];
-  function trendsInto(box) {
-    if (trends && Date.now() - trendsAt < 10 * 60 * 1000) { box.replaceChildren(trendsCard(trends)); return; }
-    api(URLS.chat, { auth: true, body: { quick: 'trends' } }).then(function (r) {
+  var trendsCache = {}, trendsRange = '8w';
+  var SERIES_COLORS = ['#006565', '#2F8DA6', '#24476B', '#7A63A8', '#A8842A', '#CC5500', '#6CCFCB'];
+  function trendsInto(box, range) {
+    range = range === '6m' ? '6m' : '8w';
+    var hit = trendsCache[range];
+    if (hit && Date.now() - hit.at < 10 * 60 * 1000) { box.replaceChildren.apply(box, meCards(hit.chart)); return; }
+    if (!box.firstChild) box.append(el('p', 'loading', '…'));
+    api(URLS.chat, { auth: true, body: { quick: 'trends', range: range } }).then(function (r) {
       if (r.status !== 200 || !r.body || !r.body.chart) return;
-      trends = r.body.chart; trendsAt = Date.now();
-      box.replaceChildren(trendsCard(trends));
+      trendsCache[range] = { chart: r.body.chart, at: Date.now() };
+      box.replaceChildren.apply(box, meCards(r.body.chart));
     }).catch(function () {});
+  }
+  function meView() {
+    var wrap = el('div', 'focus me'); wrap.style.setProperty('--c', 'var(--teal)');
+    var box = el('div', 'me-grid'); wrap.append(box); trendsInto(box, trendsRange);
+    return wrap;
+  }
+  function meCards(ch) {
+    var out = [];
+    var tc = trendsCard(ch, window.innerWidth >= 900);
+    var rs = Array.isArray(ch.ranges) ? ch.ranges : [];
+    if (rs.length) {
+      var seg = el('div', 'seg');
+      rs.forEach(function (r) {
+        var b = el('button', ch.range === r[0] ? 'on' : null, String(r[1])); b.type = 'button';
+        b.addEventListener('click', function () { trendsRange = r[0]; var box = tc.parentNode; if (box) trendsInto(box, r[0]); });
+        seg.append(b);
+      });
+      tc.querySelector('h3') ? tc.querySelector('h3').after(seg) : tc.prepend(seg);
+    }
+    tc.classList.add('wide'); out.push(tc);
+    if (ch.month) out.push(monthCard(ch.month));
+    if (ch.lifts) out.push(liftsCard(ch.lifts, ch));
+    return out;
+  }
+  function monthCard(m) {
+    var c = card(String(m.title || ''), '--teal', 'month');
+    if (m.intro) c.append(el('p', 'meta-l', String(m.intro)));
+    var g = el('div', 'mgrid');
+    (Array.isArray(m.dow) ? m.dow : []).forEach(function (d) { g.append(el('span', 'mdow', String(d))); });
+    (Array.isArray(m.days) ? m.days : []).forEach(function (d) {
+      var v = typeof d.mood === 'number' && d.mood >= 1 && d.mood <= 5 ? d.mood : 0;
+      var s = el('span', 'mday' + (d.future ? ' fut' : '') + (v ? ' m' + v : '')); s.title = String(d.label || '') + (v ? ': ' + v : '');
+      s.append(el('b', null, String(d.d || '').slice(8).replace(/^0/, ''))); g.append(s);
+    });
+    var key = el('div', 'mkey'); key.append(el('span', null, String(m.low || '')));
+    [1, 2, 3, 4, 5].forEach(function (v) { key.append(el('i', 'm' + v)); });
+    key.append(el('span', null, String(m.high || '')));
+    c.append(g, key);
+    return c;
+  }
+  function liftsCard(L, ch) {
+    var c = card(String(L.title || ''), '--teal', 'lifts');
+    if (L.intro) c.append(el('p', 'meta-l', String(L.intro)));
+    var items = (Array.isArray(L.items) ? L.items : []).slice();
+    // Gym weeks vs other weeks (gym history is already in the board data; only for the 8-week view)
+    var gym = (data.habits || []).filter(function (h) { return h.lane === 'Personal' && h.history; })[0];
+    var mood = (ch.series || []).filter(function (s) { return s.name === 'Mood'; })[0];
+    if (L.gym && gym && mood && ch.range === '8w' && gym.history.length === mood.values.length) {
+      var a = [], b = [];
+      gym.history.forEach(function (w, i) { var v = mood.values[i]; if (typeof v !== 'number') return; (w.count >= gym.target ? a : b).push(v); });
+      var av = function (x) { return Math.round(x.reduce(function (p, q) { return p + q; }, 0) / x.length * 10) / 10; };
+      if (a.length >= 2 && b.length >= 2) items.push({ label: String(L.gym.label || '').replace('{t}', gym.target), a: av(a), b: av(b), na: a.length, nb: b.length, bl: String(L.gym.other || '') });
+    }
+    if (!items.length) { c.append(el('p', 'meta-l', String(L.empty || ''))); return c; }
+    var ul = el('ul', 'lifts-l');
+    items.forEach(function (it) {
+      var li = el('li'); li.append(el('b', null, String(it.label)));
+      var row = el('div', 'lift-bars');
+      [[it.a, String(L.aLabel || ''), 'a'], [it.b, it.bl || String(L.bLabel || ''), 'b']].forEach(function (p) {
+        var bar = el('span', 'lift ' + p[2]); var fill = el('i'); fill.style.width = Math.max(4, (Number(p[0]) || 0) / 5 * 100) + '%';
+        bar.append(fill, el('em', null, p[1] + ' ' + p[0])); row.append(bar);
+      });
+      li.append(row); ul.append(li);
+    });
+    c.append(ul);
+    return c;
   }
   function svgEl(tag, attrs) {
     var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
     Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
     return e;
   }
-  function trendsCard(ch) {
+  function trendsCard(ch, wide) {
     var c = card(String(ch.title || ''), '--teal', 'trend');
     if (ch.intro) c.append(el('p', 'meta-l', String(ch.intro)));
     var weeks = Array.isArray(ch.weeks) ? ch.weeks.map(String) : [];
     var series = (Array.isArray(ch.series) ? ch.series : []).slice(0, 8);
     if (!weeks.length || !series.length) { c.append(el('p', 'meta-l', String(ch.empty || ''))); return c; }
     var min = Number(ch.min) || 1, max = Number(ch.max) || 5;
-    var W = 560, H = 220, L = 26, R = 12, T = 10, B = 26;
+    var W = wide ? 960 : 560, H = wide ? 260 : 220, L = 26, R = 12, T = 10, B = 26;
     var x = function (i) { return L + (weeks.length === 1 ? (W - L - R) / 2 : i * (W - L - R) / (weeks.length - 1)); };
     var y = function (v) { return T + (max - v) * (H - T - B) / (max - min); };
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'trend-svg', role: 'img', 'aria-label': String(ch.title || '') });
@@ -768,7 +837,9 @@
       var t = svgEl('text', { x: L - 8, y: y(v) + 4, class: 'trend-ax', 'text-anchor': 'end' }); t.textContent = String(v); svg.append(t);
     }
     weeks.forEach(function (w, i) {
-      if (weeks.length > 4 && i % 2 && i !== weeks.length - 1) return;
+      var step = weeks.length > 12 ? 4 : weeks.length > 4 ? 2 : 1;
+      if (i % step && i !== weeks.length - 1) return;
+      if (step > 1 && i !== weeks.length - 1 && weeks.length - 1 - i < step && (weeks.length - 1) % step) return;
       var t = svgEl('text', { x: x(i), y: H - 6, class: 'trend-ax', 'text-anchor': 'middle' }); t.textContent = w; svg.append(t);
     });
     var legend = el('div', 'trend-legend');
@@ -781,7 +852,7 @@
       if (d) g.append(svgEl('path', { d: d, class: 'trend-line' + (si === 0 ? ' main' : '') }));
       vals.forEach(function (v, i) {
         if (v === null) return;
-        var dot = svgEl('circle', { cx: x(i), cy: y(v), r: si === 0 ? 4 : 3, class: 'trend-dot' });
+        var dot = svgEl('circle', { cx: x(i), cy: y(v), r: (si === 0 ? 4 : 3) - (weeks.length > 12 ? 1 : 0), class: 'trend-dot' });
         var tt = svgEl('title'); tt.textContent = String(s.name) + ', week of ' + weeks[i] + ': ' + v; dot.append(tt);
         g.append(dot);
       });
@@ -1132,7 +1203,7 @@
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
-    if (VIEWS.concat(['calendar', 'tasks']).indexOf(view) < 0) view = 'overview';
+    if (VIEWS.concat(['calendar', 'tasks', 'me']).indexOf(view) < 0) view = 'overview';
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
@@ -1189,7 +1260,7 @@
     if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
     var nav = $('nav'); nav.replaceChildren();
-    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {
+    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
     });
     var tools = el('span', 'navtools');
@@ -1268,6 +1339,8 @@
       app.append(allTasksView()); app.className = '';
     } else if (view === 'personal') {
       app.append(focusPersonal()); app.className = '';
+    } else if (view === 'me') {
+      app.append(meView()); app.className = '';
     } else {
       app.append(focusSteps(view === 'pleko' ? LANES[0] : LANES[1])); app.className = '';
     }

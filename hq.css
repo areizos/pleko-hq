@@ -368,3 +368,32 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .next{border-radius:18px!important;padding:16px 20px!important}
 .lane h2{letter-spacing:-.01em}
 .top h1{letter-spacing:-.01em}
+/* v46: Me tab */
+.me-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:900px){.me-grid{grid-template-columns:1fr 1fr}.me-grid .wide{grid-column:1/-1}}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track);margin:4px 0 8px}
+.seg button{font:inherit;font-size:.8rem;font-weight:600;border:0;background:none;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--teal);box-shadow:0 1px 3px rgba(20,48,47,.15)}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}
+.mdow{font-size:.7rem;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.05em}
+.mday{aspect-ratio:1;border-radius:10px;background:#F1EEEA;display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.mday b{font-weight:500}
+.mday.fut{background:none;border:1px dashed var(--line);opacity:.5}
+.m1{background:#E3F1F0!important}.m2{background:#BFE3E1!important}.m3{background:#7FC7C3!important}.m4{background:#2F9A96!important;color:#fff!important}.m5{background:#006565!important;color:#fff!important}
+.mkey{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--muted)}
+.mkey i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.mkey span:first-child{margin-right:4px}.mkey span:last-child{margin-left:4px}
+.lifts-l{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.lifts-l b{display:block;font-size:.9rem;margin-bottom:6px}
+.lift-bars{display:flex;flex-direction:column;gap:4px}
+.lift{position:relative;display:block;height:22px;border-radius:8px;background:#F1EEEA;overflow:hidden}
+.lift i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+.lift.a i{background:linear-gradient(90deg,#6CCFCB,#006565)}
+.lift.b i{background:#CFCAC3}
+.lift em{position:relative;font-style:normal;font-size:.75rem;font-weight:600;padding:0 8px;line-height:22px;color:#14302F}
+.lift.a em{color:#fff}
+.top .chips{flex-basis:100%}
+.seg{align-self:flex-start}
+.lifts-l li{display:block}
+.lift-bars{max-width:420px}
+.mgrid{max-width:440px}
