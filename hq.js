@@ -444,7 +444,7 @@
       var ul = el('ul'); list.forEach(function (s) { var li = el('li'); li.append(rowFor(s, def.color)); if (!s.done) li.append(moveButtons(s, open)); ul.append(li); });
       c.append(ul); left1.append(c);
     });
-    if (def.lane === 'Clients') clientNumbers(right1);
+    if (def.lane === 'Clients') { var ab = el('div'); right1.append(ab); asksInto(ab); clientNumbers(right1); }
     var dc = datesCard(def.lane, def.color); if (dc) right1.append(dc);
     var lr = linksRow(def.lane, def.color); if (lr) { var lc = card('Open in Notion', def.color); lc.append(lr); right1.append(lc); }
     main.append(left1, right1); wrap.append(main);
@@ -557,6 +557,83 @@
     c.append(el('p', 'meta-l', 'From your pleko.es Google Calendar. Tap an event to open it in Google.'));
     wrap.append(c);
     return wrap;
+  }
+
+  // Asks log: every word comes from n8n after login; nothing personal in this file.
+  var asks = null;
+  function asksInto(box, body) {
+    if (asks && !body) box.replaceChildren(asksCard(asks, box));
+    api(URLS.chat, { auth: true, body: body || { quick: 'asks' } }).then(function (r) {
+      if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
+      if (r.status !== 200 || !r.body || !r.body.asks) { if (body) toast('That did not save. Try again.'); return; }
+      asks = r.body.asks;
+      box.replaceChildren(asksCard(asks, box));
+      if (r.body.celebrate) celebrate(r.body.reply); else if (body && r.body.reply) toast(String(r.body.reply));
+    }).catch(function () { if (body) toast('No connection to HQ.'); });
+  }
+  function asksCard(a, box) {
+    var c = card(String(a.title || ''), '--navy', 'asks');
+    var goal = Math.max(1, Math.min(10, Number(a.goal) || 5)), n = Math.max(0, Number(a.count) || 0);
+    var top = el('div', 'ask-top');
+    var dots = el('div', 'ask-dots'); dots.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < goal; i++) dots.append(el('i', i < n ? 'on' : null));
+    top.append(el('b', 'ask-n', String(a.line || '')), dots);
+    c.append(top);
+    if (a.intro) c.append(el('p', 'meta-l', String(a.intro)));
+    var btn = el('button', 'ask-btn', String(a.button || '')); btn.type = 'button';
+    c.append(btn);
+    btn.addEventListener('click', function () {
+      btn.hidden = true;
+      var f = el('form', 'why ask-form'); var id = 'ask' + Date.now();
+      var inp = el('input'); inp.id = id; inp.maxLength = 80; inp.autocomplete = 'off'; inp.placeholder = String(a.placeholder || ''); inp.setAttribute('aria-label', String(a.placeholder || ''));
+      var chs = el('div', 'ask-ch'); var picked = '';
+      (Array.isArray(a.channels) ? a.channels : []).forEach(function (ch) {
+        var b = el('button', 'chip', String(ch)); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          picked = picked === ch ? '' : String(ch);
+          chs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === picked)); });
+        });
+        chs.append(b);
+      });
+      var row = el('div', 'acts');
+      var g = el('button', 'go', String(a.save || '')); g.type = 'submit';
+      var x = el('button', null, String(a.cancel || '')); x.type = 'button';
+      x.addEventListener('click', function () { f.remove(); btn.hidden = false; });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var who = inp.value.trim(); if (!who) { inp.focus(); return; }
+        g.disabled = true; asksInto(box, { ask: picked ? { who: who, channel: picked } : { who: who } });
+      });
+      row.append(g, x); f.append(inp, chs, row); btn.after(f); inp.focus();
+    });
+    var todo = Array.isArray(a.todo) ? a.todo : [];
+    if (todo.length) {
+      c.append(el('h4', 'ask-sub', String(a.todoTitle || '')));
+      var tl = el('ul', 'ask-list');
+      todo.forEach(function (t) {
+        var li = el('li'); var txt = el('span', 'ask-who', String(t.who || ''));
+        var meta = [t.due, t.note].filter(Boolean).map(String).join(' · ');
+        if (meta) txt.append(el('small', null, meta));
+        var b = el('button', 'chip', String(a.sentButton || '')); b.type = 'button';
+        b.addEventListener('click', function () { b.disabled = true; asksInto(box, { ask: { id: String(t.id), status: 'Sent' } }); });
+        li.append(txt, b); tl.append(li);
+      });
+      c.append(tl);
+    }
+    var items = Array.isArray(a.items) ? a.items : [];
+    if (!items.length) { c.append(el('p', 'meta-l', String(a.empty || ''))); return c; }
+    if (todo.length && a.listTitle) c.append(el('h4', 'ask-sub', String(a.listTitle)));
+    var ul = el('ul', 'ask-list');
+    items.forEach(function (it) {
+      var li = el('li'); var txt = el('span', 'ask-who', String(it.who || ''));
+      var meta = [it.day, it.channel].filter(Boolean).map(String).join(' · ');
+      if (meta) txt.append(el('small', null, meta));
+      var sel = el('select', 'ask-reply'); sel.setAttribute('aria-label', String(it.who || ''));
+      (Array.isArray(a.replies) ? a.replies : []).forEach(function (rp) { var o = el('option', null, String(rp)); o.value = String(rp); if (rp === it.reply) o.selected = true; sel.append(o); });
+      sel.addEventListener('change', function () { sel.disabled = true; asksInto(box, { ask: { id: String(it.id), reply: sel.value } }); });
+      li.append(txt, sel); ul.append(li);
+    });
+    c.append(ul);
+    return c;
   }
 
   // Wellbeing trends: labels and numbers come from n8n after login; nothing personal in this file.
@@ -730,7 +807,8 @@
       var t = String(r.body.reply || '').slice(0, 3000);
       if (t) { addMsg('assistant', t); chatHist.push({ role: 'assistant', text: t }); }
       addCards(r.body.cards);
-      if (r.body.checkin) celebrate(r.body.reply);
+      if (r.body.checkin || r.body.ask) celebrate(r.body.reply);
+      if (r.body.ask) asks = null;
       if (body.audio) load();
     }).catch(function () { wait.remove(); addMsg('assistant', 'No connection to HQ.'); });
   }

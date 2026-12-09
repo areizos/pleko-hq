@@ -283,3 +283,19 @@ li.busy{opacity:.5}
 .cal-t{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
 .cal-day a{color:var(--ink);text-decoration:none}
 .cal-day a:hover{text-decoration:underline}
+
+.asks .ask-top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.ask-n{font-size:1.4rem}
+.ask-dots{display:flex;gap:6px}
+.ask-dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--navy);display:inline-block}
+.ask-dots i.on{background:var(--navy)}
+.ask-btn{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid var(--navy);background:var(--navy);color:var(--card);cursor:pointer;margin:6px 0}
+.ask-form{margin:6px 0 10px 0}
+.ask-ch{display:flex;flex-wrap:wrap;gap:6px}
+.ask-ch .chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--card)}
+.ask-sub{margin:12px 0 4px;font-size:.9rem}
+.ask-list{list-style:none;margin:6px 0 0;padding:0}
+.ask-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.ask-who{display:flex;flex-direction:column}
+.ask-who small{color:var(--muted);font-size:.8rem}
+.ask-reply{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
