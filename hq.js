@@ -139,7 +139,7 @@
       data = r.body; loadedAt = Date.now();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
       data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
-      render(); maybeEvening();
+      render(); maybeEvening(); outdLoad();
     }).catch(function () { toast('No connection to HQ.'); });
   }
 
@@ -870,6 +870,73 @@
     }).catch(function () { toast('Microphone blocked. Allow it in the address bar.'); });
   }
 
+  /* ---------- out days (Monday plan + this week's planned days): wording from n8n after login ---------- */
+  var outd = null, OUT_KEY = 'pleko-hq-outd';
+  function outLater(wk) { try { localStorage.setItem(OUT_KEY, wk); } catch (e) {} }
+  function outSkipped(wk) { try { return localStorage.getItem(OUT_KEY) === wk; } catch (e) { return false; } }
+  function outdLoad(body) {
+    api(URLS.chat, { auth: true, body: body || { quick: 'outdays' } }).then(function (r) {
+      if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
+      if (r.status !== 200 || !r.body) { if (body) toast('That did not save. Try again.'); return; }
+      outd = r.body.outdays || null; outdRender();
+      if (body && r.body.celebrate) celebrate(r.body.reply);
+    }).catch(function () { if (body) toast('No connection to HQ.'); });
+  }
+  function outdRender() {
+    var box = $('outd'); box.replaceChildren();
+    var view = (location.hash || '#overview').slice(1);
+    var o = outd;
+    if (!o || (view !== 'overview' && view !== '')) { box.hidden = true; return; }
+    var f = o.form && Array.isArray(o.form.days) && o.form.days.length ? o.form : null;
+    var day = madridNow().day; if (f && outSkipped(day)) f = null;
+    var planned = Array.isArray(o.planned) ? o.planned : [];
+    if (!f && !planned.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.append(el('b', 'outd-t', String(o.title || '').slice(0, 60)));
+    if (planned.length) {
+      var ul = el('ul', 'outd-list');
+      planned.slice(0, 7).forEach(function (p) {
+        var li = el('li', p.today ? 'today' : p.past ? 'past' : null);
+        li.append(el('span', 'outd-d', String(p.day || '')), el('span', null, String(p.place || '')));
+        if (p.today && o.todayLabel) li.append(el('em', null, String(o.todayLabel)));
+        ul.append(li);
+      });
+      box.append(ul);
+    }
+    if (!f) return;
+    if (f.intro) box.append(el('p', 'meta-l', String(f.intro).slice(0, 200)));
+    var labels = Array.isArray(f.dayLabel) ? f.dayLabel.slice(0, 2) : ['Day 1'];
+    var picks = labels.map(function () { return { day: '', place: '' }; });
+    labels.forEach(function (lb, ix) {
+      var w = el('div', 'eve-f'); w.append(el('label', null, String(lb).slice(0, 30)));
+      var dr = el('div', 'eve-chips');
+      f.days.slice(0, 6).forEach(function (d) {
+        var b = el('button', null, String(d.label || '').slice(0, 12)); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; dr.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(on)); picks[ix].day = on ? String(d.value) : ''; });
+        dr.append(b);
+      });
+      var pr = el('div', 'eve-chips'); var inp = el('input'); inp.type = 'text'; inp.maxLength = 60; inp.autocomplete = 'off'; inp.placeholder = String(f.placeholder || ''); inp.setAttribute('aria-label', String(f.placeholder || ''));
+      (Array.isArray(f.places) ? f.places : []).slice(0, 5).forEach(function (pl) {
+        var b = el('button', null, String(pl).slice(0, 20)); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; pr.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(on)); inp.value = on ? String(pl) : ''; picks[ix].place = inp.value; });
+        pr.append(b);
+      });
+      inp.addEventListener('input', function () { picks[ix].place = inp.value; });
+      w.append(dr, pr, inp); box.append(w);
+    });
+    var go = el('div', 'eve-go');
+    var sb = el('button', 'eve-save', String(f.save || 'Save').slice(0, 24)); sb.type = 'button';
+    var lt = el('button', 'eve-later', String(f.later || 'Later').slice(0, 24)); lt.type = 'button';
+    lt.addEventListener('click', function () { outLater(day); outdRender(); });
+    sb.addEventListener('click', function () {
+      var days = picks.filter(function (p) { return p.day; }).map(function (p) { return { day: p.day, place: p.place.trim().slice(0, 60) }; });
+      if (!days.length) { toast('Pick a day first.'); return; }
+      sb.disabled = true; outdLoad({ outdays: { days: days } });
+    });
+    go.append(sb, lt); box.append(go);
+    if (o.tip) box.append(el('p', 'meta-l', String(o.tip).slice(0, 160)));
+  }
+
   /* ---------- evening card: wording comes from n8n after login ---------- */
   var EVE_KEY = 'pleko-hq-eve';
   function madridNow() {
@@ -1022,6 +1089,7 @@
     if (nx) nextEl.append(el('small', null, 'Next up'), el('b', null, nx.title), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     else nextEl.append(el('small', null, 'Next up'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     var cl = calendarLine(); if (cl) nextEl.append(cl);
+    outdRender();
 
     var app = $('app'); app.replaceChildren();
     if (view === 'overview' && WIDE.matches) {

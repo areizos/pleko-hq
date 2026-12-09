@@ -299,3 +299,17 @@ li.busy{opacity:.5}
 .ask-who{display:flex;flex-direction:column}
 .ask-who small{color:var(--muted);font-size:.8rem}
 .ask-reply{font:inherit;font-size:.85rem;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+
+/* out days card (v14) */
+.outd{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.outd-t{display:block;margin-bottom:6px}
+.outd-list{list-style:none;margin:0 0 6px;padding:0}
+.outd-list li{display:flex;gap:10px;align-items:baseline;padding:3px 0}
+.outd-list li.past{color:var(--muted)}
+.outd-list li.today{font-weight:600}
+.outd-list em{font-style:normal;font-size:.75rem;color:var(--orange)}
+.outd-d{min-width:52px;color:var(--muted)}
+.outd input{font:inherit;width:100%;max-width:320px;margin-top:6px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.outd .eve-chips{margin-top:4px}
+.outd .eve-f{margin:8px 0}
+.outd .eve-go{margin-top:8px}
