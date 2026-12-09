@@ -1205,6 +1205,16 @@
   }
 
   window.addEventListener('hashchange', render);
+  // iPhone home-screen app: in-page # links don't always fire hashchange, so switch views ourselves.
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+    var h = a.getAttribute('href'); if (!h || h.length < 2) return;
+    e.preventDefault();
+    if (location.hash !== h) history.pushState(null, '', h);
+    render(); window.scrollTo(0, 0);
+  });
+  window.addEventListener('popstate', render);
   if (WIDE.addEventListener) WIDE.addEventListener('change', render);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible' && data && Date.now() - loadedAt > 5 * 60 * 1000) load();
