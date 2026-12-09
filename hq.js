@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 53; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 54; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -193,10 +193,10 @@
     d.steps = mk('pleko', DEMO_TASKS.pleko, pDays, pDone, ['9:30', '9:30', '11:00', '16:00']).concat(mk('Clients', DEMO_TASKS.Clients, cDays, cDone, ['10:00', '12:00', '17:00'])).concat(d.steps.filter(function (s) { return s.lane !== 'pleko' && s.lane !== 'Clients'; }));
     (d.resources || []).forEach(function (r) { r.status = 'OK'; r.note = ''; });
     var mlab = []; for (var mi = 5; mi >= 0; mi--) { var md = new Date(); md.setDate(1); md.setMonth(md.getMonth() - mi); mlab.push(md.toLocaleDateString('en-GB', { month: 'short' })); }
-    d.demoIncome = [4120, 4680, 4390, 5340, 5910, 6480].map(function (c, i) { return { label: mlab[i], count: c }; });
-    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['6.480 €', '5.910 €', '5.153 €'] }, { label: 'Expenses', values: ['1.612 €', '1.588 €', '1.540 €'] }, { label: 'Left over', values: ['4.868 €', '4.322 €', '3.613 €'] }] };
-    d.clients = { leads_ok: true, leads: { week: 3, month: 11, waiting: 0, followups_due: 0, top_source: 'website', months: [4, 6, 5, 8, 9, 11].map(function (c, i) { return { label: mlab[i], count: c }; }) },
-      journey: { talking: 4, proposals: 3, active: 3, running: 2, total: 7, mrr: 2350, months: [1, 2, 2, 3, 4, 5].map(function (c, i) { return { label: mlab[i], count: c }; }), monthsLabel: 'Clients by month' } };
+    d.demoIncome = [5480, 6120, 5860, 7240, 8150, 8920].map(function (c, i) { return { label: mlab[i], count: c }; });
+    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['8.920 €', '8.150 €', '6.962 €'] }, { label: 'Expenses', values: ['1.890 €', '1.845 €', '1.810 €'] }, { label: 'Left over', values: ['7.030 €', '6.305 €', '5.152 €'] }] };
+    d.clients = { leads_ok: true, leads: { week: 5, month: 18, waiting: 0, followups_due: 0, top_source: 'website', months: [7, 9, 8, 12, 15, 18].map(function (c, i) { return { label: mlab[i], count: c }; }) },
+      journey: { talking: 7, proposals: 5, active: 4, running: 3, total: 11, mrr: 3900, note: 'Booked up until mid-January. New projects start from 18 Jan.', months: [2, 3, 3, 4, 6, 7].map(function (c, i) { return { label: mlab[i], count: c }; }), monthsLabel: 'Clients by month' } };
     (d.habits || []).forEach(function (h) {
       if (!h.history) return;
       var pat = [2, 3, 3, 2, 3, 3, 4, 3]; h.history.forEach(function (w, i) { w.count = pat[(i + pat.length - h.history.length) % pat.length]; });
@@ -245,7 +245,7 @@
     'Project deadline': 'Entrega del proyecto', 'Quarterly taxes': 'Impuestos trimestrales', 'Workshop day': 'Día de taller', 'Plan review': 'Repaso del plan',
     'Client call': 'Llamada con cliente', 'Focus block': 'Bloque de concentración', 'Gym': 'Gimnasio', 'Team sync': 'Reunión de equipo', 'Workshop': 'Taller', 'Friday review': 'Repaso del viernes', 'Coffee with a lead': 'Café con posible cliente', 'Admin hour': 'Hora de administración',
     'Write the welcome email sequence': 'Escribir secuencia de emails de bienvenida', 'Set up invoice reading automation': 'Montar lectura automática de facturas', 'Record a 2-minute product demo': 'Grabar demo de 2 minutos', 'Publish a case study': 'Publicar caso de cliente', 'Tidy the CRM pipeline': 'Ordenar embudo del CRM', 'Test the booking chatbot': 'Probar chatbot de reservas', 'Plan next month\'s content': 'Planificar contenido del mes', 'Review website analytics': 'Revisar analítica web', 'Draft the onboarding checklist': 'Preparar checklist de bienvenida', 'Automate weekly reports': 'Automatizar informes semanales', 'Update service pricing page': 'Actualizar página de tarifas', 'Back up all workflows': 'Copia de seguridad de flujos',
-    'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Deliver the chatbot to Bloom Café': 'Entregar chatbot a Bloom Café', 'Invoice Nordic Dental': 'Facturar a Nordic Dental', 'Onboarding call with Casa Verde': 'Llamada de bienvenida con Casa Verde', 'Review results with Acme Studio': 'Revisar resultados con Acme Studio', 'Send case study draft to Olive & Co': 'Enviar borrador del caso a Olive & Co', 'Renew retainer with Studio Lumen': 'Renovar cuota con Studio Lumen', 'Clients by month': 'Clientes por mes', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar taller de Studio Lumen',
+    'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Deliver the chatbot to Bloom Café': 'Entregar chatbot a Bloom Café', 'Invoice Nordic Dental': 'Facturar a Nordic Dental', 'Onboarding call with Casa Verde': 'Llamada de bienvenida con Casa Verde', 'Review results with Acme Studio': 'Revisar resultados con Acme Studio', 'Send case study draft to Olive & Co': 'Enviar borrador del caso a Olive & Co', 'Renew retainer with Studio Lumen': 'Renovar cuota con Studio Lumen', 'Clients by month': 'Clientes por mes', 'Booked up until mid-January. New projects start from 18 Jan.': 'Agenda completa hasta mediados de enero. Nuevos proyectos a partir del 18 de enero.', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar taller de Studio Lumen',
     'Book a haircut': 'Pedir cita en la peluquería', 'Pay the electricity bill': 'Pagar factura de la luz', 'Buy a birthday present': 'Comprar regalo de cumpleaños', 'Sort the receipts folder': 'Ordenar carpeta de tickets', 'Call the landlord': 'Llamar al casero', 'Clean out the inbox': 'Vaciar bandeja de entrada',
     'Coming up': 'Próximamente', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', '📋 All tasks': '📋 Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
     'Asks this week': 'Peticiones esta semana', 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.': 'Una petición es cualquier mensaje o contacto que envías, sea cual sea la respuesta. La respuesta no cambia el recuento.',
@@ -728,6 +728,7 @@
       js.append(stat(J.talking, 'talking'), stat(J.proposals, 'proposals out'), stat(J.active, 'active projects'), stat(J.running, 'on Acompañamiento'));
       jc.append(js);
       if (J.months && J.months.length) { jc.append(el('p', 'meta-l', J.monthsLabel || 'Clients by month')); jc.append(bars(J.months, 0, '--navy')); }
+      if (J.note) jc.append(el('p', 'meta-l', String(J.note)));
       jc.append(el('p', 'meta-l', J.total ? 'Monthly retainers: ' + J.mrr.toLocaleString('de-DE') + ' € + IVA.' : 'No real clients in the Client Journey database yet. Add one there and it shows up here.'));
       into.append(jc);
     }
