@@ -516,6 +516,16 @@
     list.forEach(function (b) {
       var n = daysTo(b.date), li = el('li', n <= 1 ? 'soon' : null);
       li.append(el('b', null, n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtDate(b.date)), el('span', null, b.name));
+      var acts = el('span', 'bd-acts');
+      if (/^https:\/\/wa\.me\//.test(b.wa || '')) { var w = el('a', 'bd-btn', '💬'); w.href = b.wa; w.target = '_blank'; w.rel = 'noopener noreferrer'; w.title = 'Write on WhatsApp'; w.setAttribute('aria-label', 'Write to ' + b.name + ' on WhatsApp'); acts.append(w); }
+      if (/^https:\/\/contacts\.google\.com\//.test(b.card || '')) { var k = el('a', 'bd-btn', '👤'); k.href = b.card; k.target = '_blank'; k.rel = 'noopener noreferrer'; k.title = b.exact ? 'Open contact card' : 'Find in Google Contacts'; k.setAttribute('aria-label', k.title + ': ' + b.name); acts.append(k); }
+      var x = el('button', 'bd-btn', '✕'); x.type = 'button'; x.title = 'Ignore from now on'; x.setAttribute('aria-label', 'Ignore ' + b.name + ' from now on');
+      x.addEventListener('click', function () {
+        var all = data.birthdays || [], i = all.indexOf(b); if (i < 0) return;
+        all.splice(i, 1); render(); toast(b.name + ' hidden from now on.');
+        send({ kind: 'bday_ignore', name: b.name }, function () { all.splice(i, 0, b); });
+      });
+      acts.append(x); li.append(acts);
       ul.append(li);
     });
     c.append(ul);

@@ -271,7 +271,10 @@ li.busy{opacity:.5}
 
 .chip.bday{text-decoration:none;color:inherit}
 .bdays{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.bdays li{display:grid;grid-template-columns:92px 1fr;gap:10px;font-size:.95rem}
+.bdays li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;font-size:.95rem;align-items:center}
+.bd-acts{display:flex;gap:6px}
+.bd-btn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:.8rem;line-height:1;color:var(--muted);text-decoration:none;cursor:pointer;padding:0}
+.bd-btn:hover{border-color:var(--teal);color:var(--ink)}
 .bdays li b{font-weight:600;color:var(--muted)}
 .bdays li.soon b{color:var(--orange)}
 .cal-day{border-top:1px solid var(--line);padding-top:10px}
