@@ -890,7 +890,7 @@
     var o = outd;
     if (!o || (view !== 'overview' && view !== '')) { box.hidden = true; return; }
     var f = o.form && Array.isArray(o.form.days) && o.form.days.length ? o.form : null;
-    var day = madridNow().day; if (f && outSkipped(day)) f = null;
+    var day = String(o.week || madridNow().day).slice(0, 10); if (f && outSkipped(day)) f = null;
     var planned = Array.isArray(o.planned) ? o.planned : [];
     if (!f && !planned.length) { box.hidden = true; return; }
     box.hidden = false;
