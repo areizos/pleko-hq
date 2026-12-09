@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 42; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 43; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -180,10 +180,10 @@
     s.append(t, p, tx); if (frac === 0) s.append(zeroDot(r)); return s;
   }
   var GRAD_N = 0, GRAD_FROM = { '--teal': '#6CCFCB', '--navy': '#9FC0E0', '--orange': '#F2B07F' };
-  function ringGrad(s, colorVar) {
+  function ringGrad(s, colorVar, end) {
     var id = 'rg' + (++GRAD_N), d = document.createElementNS(SVGNS, 'defs'), lg = document.createElementNS(SVGNS, 'linearGradient');
     lg.setAttribute('id', id); lg.setAttribute('x1', '0'); lg.setAttribute('y1', '0'); lg.setAttribute('x2', '1'); lg.setAttribute('y2', '1');
-    [[0, GRAD_FROM[colorVar] || '#8FF6D0'], [1, 'var(' + colorVar + ')']].forEach(function (st) {
+    [[0, GRAD_FROM[colorVar] || '#8FF6D0'], [1, end || 'var(' + colorVar + ')']].forEach(function (st) {
       var n = document.createElementNS(SVGNS, 'stop'); n.setAttribute('offset', st[0]); n.style.stopColor = st[1]; lg.append(n);
     });
     d.append(lg); s.append(d); return 'url(#' + id + ')';
@@ -254,7 +254,7 @@
       p.style.setProperty('--c', 'var(' + it.color + ')');
       p.setAttribute('transform', 'rotate(-90 50 50)'); p.setAttribute('stroke-dasharray', c); p.setAttribute('stroke-dashoffset', c * (1 - f));
       if (f === 0) p.setAttribute('stroke-opacity', '0');
-      var g = ringGrad(s, it.color); p.setAttribute('stroke', g); p.style.stroke = g;
+      var g = ringGrad(s, it.color, it.color === '--teal' ? '#2FA3A0' : null); p.setAttribute('stroke', g); p.style.stroke = g;
       s.append(t, p);
     });
     return s;
