@@ -1042,7 +1042,7 @@
                 : { name: 'Me', color: '--orange', done: 0, total: 0, frac: 1 });
     var closed = wk.filter(function (w) { return w.frac >= 1; }).length;
     var rg = rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', '));
-    var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
+    var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg'); im.setAttribute('x', 33); im.setAttribute('y', 33); im.setAttribute('width', 34); im.setAttribute('height', 34); rg.append(im);
     hero.append(rg);
     var ht = el('div');
     ht.append(el('h1', null, 'pleko HQ'));
