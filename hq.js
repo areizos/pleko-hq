@@ -1133,6 +1133,16 @@
     if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
     else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
+    (data.checkins || []).slice(0, 2).forEach(function (ck) {
+      var row = el('div', 'cal checkin'); row.append(el('small', null, 'Check in:'));
+      var it = el('div', 'cal-items'), sd = stepDate(ck), t = new Date(data.today + 'T12:00:00'), dd = sd ? Math.round((sd - t) / 864e5) : null;
+      var when = dd === null ? '' : dd <= 0 ? 'Today' : dd === 1 ? 'Tomorrow' : fmtDate(sd.getFullYear() + '-' + String(sd.getMonth() + 1).padStart(2, '0') + '-' + String(sd.getDate()).padStart(2, '0'));
+      var sp = el('span'); if (when) sp.append(el('b', null, when + ' ')); 
+      if (/^https:\/\//.test(ck.link || '')) { var a = el('a', 'nudge-link'); a.href = ck.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(el('span', null, ck.title + ' ↗')); sp.append(a); } else sp.append(document.createTextNode(ck.title));
+      var ok = el('button', 'bd-btn', '✓'); ok.type = 'button'; ok.setAttribute('data-tip', 'Done'); ok.setAttribute('aria-label', 'Mark done: ' + ck.title);
+      ok.addEventListener('click', function () { var all = data.checkins, i = all.indexOf(ck); if (i < 0) return; all.splice(i, 1); render(); celebrate(); send({ kind: 'step', id: ck.id, done: true }, function () { all.splice(i, 0, ck); }); });
+      it.append(sp, ok); row.append(it); nextEl.append(row);
+    });
     var cl = calendarLine(); if (cl) nextEl.append(cl);
     outdRender();
 
