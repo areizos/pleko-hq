@@ -535,7 +535,9 @@
         all.splice(i, 1); render(); toast(b.name + ' hidden from now on.');
         send({ kind: 'bday_ignore', name: b.name }, function () { all.splice(i, 0, b); });
       });
-      acts.append(x); li.append(acts);
+      acts.append(x);
+      Array.prototype.forEach.call(acts.children, function (bt) { if (bt.title) { bt.setAttribute('data-tip', bt.title); bt.removeAttribute('title'); } });
+      li.append(acts);
       ul.append(li);
     });
     c.append(ul);
