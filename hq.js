@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 44; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 45; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -247,7 +247,7 @@
     s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('width', size); s.setAttribute('height', size);
     s.setAttribute('class', 'ring rings'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label);
     items.forEach(function (it, i) {
-      var r = 46 - i * 9, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, it.frac));
+      var r = 46 - i * 7.5, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, it.frac));
       var t = document.createElementNS(SVGNS, 'circle'); t.setAttribute('class', 't'); t.setAttribute('cx', 50); t.setAttribute('cy', 50); t.setAttribute('r', r);
       t.style.setProperty('--c', 'var(' + it.color + ')');
       var p = document.createElementNS(SVGNS, 'circle'); p.setAttribute('class', 'p'); p.setAttribute('cx', 50); p.setAttribute('cy', 50); p.setAttribute('r', r);
@@ -1147,7 +1147,7 @@
                 : { name: 'Me', color: '--orange', done: 0, total: 0, frac: 1 });
     var closed = wk.filter(function (w) { return w.frac >= 1; }).length;
     var rg = rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', '));
-    var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg'); im.setAttribute('x', 33); im.setAttribute('y', 33); im.setAttribute('width', 34); im.setAttribute('height', 34); rg.append(im);
+    var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg?v=2'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
     hero.append(rg);
     var ht = el('div');
     ht.append(el('h1', null, 'pleko HQ'));
