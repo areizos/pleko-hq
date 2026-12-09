@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 48; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 49; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -147,7 +147,7 @@
   function demoToggle() {
     DEMO = !DEMO; try { sessionStorage.setItem('hq-demo', DEMO ? '1' : '0'); } catch (e) {}
     chatClose(); chatHist = []; $('chatLog').replaceChildren(); var eb = $('eve'); eb.hidden = true; eb.replaceChildren();
-    trendsCache = {}; outd = null; try { outdRender(); } catch (e) {} data = null; load(); toast(DEMO ? 'Demo mode on. Names are made up and nothing is saved.' : 'Demo mode off.');
+    trendsCache = {}; asks = null; outd = null; try { outdRender(); } catch (e) {} data = null; load(); toast(DEMO ? 'Demo mode on. Names are made up and nothing is saved.' : 'Demo mode off.');
   }
   function demoGesture(node) {
     var t = null;
@@ -176,7 +176,20 @@
     (d.links || []).forEach(function (l) { l.url = 'https://pleko.es/'; });
     (d.resources || []).forEach(function (r) { r.url = 'https://pleko.es/'; if (r.note) r.note = r.status === 'Broken' ? 'Needs a look' : 'Check this week'; });
     d.money = null; d.inbox = d.inbox ? 2 : 0;
-    if (d.clients && d.clients.leads) d.clients.leads.top_source = 'website';
+    // Demo should read "doing well": past steps ticked, services healthy, gentle upward trends. No real numbers anywhere.
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    var keep = data; data = d; try { d.steps.forEach(function (s) { var sd = stepDate(s); if (sd && sd < t0) s.done = true; s.status = 'OK'; }); } finally { data = keep; }
+    (d.resources || []).forEach(function (r) { r.status = 'OK'; r.note = ''; });
+    var mlab = []; for (var mi = 5; mi >= 0; mi--) { var md = new Date(); md.setDate(1); md.setMonth(md.getMonth() - mi); mlab.push(md.toLocaleDateString('en-GB', { month: 'short' })); }
+    d.demoIncome = [2150, 2400, 2300, 2850, 3100, 3450].map(function (c, i) { return { label: mlab[i], count: c }; });
+    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['3.450 €', '3.100 €', '2.710 €'] }, { label: 'Expenses', values: ['1.240 €', '1.310 €', '1.280 €'] }, { label: 'Left over', values: ['2.210 €', '1.790 €', '1.430 €'] }] };
+    d.clients = { leads_ok: true, leads: { week: 2, month: 6, waiting: 0, followups_due: 0, top_source: 'website', months: [2, 3, 3, 5, 4, 6].map(function (c, i) { return { label: mlab[i], count: c }; }) },
+      journey: { talking: 3, proposals: 2, active: 2, running: 1, total: 4, mrr: 1200 } };
+    (d.habits || []).forEach(function (h) {
+      if (!h.history) return;
+      var pat = [2, 3, 3, 2, 3, 3, 4, 3]; h.history.forEach(function (w, i) { w.count = pat[(i + pat.length - h.history.length) % pat.length]; });
+      h.count = Math.max(h.count || 0, Math.min(2, h.target || 2)); h.streak = 3; h.best = 4;
+    });
     d.demo = true;
     return d;
   }
@@ -184,14 +197,17 @@
     if (b.quick === 'trends') {
       var N = b.range === '6m' ? 26 : 8, wk = [], now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7) - 7 * (N - 1));
       for (var i = 0; i < N; i++) { var w = new Date(mon); w.setDate(mon.getDate() + 7 * i); wk.push(w.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })); }
-      var wave = function (base, amp, ph) { return wk.map(function (_, i) { return Math.round((base + amp * Math.sin(i / 1.7 + ph)) * 10) / 10; }); };
+      var wave = function (base, amp, ph) { return wk.map(function (_, i) { var v = base + 0.9 * i / Math.max(N - 1, 1) + amp * Math.sin(i / 1.7 + ph); return Math.round(Math.min(4.8, Math.max(1.5, v)) * 10) / 10; }); };
       var days = []; var st = new Date(now); st.setDate(now.getDate() - ((now.getDay() + 6) % 7) - 28);
-      for (var j = 0; j < 35; j++) { var dd = new Date(st); dd.setDate(st.getDate() + j); var fut = dd > now; days.push({ d: dd.toISOString().slice(0, 10), label: dd.toDateString(), mood: fut || j % 6 === 5 ? null : 2 + ((j * 7) % 4), future: fut }); }
+      for (var j = 0; j < 35; j++) { var dd = new Date(st); dd.setDate(st.getDate() + j); var fut = dd > now; days.push({ d: dd.toISOString().slice(0, 10), label: dd.toDateString(), mood: fut || j % 6 === 5 ? null : [4, 3, 4, 5, 3, 4, 2, 4, 5, 4, 3, 5][j % 12], future: fut }); }
       return { status: 200, body: { chart: { title: 'How you have been', intro: 'Weekly averages, 1 to 5. Demo data.', range: N === 26 ? '6m' : '8w', ranges: [['8w', '8 weeks'], ['6m', '6 months']], weeks: wk, min: 1, max: 5,
-        series: [{ name: 'Mood', values: wave(3.4, 0.6, 0) }, { name: 'Body', values: wave(3.1, 0.7, 1) }, { name: 'Mind', values: wave(3.3, 0.5, 2) }, { name: 'Work', values: wave(3.6, 0.6, 3) }, { name: 'Connection', values: wave(3, 0.8, 4) }],
+        series: [{ name: 'Mood', values: wave(3.1, 0.35, 0) }, { name: 'Body', values: wave(2.9, 0.4, 1) }, { name: 'Mind', values: wave(3.1, 0.3, 2) }, { name: 'Work', values: wave(3.3, 0.35, 3) }, { name: 'Connection', values: wave(2.9, 0.4, 4) }],
         month: { title: 'Mood, day by day', intro: 'Last 5 weeks. Darker = better day. Demo data.', days: days, low: 'rough', high: 'great', dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
         lifts: { title: 'What goes with better days', intro: 'Average mood with and without. Demo data.', aLabel: 'with', bLabel: 'without', items: [{ label: 'Days you moved', a: 3.9, b: 2.8 }, { label: 'Days you talked to someone', a: 3.7, b: 3 }, { label: 'Days mostly building', a: 3.5, b: 3.2 }] } } } };
     }
+    if (b.quick === 'asks' || b.ask) return { status: 200, body: { asks: { title: 'Asks this week', line: '3 of 5', count: 3, goal: 5, intro: 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.', button: 'Log an ask', placeholder: 'Who did you ask?', channels: ['WhatsApp', 'Email', 'LinkedIn', 'Call', 'In person', 'Other'], save: 'Log it', cancel: 'Cancel', replies: ['None yet', 'Yes', 'No', 'Not now'], empty: 'No asks yet.', todoTitle: 'Follow-ups to send', sentButton: 'Sent',
+      todo: [{ id: 'demo-t1', who: 'Nadia Costa', due: 'Thu', note: 'Liked the proposal, send the next step' }],
+      items: [{ id: 'demo-a1', who: 'Marco Rossi', channel: 'Email', day: 'Tue', reply: 'Yes' }, { id: 'demo-a2', who: 'Emma Lind', channel: 'WhatsApp', day: 'Mon', reply: 'Yes' }, { id: 'demo-a3', who: 'Tom Becker', channel: 'LinkedIn', day: 'Mon', reply: 'None yet' }] } } };
     if (b.quick === 'outdays') return { status: 200, body: { outdays: null } };
     if (b.message || b.audio) return { status: 200, body: { ok: true, reply: 'Demo mode: the assistant is switched off.' } };
     return { status: 204, body: {} };
@@ -953,6 +969,9 @@
   function moneyCard() {
     var c = card('Money at a glance (monthly, from My Expenses)', '--teal', 'money');
     var m = data.money;
+    if (data.demo && data.demoIncome) {
+      c.append(el('p', 'meta-l', 'Income by month (€).'), bars(data.demoIncome, 0, '--teal', function (w) { return w.label + ': ' + w.count.toLocaleString('es-ES') + ' €'; }));
+    }
     if (!m || !m.rows || !m.rows.length) {
       c.append(el('p', 'meta-l', 'Not connected yet. The Google connection in n8n needs the Sheets permission.'));
       return c;
