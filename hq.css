@@ -313,3 +313,6 @@ li.busy{opacity:.5}
 .outd .eve-chips{margin-top:4px}
 .outd .eve-f{margin:8px 0}
 .outd .eve-go{margin-top:8px}
+.hq-title{display:flex;align-items:center;gap:10px}
+.hq-logo{width:46px;height:46px;flex:none;border-radius:50%}
+.login-logo{display:block;width:88px;height:88px;margin:0 auto;border-radius:50%}
