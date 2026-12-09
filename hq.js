@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 49; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 50; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -147,12 +147,12 @@
   function demoToggle() {
     DEMO = !DEMO; try { sessionStorage.setItem('hq-demo', DEMO ? '1' : '0'); } catch (e) {}
     chatClose(); chatHist = []; $('chatLog').replaceChildren(); var eb = $('eve'); eb.hidden = true; eb.replaceChildren();
-    trendsCache = {}; asks = null; outd = null; try { outdRender(); } catch (e) {} data = null; load(); toast(DEMO ? 'Demo mode on. Names are made up and nothing is saved.' : 'Demo mode off.');
+    trendsCache = {}; asks = null; outd = null; try { outdRender(); } catch (e) {} data = null; load(); if (!DEMO && ES) { try { sessionStorage.setItem('hq-lang', 'en'); } catch (e) {} location.reload(); return; } else if (DEMO && ES) esStart(); toast(DEMO ? 'Demo mode on. Names are made up and nothing is saved.' : 'Demo mode off.');
   }
-  function demoGesture(node) {
-    var t = null;
-    node.addEventListener('dblclick', demoToggle);
-    node.addEventListener('touchstart', function () { t = setTimeout(function () { t = null; demoToggle(); }, 800); }, { passive: true });
+  function demoGesture(node, fn) {
+    var t = null; fn = fn || demoToggle;
+    node.addEventListener('dblclick', fn);
+    node.addEventListener('touchstart', function () { t = setTimeout(function () { t = null; fn(); }, 800); }, { passive: true });
     ['touchend', 'touchmove', 'touchcancel'].forEach(function (ev) { node.addEventListener(ev, function () { if (t) { clearTimeout(t); t = null; } }, { passive: true }); });
     node.style.webkitUserSelect = 'none'; node.style.userSelect = 'none'; node.style.webkitTouchCallout = 'none';
     return node;
@@ -213,6 +213,100 @@
     return { status: 204, body: {} };
   }
 
+  /* ---------- Spanish demo: long-press (or double-click) the "pleko HQ" title while in demo mode ---------- */
+  var ES = false; try { ES = sessionStorage.getItem('hq-lang') === 'es'; } catch (e) {}
+  function esToggle() {
+    if (!DEMO) return;
+    ES = !ES; try { sessionStorage.setItem('hq-lang', ES ? 'es' : 'en'); } catch (e) {}
+    if (ES) { esStart(); toast('Demo en español.'); } else { esStop(); location.reload(); }
+  }
+  var ES_EXACT = {
+    'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
+    'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
+    'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
+    'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
+    '🏗 pleko development': '🏗 Desarrollo de pleko', 'pleko development ↗': 'Desarrollo de pleko ↗', '🤝 Clients and growth': '🤝 Clientes y crecimiento', 'Clients ↗': 'Clientes ↗',
+    'Make it safe to take a client': 'Listo para aceptar clientes', 'Proof is the real gap': 'Lo que falta son casos reales', 'Personal Stuff ↗': 'Cosas personales ↗',
+    'Wait for the client\'s feedback': 'Esperar la respuesta del cliente', 'Check the app review status': 'Revisar el estado de la app',
+    'Project deadline': 'Entrega del proyecto', 'Quarterly taxes': 'Impuestos trimestrales', 'Workshop day': 'Día de taller', 'Plan review': 'Repaso del plan',
+    'Client call': 'Llamada con cliente', 'Focus block': 'Bloque de concentración', 'Gym': 'Gimnasio', 'Team sync': 'Reunión de equipo', 'Workshop': 'Taller', 'Friday review': 'Repaso del viernes', 'Coffee with a lead': 'Café con un posible cliente', 'Admin hour': 'Hora de administración',
+    'Write the welcome email sequence': 'Escribir la secuencia de emails de bienvenida', 'Set up invoice reading automation': 'Montar la lectura automática de facturas', 'Record a 2-minute product demo': 'Grabar una demo de 2 minutos', 'Publish a case study': 'Publicar un caso de éxito', 'Tidy the CRM pipeline': 'Ordenar el embudo del CRM', 'Test the booking chatbot': 'Probar el chatbot de reservas', 'Plan next month\'s content': 'Planificar el contenido del mes', 'Review website analytics': 'Revisar la analítica web', 'Draft the onboarding checklist': 'Preparar la checklist de bienvenida', 'Automate weekly reports': 'Automatizar los informes semanales', 'Update service pricing page': 'Actualizar la página de tarifas', 'Back up all workflows': 'Copia de seguridad de los flujos',
+    'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar el taller de Studio Lumen',
+    'Book a haircut': 'Pedir cita en la peluquería', 'Pay the electricity bill': 'Pagar la factura de la luz', 'Buy a birthday present': 'Comprar un regalo de cumpleaños', 'Sort the receipts folder': 'Ordenar la carpeta de tickets', 'Call the landlord': 'Llamar al casero', 'Clean out the inbox': 'Vaciar la bandeja de entrada',
+    'Coming up': 'Próximamente', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', '📋 All tasks': '📋 Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
+    'Asks this week': 'Peticiones esta semana', 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.': 'Una petición es cualquier mensaje o contacto que envías, sea cual sea la respuesta. La respuesta no cambia el recuento.',
+    'Log an ask': 'Apuntar una petición', 'Follow-ups to send': 'Seguimientos por enviar', 'Sent': 'Enviado', 'None yet': 'Aún nada', 'Yes': 'Sí', 'Not now': 'Ahora no', 'Call': 'Llamada', 'In person': 'En persona', 'Other': 'Otro', 'Who did you ask?': '¿A quién se lo pediste?', 'Log it': 'Apuntar', 'Cancel': 'Cancelar', 'No asks yet.': 'Aún no hay peticiones.',
+    'Liked the proposal, send the next step': 'Le gustó la propuesta, envía el siguiente paso',
+    'Leads from pleko.es': 'Leads de pleko.es', 'this month': 'este mes', 'not contacted yet': 'sin contactar', 'follow-ups due': 'seguimientos pendientes', 'Top source this month: website.': 'Origen principal este mes: la web.',
+    'Client Journey': 'Recorrido del cliente', 'talking': 'en conversación', 'proposals out': 'propuestas enviadas', 'active projects': 'proyectos activos', 'on Acompañamiento': 'en Acompañamiento',
+    'Mood and trends over time →': 'Ánimo y tendencias en el tiempo →', '🎂 Birthdays, next 3 weeks': '🎂 Cumpleaños, próximas 3 semanas', 'Gym: last 8 weeks': 'Gimnasio: últimas 8 semanas', 'weeks in a row': 'semanas seguidas', 'week in a row': 'semana seguida', 'best streak': 'mejor racha', 'weeks on target': 'semanas en objetivo',
+    'Remind me on the day': 'Avísame ese día', 'Ignore from now on': 'Ignorar a partir de ahora', 'Write': 'Escribir',
+    'How you have been': 'Cómo has estado', '8 weeks': '8 semanas', '6 months': '6 meses', 'Weekly averages, 1 to 5. Demo data.': 'Medias semanales, de 1 a 5. Datos de demo.',
+    'Mood, day by day': 'Ánimo, día a día', 'Last 5 weeks. Darker = better day. Demo data.': 'Últimas 5 semanas. Más oscuro = mejor día. Datos de demo.', 'rough': 'flojo', 'great': 'genial',
+    'What goes with better days': 'Qué acompaña a los días buenos', 'Average mood with and without. Demo data.': 'Ánimo medio con y sin. Datos de demo.', 'Days you moved': 'Días que te moviste', 'Days you talked to someone': 'Días que hablaste con alguien', 'Days mostly building': 'Días sobre todo construyendo',
+    '📅 Next 3 weeks': '📅 Próximas 3 semanas', 'All day': 'Todo el día', 'From your pleko.es Google Calendar. Tap an event to open it in Google.': 'De tu Google Calendar de pleko.es. Toca un evento para abrirlo en Google.',
+    'Build': 'Construir', 'Money': 'Dinero', 'Money at a glance (monthly, from My Expenses)': 'Dinero de un vistazo (mensual, de Mis Gastos)', 'Income by month (€).': 'Ingresos por mes (€).', 'Show amounts': 'Mostrar importes', 'Hide amounts': 'Ocultar importes',
+    'This month': 'Este mes', 'Last month': 'Mes pasado', 'Monthly average': 'Media mensual', 'Income': 'Ingresos', 'Expenses': 'Gastos', 'Left over': 'Ahorro', 'Needs a look': 'Hay que mirarlo', 'Check this week': 'Revisar esta semana',
+    'Demo mode: changes are not saved.': 'Modo demo: los cambios no se guardan.', 'Demo mode: the assistant is switched off.': 'Modo demo: el asistente está apagado.', 'Demo mode on. Names are made up and nothing is saved.': 'Modo demo activado. Los nombres son inventados y no se guarda nada.',
+    'HQ sections': 'Secciones de HQ', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'HQ chat': 'Chat de HQ', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
+  };
+  var ES_RX = [
+    [/^This week \((.+)\): all three rings closed\. Well played\.$/, 'Esta semana ($1): los tres anillos cerrados. Bien jugado.'],
+    [/^This week \((.+)\): (\d) of 3 rings closed\.$/, 'Esta semana ($1): $2 de 3 anillos cerrados.'],
+    [/^This week \((.+)\)$/, 'Esta semana ($1)'], [/^This week \((\d+)\)( →)?$/, 'Esta semana ($1)$2'], [/^This week: /, 'Esta semana: '],
+    [/^Whole plan: (\d+) of (\d+) steps done\.$/, 'Plan completo: $1 de $2 pasos hechos.'],
+    [/^(\d+) of (\d+) done in the whole plan\. /, '$1 de $2 hechos en el plan completo. '], [/^(\d+) of (\d+) done \(whole plan\)$/, '$1 de $2 hechos (plan completo)'],
+    [/^(\d+) of (\d+) this week$/, '$1 de $2 esta semana'], [/^Next: /, 'Siguiente: '],
+    [/^Clients: nothing due ✓$/, 'Clientes: nada pendiente ✓'], [/^(\d+) in your inbox$/, '$1 en tu bandeja'],
+    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'],
+    [/\(in (\d+) days?\)/, '(en $1 días)'], [/^in (\d+) days?$/, 'en $1 días'], [/\(today\)/, '(hoy)'], [/\(tomorrow\)/, '(mañana)'],
+    [/^Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up\./, 'Envía 1 petición hoy: un seguimiento, un contacto cercano o una felicitación navideña.'], [/\((\d+)\/(\d+) this week\)/, '($1/$2 esta semana)'],
+    [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
+    [/^(\d+) weeks in a row on target\. /, '$1 semanas seguidas en objetivo. '], [/ at (\d+:\d+)/g, ' a las $1'],
+    [/^On track: (\d+) left, last one due (.+)\.$/, 'Vas bien: quedan $1, el último vence el $2.'], [/^(\d+) overdue\. Start with the oldest one, 5 minutes only\.$/, '$1 vencidas. Empieza por la más antigua, solo 5 minutos.'],
+    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it\.$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla.'],
+    [/^Coming up \((\d+)\)/, 'Próximamente ($1)'], [/^Waiting on someone \((\d+)\)/, 'Esperando a alguien ($1)'], [/^No date yet \((\d+)\)/, 'Sin fecha ($1)'], [/^Done \((\d+)\)/, 'Hechas ($1)'], [/^Overdue \((\d+)\)/, 'Vencidas ($1)'],
+    [/^Move (up|down): /, function (m, d) { return d === 'up' ? 'Subir: ' : 'Bajar: '; }], [/^Mark done: /, 'Marcar hecho: '], [/^Remind me on the day: /, 'Avísame ese día: '], [/^Ignore (.+) from now on$/, 'Ignorar a $1 a partir de ahora'],
+    [/^Parking lot: (\d+) ideas waiting for Friday\.$/, 'Aparcadas: $1 ideas esperando al viernes.'],
+    [/^🏠 Home \((\d+) to do\)$/, '🏠 Casa ($1 pendientes)'], [/^(\d+) done\. Nice\. Hide old ones in Notion by unticking Show\.$/, '$1 hechas. Bien. Oculta las antiguas en Notion desmarcando Show.'],
+    [/^Full colour = a week on target \((\d+) or more\)\.$/, 'Color pleno = semana en objetivo ($1 o más).'], [/^Week of (.+): (\d+) of (\d+)$/, 'Semana del $1: $2 de $3'],
+    [/^(Mood|Body|Mind|Work|Connection)\b/, function (m) { return { Mood: 'Ánimo', Body: 'Cuerpo', Mind: 'Mente', Work: 'Trabajo', Connection: 'Conexión' }[m]; }], [/, week of /, ', semana del '],
+    [/^with ([\d.]+)$/, 'con $1'], [/^without ([\d.]+)$/, 'sin $1'], [/^Today · /, 'Hoy · '], [/^Monthly retainers: (.+)\.$/, 'Cuotas mensuales: $1.'],
+    [/^(.+) progress( this week)?$/, function (m, a, w) { return 'Progreso de ' + esText(a) + (w ? ' esta semana' : ''); }], [/^(\d+) of (\d+)$/, '$1 de $2'], [/^It's (.+)$/, '$1'],
+    [/^Gym: /, 'Gimnasio: '], [/(\d+) to (\d+)/, '$1 al $2'], [/First 5 minutes only\./, 'Solo los primeros 5 minutos.'], [/Liked the proposal, send the next step/, 'Le gustó la propuesta, envía el siguiente paso'],
+    [/Project deadline/, 'Entrega del proyecto'], [/Quarterly taxes/, 'Impuestos trimestrales'], [/Workshop day/, 'Día de taller'], [/Plan review/, 'Repaso del plan'],
+    [/Make it safe to take a client/, 'Listo para aceptar clientes'], [/Proof is the real gap/, 'Lo que falta son casos reales'], [/\bGym\./, 'Gimnasio.'],
+    [/^(Siguiente|Marcar hecho|Subir|Bajar|Avísame ese día): (.+)$/, function (m, a, x) { return a + ': ' + (ES_EXACT[x] || x); }],
+    [/quedan 1,/, 'queda 1,'], [/\(1 pendientes\)/, '(1 pendiente)'], [/^1 hechas\./, '1 hecha.'], [/(\d)\.(\d)\b/g, '$1,$2']
+  ];
+  var ES_WORDS = { Mon: 'lun', Tue: 'mar', Wed: 'mié', Thu: 'jue', Fri: 'vie', Sat: 'sáb', Sun: 'dom', Jan: 'ene', Feb: 'feb', Mar: 'mar', Apr: 'abr', May: 'may', Jun: 'jun', Jul: 'jul', Aug: 'ago', Sep: 'sept', Sept: 'sept', Oct: 'oct', Nov: 'nov', Dec: 'dic' };
+  function esText(v) {
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(v), t = m[2];
+    if (!t) return v;
+    if (ES_EXACT[t]) return m[1] + ES_EXACT[t] + m[3];
+    ES_RX.forEach(function (r) { t = t.replace(r[0], r[1]); });
+    if (ES_EXACT[t]) t = ES_EXACT[t];
+    t = t.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)\b/g, function (w) { return ES_WORDS[w]; });
+    return m[1] + t + m[3];
+  }
+  var esObs = null, ES_ATTRS = ['title', 'aria-label', 'placeholder', 'data-tip'];
+  function esPass() {
+    if (esObs) esObs.disconnect();
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { if (n.parentElement && n.parentElement.closest('script,style')) continue; var v = esText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    document.querySelectorAll('[title],[aria-label],[placeholder],[data-tip]').forEach(function (e) { ES_ATTRS.forEach(function (a) { var v = e.getAttribute(a); if (v) { var t = esText(v); if (t !== v) e.setAttribute(a, t); } }); });
+    if (esObs) esObs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ES_ATTRS });
+  }
+  var esQueued = false;
+  function esStart() {
+    document.documentElement.lang = 'es';
+    if (!esObs) esObs = new MutationObserver(function () { if (esQueued) return; esQueued = true; setTimeout(function () { esQueued = false; if (ES && DEMO) esPass(); }, 0); });
+    esPass();
+  }
+  function esStop() { if (esObs) { esObs.disconnect(); esObs = null; } document.documentElement.lang = 'en'; }
+
   /* ---------- data ---------- */
   function load() {
     if (!token()) { showLogin(''); return; }
@@ -222,7 +316,7 @@
     api(URLS.data, { method: 'GET', auth: true }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load HQ. Try again in a minute.'); return; }
-      data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now();
+      data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now(); if (DEMO && ES && !esObs) esStart();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
       data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
       render(); outdLoad(null, maybeEvening);
@@ -1318,7 +1412,7 @@
     var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg?v=2'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
     hero.append(rg);
     var ht = el('div');
-    ht.append(el('h1', null, 'pleko HQ'));
+    ht.append(demoGesture(el('h1', null, 'pleko HQ'), esToggle));
     ht.append(el('p', 'wk-title', 'This week (' + data.week_label + '): ' + (closed === 3 ? 'all three rings closed. Well played.' : closed + ' of 3 rings closed.')));
     var leg = el('ul', 'legend');
     wk.forEach(function (w) {
