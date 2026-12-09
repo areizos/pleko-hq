@@ -1121,6 +1121,14 @@
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
     var nextEl = $('next'); nextEl.replaceChildren();
+    (function () {
+      var mn = madridNow(); if (mn.mins < 9 * 60 + 17) return;
+      var parts = [], t = new Date(data.today + 'T12:00:00');
+      if (nx) { var sd = stepDate(nx); if (sd && sd <= t) { var tm = /(\d{1,2}:\d{2})/.exec(nx.when || ''); parts.push(sd < new Date(t - 864e5 / 2) ? 'Still open, carried over: ' + nx.title + '.' : 'Today' + (tm ? ' ' + tm[1] : '') + ': ' + nx.title + '.'); } }
+      if ([2, 4, 6].indexOf(t.getDay()) >= 0) parts.push('Gym 11:00.');
+      if (!parts.length) return;
+      var d = el('div', 'cal nudge'); d.append(el('small', null, 'Nudge:')); var it = el('div', 'cal-items'); it.append(el('span', null, parts.join(' ') + ' First 5 minutes only.')); d.append(it); nextEl.append(d);
+    })();
     if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
     else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
