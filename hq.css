@@ -411,3 +411,4 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
   nav .navtools{display:none}
 }
 @media (prefers-reduced-motion:reduce){.dock .dmic.on{animation:none}}
+.chip.demo-chip{font-style:italic;opacity:.8}

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 47; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 48; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -61,6 +61,7 @@
 
   function api(url, opts) {
     opts = opts || {};
+    if (DEMO && url === URLS.chat) return Promise.resolve(demoChat(opts.body || {}));
     var headers = { 'Content-Type': 'application/json' };
     if (opts.auth) headers.Authorization = 'Bearer ' + token();
     return fetch(url, {
@@ -140,6 +141,62 @@
       .then(function () { setToken(''); showLogin('Signed out.'); });
   }
 
+
+  /* ---------- demo mode: long-press (or double-click) the rings; fake names, nothing saved ---------- */
+  var DEMO = false; try { DEMO = sessionStorage.getItem('hq-demo') === '1'; } catch (e) {}
+  function demoToggle() {
+    DEMO = !DEMO; try { sessionStorage.setItem('hq-demo', DEMO ? '1' : '0'); } catch (e) {}
+    chatClose(); chatHist = []; $('chatLog').replaceChildren(); var eb = $('eve'); eb.hidden = true; eb.replaceChildren();
+    trendsCache = {}; outd = null; try { outdRender(); } catch (e) {} data = null; load(); toast(DEMO ? 'Demo mode on. Names are made up and nothing is saved.' : 'Demo mode off.');
+  }
+  function demoGesture(node) {
+    var t = null;
+    node.addEventListener('dblclick', demoToggle);
+    node.addEventListener('touchstart', function () { t = setTimeout(function () { t = null; demoToggle(); }, 800); }, { passive: true });
+    ['touchend', 'touchmove', 'touchcancel'].forEach(function (ev) { node.addEventListener(ev, function () { if (t) { clearTimeout(t); t = null; } }, { passive: true }); });
+    node.style.webkitUserSelect = 'none'; node.style.userSelect = 'none'; node.style.webkitTouchCallout = 'none';
+    return node;
+  }
+  var DEMO_TASKS = {
+    pleko: ['Write the welcome email sequence', 'Set up invoice reading automation', 'Record a 2-minute product demo', 'Publish a case study', 'Tidy the CRM pipeline', 'Test the booking chatbot', 'Plan next month\'s content', 'Review website analytics', 'Draft the onboarding checklist', 'Automate weekly reports', 'Update service pricing page', 'Back up all workflows'],
+    Clients: ['Send proposal to Acme Studio', 'Kick-off call with Bloom Café', 'Follow up with Nordic Dental', 'Contract template for new clients', 'Monthly report for Olive & Co', 'Workshop prep for Studio Lumen'],
+    Home: ['Book a haircut', 'Pay the electricity bill', 'Buy a birthday present', 'Sort the receipts folder', 'Call the landlord', 'Clean out the inbox']
+  };
+  var DEMO_PEOPLE = ['Laura Martín', 'Jordi Puig', 'Emma Lind', 'Marco Rossi', 'Nadia Costa', 'Tom Becker'];
+  var DEMO_EVENTS = ['Client call', 'Focus block', 'Gym', 'Team sync', 'Workshop', 'Friday review', 'Coffee with a lead', 'Admin hour'];
+  function demoize(src) {
+    var d = JSON.parse(JSON.stringify(src)), k = {};
+    var pick = function (list, key) { k[key] = (k[key] || 0) + 1; return list[(k[key] - 1) % list.length]; };
+    var keepNote = function (n) { n = String(n || ''); return /^(quick\b|check-?in)/i.test(n) ? n : ''; };
+    d.steps.forEach(function (s, i) { s.id = 'demo-' + i; s.title = pick(DEMO_TASKS[s.lane] || DEMO_TASKS.pleko, s.lane); s.link = ''; s.url = ''; s.note = keepNote(s.note); s.reason = ''; });
+    (d.checkins || []).forEach(function (s, i) { s.id = 'demo-c' + i; s.title = pick(['Wait for the client\'s feedback', 'Check the app review status'], 'ck'); s.link = ''; s.note = 'Check-in'; });
+    (d.birthdays || []).forEach(function (b) { b.name = pick(DEMO_PEOPLE, 'p'); b.wa = ''; b.card = ''; b.phone = ''; });
+    (d.dates || []).forEach(function (x) { x.title = pick(['Project deadline', 'Quarterly taxes', 'Workshop day', 'Plan review'], 'dt'); x.link = ''; });
+    (d.agenda || []).concat(d.calendar || []).forEach(function (e) { e.title = pick(DEMO_EVENTS, 'ev'); e.link = ''; });
+    (d.links || []).forEach(function (l) { l.url = 'https://pleko.es/'; });
+    (d.resources || []).forEach(function (r) { r.url = 'https://pleko.es/'; if (r.note) r.note = r.status === 'Broken' ? 'Needs a look' : 'Check this week'; });
+    d.money = null; d.inbox = d.inbox ? 2 : 0;
+    if (d.clients && d.clients.leads) d.clients.leads.top_source = 'website';
+    d.demo = true;
+    return d;
+  }
+  function demoChat(b) {
+    if (b.quick === 'trends') {
+      var N = b.range === '6m' ? 26 : 8, wk = [], now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7) - 7 * (N - 1));
+      for (var i = 0; i < N; i++) { var w = new Date(mon); w.setDate(mon.getDate() + 7 * i); wk.push(w.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })); }
+      var wave = function (base, amp, ph) { return wk.map(function (_, i) { return Math.round((base + amp * Math.sin(i / 1.7 + ph)) * 10) / 10; }); };
+      var days = []; var st = new Date(now); st.setDate(now.getDate() - ((now.getDay() + 6) % 7) - 28);
+      for (var j = 0; j < 35; j++) { var dd = new Date(st); dd.setDate(st.getDate() + j); var fut = dd > now; days.push({ d: dd.toISOString().slice(0, 10), label: dd.toDateString(), mood: fut || j % 6 === 5 ? null : 2 + ((j * 7) % 4), future: fut }); }
+      return { status: 200, body: { chart: { title: 'How you have been', intro: 'Weekly averages, 1 to 5. Demo data.', range: N === 26 ? '6m' : '8w', ranges: [['8w', '8 weeks'], ['6m', '6 months']], weeks: wk, min: 1, max: 5,
+        series: [{ name: 'Mood', values: wave(3.4, 0.6, 0) }, { name: 'Body', values: wave(3.1, 0.7, 1) }, { name: 'Mind', values: wave(3.3, 0.5, 2) }, { name: 'Work', values: wave(3.6, 0.6, 3) }, { name: 'Connection', values: wave(3, 0.8, 4) }],
+        month: { title: 'Mood, day by day', intro: 'Last 5 weeks. Darker = better day. Demo data.', days: days, low: 'rough', high: 'great', dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+        lifts: { title: 'What goes with better days', intro: 'Average mood with and without. Demo data.', aLabel: 'with', bLabel: 'without', items: [{ label: 'Days you moved', a: 3.9, b: 2.8 }, { label: 'Days you talked to someone', a: 3.7, b: 3 }, { label: 'Days mostly building', a: 3.5, b: 3.2 }] } } } };
+    }
+    if (b.quick === 'outdays') return { status: 200, body: { outdays: null } };
+    if (b.message || b.audio) return { status: 200, body: { ok: true, reply: 'Demo mode: the assistant is switched off.' } };
+    return { status: 204, body: {} };
+  }
+
   /* ---------- data ---------- */
   function load() {
     if (!token()) { showLogin(''); return; }
@@ -149,7 +206,7 @@
     api(URLS.data, { method: 'GET', auth: true }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load HQ. Try again in a minute.'); return; }
-      data = r.body; loadedAt = Date.now();
+      data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
       data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
       render(); outdLoad(null, maybeEvening);
@@ -157,6 +214,7 @@
   }
 
   function send(body, undo) {
+    if (DEMO) { if (!send.told) { toast('Demo mode: changes are not saved.'); send.told = true; } return; }
     api(URLS.update, { auth: true, body: body }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200) { undo(); render(); toast('Not saved. Try again.'); }
@@ -1237,7 +1295,7 @@
     wk.push(gym ? { name: gym.title, color: '--orange', done: Math.min(gym.count, gym.target), total: gym.target, frac: Math.min(gym.count, gym.target) / gym.target }
                 : { name: 'Me', color: '--orange', done: 0, total: 0, frac: 1 });
     var closed = wk.filter(function (w) { return w.frac >= 1; }).length;
-    var rg = rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', '));
+    var rg = demoGesture(rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', ')));
     var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg?v=2'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
     hero.append(rg);
     var ht = el('div');
@@ -1276,6 +1334,7 @@
       chips.append(sc);
     }
     if (data.inbox) { var ic = el('button', 'chip inbox'); ic.type = 'button'; ic.append(el('i', 'tl amber'), document.createTextNode(data.inbox + ' in your inbox')); ic.addEventListener('click', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); }); chips.append(ic); }
+    if (data.demo) { var dc0 = el('span', 'chip demo-chip', 'Demo data'); chips.prepend(dc0); }
     var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
     if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
