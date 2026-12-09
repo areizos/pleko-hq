@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 55; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 56; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -1238,19 +1238,21 @@
       var mime = types.filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0] || '';
       var r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
       var chunks = [], AC = window.AudioContext || window.webkitAudioContext, ctx = AC ? new AC() : null, an = null, buf = null;
-      if (ctx) { an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); buf = new Float32Array(an.fftSize); }
-      var start = Date.now(), lastLoud = start, heard = false;
+      if (ctx) { an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); buf = new Float32Array(an.fftSize); if (ctx.state === 'suspended' && ctx.resume) ctx.resume(); }
+      var start = Date.now(), lastLoud = start, heard = false, live = false;
       (function watch() {
         if (r.state !== 'recording') return;
         var now = Date.now();
         if (an) {
           an.getFloatTimeDomainData(buf); var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-          if (Math.sqrt(sum / buf.length) > 0.02) { heard = true; lastLoud = now; }
-          if (heard && now - lastLoud > 2000) { r.stop(); return; }
-          if (!heard && now - start > 10000) { r.stop(); return; }
+          var lvl = Math.sqrt(sum / buf.length); if (lvl > 0) live = true;
+          if (lvl > 0.015) { heard = true; lastLoud = now; }
+          // Auto-stop only when the level meter really works (iPhone can return silence here); pauses to think are fine up to 3.5 s.
+          if (live && heard && now - lastLoud > 3500) { r.stop(); return; }
+          if (live && !heard && now - start > 20000) { r.stop(); return; }
         }
         if (now - start > 180000) { r.stop(); return; }
-        requestAnimationFrame(watch);
+        setTimeout(watch, 100);
       })();
       r.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
       r.onstop = function () {
@@ -1265,7 +1267,7 @@
         };
         fr.readAsDataURL(blob);
       };
-      rec = r; r.start(250); setMicState(); toast('Listening… stops when you go quiet.');
+      rec = r; r.start(250); setMicState(); toast('Listening… tap the mic again to stop.');
     }).catch(function () { toast('Microphone blocked. Allow it in the address bar.'); });
   }
 
