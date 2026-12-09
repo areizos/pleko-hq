@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 40; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 41; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -176,7 +176,20 @@
     p.setAttribute('transform', 'rotate(-90 50 50)'); p.setAttribute('stroke-dasharray', c); p.setAttribute('stroke-dashoffset', c * (1 - frac));
     var tx = document.createElementNS(SVGNS, 'text'); tx.setAttribute('x', 50); tx.setAttribute('y', 51); tx.setAttribute('font-size', size > 90 ? 22 : 20);
     tx.textContent = Math.round(frac * 100) + '%';
-    s.append(t, p, tx); return s;
+    var g = ringGrad(s, colorVar); p.setAttribute('stroke', g); p.style.stroke = g;
+    s.append(t, p, tx); if (frac === 0) s.append(zeroDot(r)); return s;
+  }
+  var GRAD_N = 0, GRAD_FROM = { '--teal': '#8FF6D0', '--navy': '#9FC0E0', '--orange': '#F2B07F' };
+  function ringGrad(s, colorVar) {
+    var id = 'rg' + (++GRAD_N), d = document.createElementNS(SVGNS, 'defs'), lg = document.createElementNS(SVGNS, 'linearGradient');
+    lg.setAttribute('id', id); lg.setAttribute('x1', '0'); lg.setAttribute('y1', '0'); lg.setAttribute('x2', '1'); lg.setAttribute('y2', '1');
+    [[0, GRAD_FROM[colorVar] || '#8FF6D0'], [1, 'var(' + colorVar + ')']].forEach(function (st) {
+      var n = document.createElementNS(SVGNS, 'stop'); n.setAttribute('offset', st[0]); n.style.stopColor = st[1]; lg.append(n);
+    });
+    d.append(lg); s.append(d); return 'url(#' + id + ')';
+  }
+  function zeroDot(r) {
+    var z = document.createElementNS(SVGNS, 'circle'); z.setAttribute('class', 'zero'); z.setAttribute('cx', 50); z.setAttribute('cy', 50 - r); z.setAttribute('r', 3.2); return z;
   }
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -241,6 +254,7 @@
       p.style.setProperty('--c', 'var(' + it.color + ')');
       p.setAttribute('transform', 'rotate(-90 50 50)'); p.setAttribute('stroke-dasharray', c); p.setAttribute('stroke-dashoffset', c * (1 - f));
       if (f === 0) p.setAttribute('stroke-opacity', '0');
+      var g = ringGrad(s, it.color); p.setAttribute('stroke', g); p.style.stroke = g;
       s.append(t, p);
     });
     return s;
