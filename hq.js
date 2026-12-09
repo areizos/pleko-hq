@@ -517,7 +517,7 @@
       var n = daysTo(b.date), li = el('li', n <= 1 ? 'soon' : null);
       li.append(el('b', null, n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtDate(b.date)), el('span', null, b.name));
       var acts = el('span', 'bd-acts');
-      if (/^https:\/\/wa\.me\//.test(b.wa || '')) { var w = el('a', 'bd-btn', '💬'); w.href = b.wa; w.target = '_blank'; w.rel = 'noopener noreferrer'; w.title = 'Write on WhatsApp'; w.setAttribute('aria-label', 'Write to ' + b.name + ' on WhatsApp'); acts.append(w); }
+      if (/^https:\/\/wa\.me\//.test(b.wa || '')) { var wide = n === 0 && !b.remind; var w = el('a', 'bd-btn' + (wide ? ' wide' : ''), wide ? '💬 Write' : '💬'); w.href = b.wa; w.target = '_blank'; w.rel = 'noopener noreferrer'; w.title = 'Write on WhatsApp'; w.setAttribute('aria-label', 'Write to ' + b.name + ' on WhatsApp'); acts.append(w); }
       if (/^https:\/\/contacts\.google\.com\//.test(b.card || '')) { var k = el('a', 'bd-btn', '👤'); k.href = b.card; k.target = '_blank'; k.rel = 'noopener noreferrer'; k.title = b.exact ? 'Open contact card' : 'Find in Google Contacts'; k.setAttribute('aria-label', k.title + ': ' + b.name); acts.append(k); }
       var r = el('button', 'bd-btn' + (b.remind ? ' on' : '')); r.type = 'button';
       r.title = b.remind ? 'Reminder set for the day (tap to cancel)' : 'Remind me on the day'; r.setAttribute('aria-label', r.title + ': ' + b.name); r.setAttribute('aria-pressed', String(!!b.remind));

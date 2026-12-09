@@ -324,3 +324,4 @@ a.next-link{color:inherit;text-decoration:none}a.next-link:hover b{text-decorati
 a.next-go{display:inline-block;margin-left:10px;padding:4px 12px;border:1px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:600;font-size:.85rem;text-decoration:none}a.next-go:hover{background:var(--teal);color:#fff}
 .mic-ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .bd-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.bd-btn.wide{width:62px;border-radius:999px;display:inline-flex;gap:4px;justify-content:center;align-items:center;font-size:.78rem;color:var(--teal);border-color:var(--teal);font-weight:600}
