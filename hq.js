@@ -766,12 +766,13 @@
 
   function calendarLine() {
     var ev = (data.calendar || []).slice(0, 3); if (!ev.length) return null;
-    var d = el('div', 'cal'); d.append(el('small', null, 'Calendar'));
+    var d = el('div', 'cal'); d.append(el('small', null, 'Calendar:'));
+    var items = el('div', 'cal-items'); d.append(items);
     ev.forEach(function (e) {
       var t = new Date(e.start), when;
       var day = t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
       when = e.allDay ? day : day + ', ' + t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      var s = el('span'); s.append(el('b', null, when), document.createTextNode(' ' + e.title)); d.append(s);
+      var s = el('span'); s.append(el('b', null, when), document.createTextNode(' ' + e.title)); items.append(s);
     });
     return d;
   }
@@ -1118,9 +1119,9 @@
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
     var nextEl = $('next'); nextEl.replaceChildren();
-    if (nx) nextEl.append(el('small', null, 'Next up'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
+    if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
-    else nextEl.append(el('small', null, 'Next up'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
+    else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     var cl = calendarLine(); if (cl) nextEl.append(cl);
     outdRender();
 

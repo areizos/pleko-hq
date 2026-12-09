@@ -105,6 +105,8 @@ a.focus:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
   .lanes.single{grid-template-columns:minmax(0,720px)}
   .next{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
   .next b{margin:0}
+  .next>small{flex:0 0 92px}
+  section.next .cal{display:grid;grid-template-columns:92px minmax(0,1fr);column-gap:16px}
 }
 @media (min-width:1600px){body{font-size:17px}h1{font-size:1.9rem}}
 
@@ -325,3 +327,4 @@ a.next-go{display:inline-block;margin-left:10px;padding:4px 12px;border:1px soli
 .mic-ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .bd-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .bd-btn.wide{width:62px;border-radius:999px;display:inline-flex;gap:4px;justify-content:center;align-items:center;font-size:.78rem;color:var(--teal);border-color:var(--teal);font-weight:600}
+.cal-items{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
