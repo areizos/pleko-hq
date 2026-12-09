@@ -413,3 +413,14 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 @media (prefers-reduced-motion:reduce){.dock .dmic.on{animation:none}}
 .chip.demo-chip{font-style:italic;opacity:.8}
 
+
+/* Where I'm heading (targets) */
+.card.heading{grid-column:1/-1}
+.hd-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}
+@media (min-width:900px){.hd-list{grid-template-columns:repeat(2,1fr);column-gap:32px}}
+.hd-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.hd-top span{font-weight:600}
+.hd-top em{font-style:normal;color:var(--muted,#6b7280);font-size:13px;font-variant-numeric:tabular-nums}
+.hd-bar{height:8px;border-radius:99px;background:rgba(0,101,101,.08);margin-top:6px;overflow:hidden}
+.hd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6CCFCB,#006565)}
+.hd-foot{margin-top:14px}

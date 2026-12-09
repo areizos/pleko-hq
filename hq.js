@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 54; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 55; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -175,7 +175,7 @@
     (d.agenda || []).concat(d.calendar || []).forEach(function (e) { e.title = pick(DEMO_EVENTS, 'ev'); e.link = ''; });
     (d.links || []).forEach(function (l) { l.url = 'https://pleko.es/'; });
     (d.resources || []).forEach(function (r) { r.url = 'https://pleko.es/'; if (r.note) r.note = r.status === 'Broken' ? 'Needs a look' : 'Check this week'; });
-    d.money = null; d.inbox = d.inbox ? 2 : 0;
+    d.money = null; d.heading = null; d.inbox = d.inbox ? 2 : 0;
     // Demo should read "doing well": past steps ticked, services healthy, gentle upward trends. No real numbers anywhere.
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
     // Replace the pleko + Clients plans with a fuller, believable one around today: past weekdays done, the rest ahead.
@@ -1073,6 +1073,24 @@
     return wrap;
   }
 
+  function headingCard() {
+    var H = data.heading; if (!H || !H.items || !H.items.length) return null;
+    var c = card(String(H.title || ''), '--teal', 'heading');
+    if (H.intro) c.append(el('p', 'meta-l', String(H.intro)));
+    var ul = el('ul', 'hd-list');
+    var nf = function (n, u) { return Number(n).toLocaleString('de-DE') + (u ? ' ' + u : ''); };
+    H.items.forEach(function (it) {
+      var t = Number(it.target) || 0, a = it.actual == null ? null : Number(it.actual), f = a == null || !t ? 0 : Math.max(0, Math.min(1, a / t));
+      var li = el('li'); var top = el('div', 'hd-top'); top.append(el('span', null, String(it.label || '')));
+      var right = a == null ? 'Target ' + (it.money && !moneyShown ? '' : nf(t, it.unit)) : (it.money && !moneyShown ? (f < 0.01 ? 'Just starting' : Math.round(f * 100) + '% of target') : nf(a, it.unit) + ' of ' + nf(t, it.unit));
+      top.append(el('em', null, right.trim()));
+      var bar = el('div', 'hd-bar'); var fill = el('i'); fill.style.width = Math.max(f * 100, a ? 3 : 0) + '%'; bar.append(fill);
+      li.append(top, bar); ul.append(li);
+    });
+    c.append(ul);
+    if (H.foot) c.append(el('p', 'meta-l hd-foot', String(H.foot)));
+    return c;
+  }
   var moneyShown = false;
   function moneyCard() {
     var c = card('Money at a glance (monthly, from My Expenses)', '--teal', 'money');
@@ -1528,6 +1546,7 @@
         app.append(t[1].el);
       });
       app.className = 'lanes wide';
+      var hc = headingCard(); if (hc) app.append(hc);
     } else if (view === 'overview') {
       [['pleko', '🏗 pleko development', '--teal'], ['clients', '🤝 Clients and growth', '--navy'], ['personal', '🌱 Personal', '--orange']].forEach(function (t) {
         var L = lanes[t[0]];
@@ -1538,6 +1557,7 @@
         a.append(d); app.append(a);
       });
       app.className = 'lanes';
+      var hc2 = headingCard(); if (hc2) app.append(hc2);
     } else if (view === 'resources') {
       app.append(resourcesView()); app.className = '';
     } else if (view === 'calendar') {
