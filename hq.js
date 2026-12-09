@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 52; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 53; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -193,10 +193,10 @@
     d.steps = mk('pleko', DEMO_TASKS.pleko, pDays, pDone, ['9:30', '9:30', '11:00', '16:00']).concat(mk('Clients', DEMO_TASKS.Clients, cDays, cDone, ['10:00', '12:00', '17:00'])).concat(d.steps.filter(function (s) { return s.lane !== 'pleko' && s.lane !== 'Clients'; }));
     (d.resources || []).forEach(function (r) { r.status = 'OK'; r.note = ''; });
     var mlab = []; for (var mi = 5; mi >= 0; mi--) { var md = new Date(); md.setDate(1); md.setMonth(md.getMonth() - mi); mlab.push(md.toLocaleDateString('en-GB', { month: 'short' })); }
-    d.demoIncome = [2180, 2460, 2310, 2890, 3240, 3615].map(function (c, i) { return { label: mlab[i], count: c }; });
-    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['3.615 €', '3.240 €', '2.783 €'] }, { label: 'Expenses', values: ['1.247 €', '1.318 €', '1.282 €'] }, { label: 'Left over', values: ['2.368 €', '1.922 €', '1.501 €'] }] };
+    d.demoIncome = [4120, 4680, 4390, 5340, 5910, 6480].map(function (c, i) { return { label: mlab[i], count: c }; });
+    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['6.480 €', '5.910 €', '5.153 €'] }, { label: 'Expenses', values: ['1.612 €', '1.588 €', '1.540 €'] }, { label: 'Left over', values: ['4.868 €', '4.322 €', '3.613 €'] }] };
     d.clients = { leads_ok: true, leads: { week: 3, month: 11, waiting: 0, followups_due: 0, top_source: 'website', months: [4, 6, 5, 8, 9, 11].map(function (c, i) { return { label: mlab[i], count: c }; }) },
-      journey: { talking: 4, proposals: 3, active: 3, running: 2, total: 7, mrr: 1350, months: [1, 2, 2, 3, 4, 5].map(function (c, i) { return { label: mlab[i], count: c }; }), monthsLabel: 'Clients by month' } };
+      journey: { talking: 4, proposals: 3, active: 3, running: 2, total: 7, mrr: 2350, months: [1, 2, 2, 3, 4, 5].map(function (c, i) { return { label: mlab[i], count: c }; }), monthsLabel: 'Clients by month' } };
     (d.habits || []).forEach(function (h) {
       if (!h.history) return;
       var pat = [2, 3, 3, 2, 3, 3, 4, 3]; h.history.forEach(function (w, i) { w.count = pat[(i + pat.length - h.history.length) % pat.length]; });
