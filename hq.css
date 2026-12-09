@@ -348,18 +348,18 @@ a.all-link{margin-left:12px;font-size:.85rem;color:var(--teal);text-decoration:n
 body{background:var(--bg)}
 .next,.lane,.card,.outd{border-color:var(--line)!important;border-radius:16px!important;box-shadow:var(--shadow)}
 .next{border-left:1px solid var(--line)!important;position:relative;overflow:hidden}
-.next::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--mint),var(--teal))}
+.next::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#6CCFCB,var(--teal))}
 .lane{position:relative;overflow:hidden;transition:box-shadow .25s ease}
 .lane::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--c,var(--teal)) 30%,transparent);opacity:.55}
 .lane:hover{box-shadow:0 1px 2px rgba(20,48,47,.05),0 14px 32px -12px rgba(20,48,47,.2)}
 nav a{box-shadow:0 1px 2px rgba(20,48,47,.05)}
 nav a[aria-current="page"]{background:linear-gradient(160deg,#0B7272,#005656)!important;box-shadow:0 6px 14px -6px rgba(0,86,86,.55)}
 svg.ring .zero{fill:var(--orange);stroke:none}
-.top{background:radial-gradient(120% 140% at 100% 0%,rgba(143,246,208,.10),transparent 55%),linear-gradient(160deg,#0F4C4C,#0A3232);border-radius:20px;padding:22px 26px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -18px rgba(10,50,50,.6);color:#E8F6F1}
+.top{background:radial-gradient(120% 140% at 100% 0%,rgba(108,207,203,.12),transparent 55%),linear-gradient(160deg,#0F4C4C,#0A3232);border-radius:20px;padding:22px 26px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px -18px rgba(10,50,50,.6);color:#E8F6F1}
 .top .hero p,.top .hero b,.top .hero span,.top .hero h1,.top .hero .wk-title{color:#E8F6F1!important}
 .top .hero p.plan{color:#9CC9BD!important}
 .top .chip,.top .chips>*{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important;color:#E8F6F1!important}
-.top svg.rings{filter:drop-shadow(0 0 12px rgba(143,246,208,.22))}
+.top svg.rings{filter:drop-shadow(0 0 12px rgba(108,207,203,.22))}
 .top svg.ring .t{stroke:rgba(255,255,255,.1)}
 @media (max-width:600px){.top{padding:18px;border-radius:18px}}
 /* apple-esque: calmer type, roomier cards, crisp hairlines */
