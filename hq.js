@@ -1041,9 +1041,11 @@
     wk.push(gym ? { name: gym.title, color: '--orange', done: Math.min(gym.count, gym.target), total: gym.target, frac: Math.min(gym.count, gym.target) / gym.target }
                 : { name: 'Me', color: '--orange', done: 0, total: 0, frac: 1 });
     var closed = wk.filter(function (w) { return w.frac >= 1; }).length;
-    hero.append(rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', ')));
+    var rg = rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', '));
+    var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
+    hero.append(rg);
     var ht = el('div');
-    var h1 = el('h1', 'hq-title'); var lg = el('img', 'hq-logo'); lg.src = 'logo.svg'; lg.alt = ''; lg.width = 46; lg.height = 46; h1.append(lg, document.createTextNode('pleko HQ')); ht.append(h1);
+    ht.append(el('h1', null, 'pleko HQ'));
     ht.append(el('p', 'wk-title', 'This week (' + data.week_label + '): ' + (closed === 3 ? 'all three rings closed. Well played.' : closed + ' of 3 rings closed.')));
     var leg = el('ul', 'legend');
     wk.forEach(function (w) {
