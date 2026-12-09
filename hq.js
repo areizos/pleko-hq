@@ -1130,7 +1130,7 @@
       var mn = madridNow(); if (mn.mins < 9 * 60 + 17) return;
       var parts = [], t = new Date(data.today + 'T12:00:00');
       if (nx) { var sd = stepDate(nx); if (sd && sd <= t) { var tm = /(\d{1,2}:\d{2})/.exec(nx.when || ''); parts.push(sd < new Date(t - 864e5 / 2) ? 'Still open, carried over: ' + nx.title + '.' : 'Today' + (tm ? ' ' + tm[1] : '') + ': ' + nx.title + '.'); } }
-      if ([2, 4, 6].indexOf(t.getDay()) >= 0) parts.push('Gym 11:00.');
+      var gy = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0]; if (gy && gy.count < gy.target && !gy.today) parts.push('Gym 11:00.');
       if (!parts.length) return;
       var d = el('div', 'cal nudge'); d.append(el('small', null, 'Nudge:')); var it = el('div', 'cal-items'); var txt = parts.join(' ') + ' First 5 minutes only.', nid = nx ? String(nx.id || '').replace(/-/g, '') : '', href = nx && /^https:\/\//.test(nx.link || '') ? nx.link : (/^[0-9a-f]{32}$/.test(nid) ? 'https://www.notion.so/' + nid : '');
       if (href) { var na = el('a', 'nudge-link'); na.href = href; na.target = '_blank'; na.rel = 'noopener noreferrer'; na.append(el('span', null, txt + ' ↗')); it.append(na); } else it.append(el('span', null, txt)); d.append(it); nextEl.append(d);
