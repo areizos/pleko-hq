@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 50; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 51; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -159,7 +159,7 @@
   }
   var DEMO_TASKS = {
     pleko: ['Write the welcome email sequence', 'Set up invoice reading automation', 'Record a 2-minute product demo', 'Publish a case study', 'Tidy the CRM pipeline', 'Test the booking chatbot', 'Plan next month\'s content', 'Review website analytics', 'Draft the onboarding checklist', 'Automate weekly reports', 'Update service pricing page', 'Back up all workflows'],
-    Clients: ['Send proposal to Acme Studio', 'Kick-off call with Bloom Café', 'Follow up with Nordic Dental', 'Contract template for new clients', 'Monthly report for Olive & Co', 'Workshop prep for Studio Lumen'],
+    Clients: ['Send proposal to Acme Studio', 'Kick-off call with Bloom Café', 'Follow up with Nordic Dental', 'Contract template for new clients', 'Monthly report for Olive & Co', 'Workshop prep for Studio Lumen', 'Deliver the chatbot to Bloom Café', 'Invoice Nordic Dental', 'Onboarding call with Casa Verde', 'Review results with Acme Studio', 'Send case study draft to Olive & Co', 'Renew retainer with Studio Lumen'],
     Home: ['Book a haircut', 'Pay the electricity bill', 'Buy a birthday present', 'Sort the receipts folder', 'Call the landlord', 'Clean out the inbox']
   };
   var DEMO_PEOPLE = ['Laura Martín', 'Jordi Puig', 'Emma Lind', 'Marco Rossi', 'Nadia Costa', 'Tom Becker'];
@@ -178,17 +178,29 @@
     d.money = null; d.inbox = d.inbox ? 2 : 0;
     // Demo should read "doing well": past steps ticked, services healthy, gentle upward trends. No real numbers anywhere.
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
-    var keep = data; data = d; try { d.steps.forEach(function (s) { var sd = stepDate(s); if (sd && sd < t0) s.done = true; s.status = 'OK'; }); } finally { data = keep; }
+    // Replace the pleko + Clients plans with a fuller, believable one around today: past weekdays done, the rest ahead.
+    var MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var tday = new Date((d.today || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+    var wdays = function (from, n, dir) { var o = [], x = new Date(from); while (o.length < n) { x.setDate(x.getDate() + dir); if (x.getDay() % 6) o.push(new Date(x)); } return o; };
+    var past = wdays(tday, 15, -1).reverse(), ahead = wdays(tday, 8, 1), wkStart = new Date(tday); wkStart.setDate(tday.getDate() - ((tday.getDay() + 6) % 7));
+    var fmt = function (x, h) { return DAY3[x.getDay()] + ' ' + x.getDate() + ' ' + MON3[x.getMonth()] + ', ' + h; };
+    var mk = function (lane, list, days, doneN, hours) { return days.map(function (x, i) { return { id: 'demo-' + lane + i, lane: lane, title: list[i % list.length], when: fmt(x, hours[i % hours.length]), done: i < doneN, order: i + 1, note: i === days.length - 2 ? 'Quick: 15 min' : '', status: 'OK', link: '', url: '' }; }); };
+    var today0 = new Date(tday); var aheadThisWk = ahead.filter(function (x) { return (x - wkStart) / 864e5 < 5; }), aheadLater = ahead.filter(function (x) { return (x - wkStart) / 864e5 >= 5; });
+    var pDays = past.filter(function (_, i) { return i % 2 === 0 || i >= 12; }).concat([today0], aheadThisWk, aheadLater.slice(0, 3));
+    var pDone = pDays.filter(function (x) { return x <= today0; }).length;
+    var cDays = past.filter(function (_, i) { return i % 3 === 1 || (past[i] >= wkStart); }).concat(aheadLater.slice(0, 4));
+    var cDone = cDays.filter(function (x) { return x < today0; }).length;
+    d.steps = mk('pleko', DEMO_TASKS.pleko, pDays, pDone, ['9:30', '9:30', '11:00', '16:00']).concat(mk('Clients', DEMO_TASKS.Clients, cDays, cDone, ['10:00', '12:00', '17:00'])).concat(d.steps.filter(function (s) { return s.lane !== 'pleko' && s.lane !== 'Clients'; }));
     (d.resources || []).forEach(function (r) { r.status = 'OK'; r.note = ''; });
     var mlab = []; for (var mi = 5; mi >= 0; mi--) { var md = new Date(); md.setDate(1); md.setMonth(md.getMonth() - mi); mlab.push(md.toLocaleDateString('en-GB', { month: 'short' })); }
-    d.demoIncome = [2150, 2400, 2300, 2850, 3100, 3450].map(function (c, i) { return { label: mlab[i], count: c }; });
-    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['3.450 €', '3.100 €', '2.710 €'] }, { label: 'Expenses', values: ['1.240 €', '1.310 €', '1.280 €'] }, { label: 'Left over', values: ['2.210 €', '1.790 €', '1.430 €'] }] };
-    d.clients = { leads_ok: true, leads: { week: 2, month: 6, waiting: 0, followups_due: 0, top_source: 'website', months: [2, 3, 3, 5, 4, 6].map(function (c, i) { return { label: mlab[i], count: c }; }) },
-      journey: { talking: 3, proposals: 2, active: 2, running: 1, total: 4, mrr: 1200 } };
+    d.demoIncome = [2180, 2460, 2310, 2890, 3240, 3615].map(function (c, i) { return { label: mlab[i], count: c }; });
+    d.money = { head: ['This month', 'Last month', 'Monthly average'], rows: [{ label: 'Income', values: ['3.615 €', '3.240 €', '2.783 €'] }, { label: 'Expenses', values: ['1.247 €', '1.318 €', '1.282 €'] }, { label: 'Left over', values: ['2.368 €', '1.922 €', '1.501 €'] }] };
+    d.clients = { leads_ok: true, leads: { week: 3, month: 11, waiting: 0, followups_due: 0, top_source: 'website', months: [4, 6, 5, 8, 9, 11].map(function (c, i) { return { label: mlab[i], count: c }; }) },
+      journey: { talking: 4, proposals: 3, active: 3, running: 2, total: 7, mrr: 1350, months: [1, 2, 2, 3, 4, 5].map(function (c, i) { return { label: mlab[i], count: c }; }), monthsLabel: 'Clients by month' } };
     (d.habits || []).forEach(function (h) {
       if (!h.history) return;
       var pat = [2, 3, 3, 2, 3, 3, 4, 3]; h.history.forEach(function (w, i) { w.count = pat[(i + pat.length - h.history.length) % pat.length]; });
-      h.count = Math.max(h.count || 0, Math.min(2, h.target || 2)); h.streak = 3; h.best = 4;
+      h.count = Math.max(h.count || 0, h.target || 3); h.today = true; h.streak = 4; h.best = 6;
     });
     d.demo = true;
     return d;
@@ -205,9 +217,9 @@
         month: { title: 'Mood, day by day', intro: 'Last 5 weeks. Darker = better day. Demo data.', days: days, low: 'rough', high: 'great', dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
         lifts: { title: 'What goes with better days', intro: 'Average mood with and without. Demo data.', aLabel: 'with', bLabel: 'without', items: [{ label: 'Days you moved', a: 3.9, b: 2.8 }, { label: 'Days you talked to someone', a: 3.7, b: 3 }, { label: 'Days mostly building', a: 3.5, b: 3.2 }] } } } };
     }
-    if (b.quick === 'asks' || b.ask) return { status: 200, body: { asks: { title: 'Asks this week', line: '3 of 5', count: 3, goal: 5, intro: 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.', button: 'Log an ask', placeholder: 'Who did you ask?', channels: ['WhatsApp', 'Email', 'LinkedIn', 'Call', 'In person', 'Other'], save: 'Log it', cancel: 'Cancel', replies: ['None yet', 'Yes', 'No', 'Not now'], empty: 'No asks yet.', todoTitle: 'Follow-ups to send', sentButton: 'Sent',
+    if (b.quick === 'asks' || b.ask) return { status: 200, body: { asks: { title: 'Asks this week', line: '4 of 5', count: 4, goal: 5, intro: 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.', button: 'Log an ask', placeholder: 'Who did you ask?', channels: ['WhatsApp', 'Email', 'LinkedIn', 'Call', 'In person', 'Other'], save: 'Log it', cancel: 'Cancel', replies: ['None yet', 'Yes', 'No', 'Not now'], empty: 'No asks yet.', todoTitle: 'Follow-ups to send', sentButton: 'Sent',
       todo: [{ id: 'demo-t1', who: 'Nadia Costa', due: 'Thu', note: 'Liked the proposal, send the next step' }],
-      items: [{ id: 'demo-a1', who: 'Marco Rossi', channel: 'Email', day: 'Tue', reply: 'Yes' }, { id: 'demo-a2', who: 'Emma Lind', channel: 'WhatsApp', day: 'Mon', reply: 'Yes' }, { id: 'demo-a3', who: 'Tom Becker', channel: 'LinkedIn', day: 'Mon', reply: 'None yet' }] } } };
+      items: [{ id: 'demo-a0', who: 'Laura Martín', channel: 'Call', day: 'Wed', reply: 'Yes' }, { id: 'demo-a1', who: 'Marco Rossi', channel: 'Email', day: 'Tue', reply: 'Yes' }, { id: 'demo-a2', who: 'Emma Lind', channel: 'WhatsApp', day: 'Mon', reply: 'Yes' }, { id: 'demo-a3', who: 'Tom Becker', channel: 'LinkedIn', day: 'Mon', reply: 'None yet' }] } } };
     if (b.quick === 'outdays') return { status: 200, body: { outdays: null } };
     if (b.message || b.audio) return { status: 200, body: { ok: true, reply: 'Demo mode: the assistant is switched off.' } };
     return { status: 204, body: {} };
@@ -233,7 +245,7 @@
     'Project deadline': 'Entrega del proyecto', 'Quarterly taxes': 'Impuestos trimestrales', 'Workshop day': 'Día de taller', 'Plan review': 'Repaso del plan',
     'Client call': 'Llamada con cliente', 'Focus block': 'Bloque de concentración', 'Gym': 'Gimnasio', 'Team sync': 'Reunión de equipo', 'Workshop': 'Taller', 'Friday review': 'Repaso del viernes', 'Coffee with a lead': 'Café con un posible cliente', 'Admin hour': 'Hora de administración',
     'Write the welcome email sequence': 'Escribir la secuencia de emails de bienvenida', 'Set up invoice reading automation': 'Montar la lectura automática de facturas', 'Record a 2-minute product demo': 'Grabar una demo de 2 minutos', 'Publish a case study': 'Publicar un caso de éxito', 'Tidy the CRM pipeline': 'Ordenar el embudo del CRM', 'Test the booking chatbot': 'Probar el chatbot de reservas', 'Plan next month\'s content': 'Planificar el contenido del mes', 'Review website analytics': 'Revisar la analítica web', 'Draft the onboarding checklist': 'Preparar la checklist de bienvenida', 'Automate weekly reports': 'Automatizar los informes semanales', 'Update service pricing page': 'Actualizar la página de tarifas', 'Back up all workflows': 'Copia de seguridad de los flujos',
-    'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar el taller de Studio Lumen',
+    'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Deliver the chatbot to Bloom Café': 'Entregar el chatbot a Bloom Café', 'Invoice Nordic Dental': 'Facturar a Nordic Dental', 'Onboarding call with Casa Verde': 'Llamada de bienvenida con Casa Verde', 'Review results with Acme Studio': 'Revisar resultados con Acme Studio', 'Send case study draft to Olive & Co': 'Enviar borrador del caso a Olive & Co', 'Renew retainer with Studio Lumen': 'Renovar la cuota con Studio Lumen', 'Clients by month': 'Clientes por mes', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar el taller de Studio Lumen',
     'Book a haircut': 'Pedir cita en la peluquería', 'Pay the electricity bill': 'Pagar la factura de la luz', 'Buy a birthday present': 'Comprar un regalo de cumpleaños', 'Sort the receipts folder': 'Ordenar la carpeta de tickets', 'Call the landlord': 'Llamar al casero', 'Clean out the inbox': 'Vaciar la bandeja de entrada',
     'Coming up': 'Próximamente', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', '📋 All tasks': '📋 Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
     'Asks this week': 'Peticiones esta semana', 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.': 'Una petición es cualquier mensaje o contacto que envías, sea cual sea la respuesta. La respuesta no cambia el recuento.',
@@ -715,7 +727,8 @@
       var J = c.journey, jc = card('Client Journey', '--navy'), js = el('div', 'stats');
       js.append(stat(J.talking, 'talking'), stat(J.proposals, 'proposals out'), stat(J.active, 'active projects'), stat(J.running, 'on Acompañamiento'));
       jc.append(js);
-      jc.append(el('p', 'meta-l', J.total ? 'Monthly retainers: ' + J.mrr.toLocaleString('es-ES') + ' € + IVA.' : 'No real clients in the Client Journey database yet. Add one there and it shows up here.'));
+      if (J.months && J.months.length) { jc.append(el('p', 'meta-l', J.monthsLabel || 'Clients by month')); jc.append(bars(J.months, 0, '--navy')); }
+      jc.append(el('p', 'meta-l', J.total ? 'Monthly retainers: ' + J.mrr.toLocaleString('de-DE') + ' € + IVA.' : 'No real clients in the Client Journey database yet. Add one there and it shows up here.'));
       into.append(jc);
     }
   }
