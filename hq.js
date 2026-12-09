@@ -528,7 +528,7 @@
         var was = !!b.remind; b.remind = !was; render(); toast(b.remind ? 'I\'ll remind you on the day at 9:00.' : 'Reminder cancelled.');
         send({ kind: 'bday_remind', name: b.name, date: b.date, on: b.remind }, function () { b.remind = was; });
       });
-      if (n > 0 || b.remind) acts.append(r);
+      if (n > 0 || b.remind) acts.prepend(r);
       var x = el('button', 'bd-btn', '✕'); x.type = 'button'; x.title = 'Ignore from now on'; x.setAttribute('aria-label', 'Ignore ' + b.name + ' from now on');
       x.addEventListener('click', function () {
         var all = data.birthdays || [], i = all.indexOf(b); if (i < 0) return;
