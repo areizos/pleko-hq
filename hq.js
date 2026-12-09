@@ -1050,7 +1050,7 @@
     var leg = el('ul', 'legend');
     wk.forEach(function (w) {
       var li = el('li'); li.style.setProperty('--c', 'var(' + w.color + ')');
-      li.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + ' of ' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
+      li.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + '/' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
       leg.append(li);
     });
     ht.append(leg, el('p', 'plan', 'Whole plan: ' + done + ' of ' + total + ' steps done.'));
