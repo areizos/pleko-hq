@@ -139,7 +139,7 @@
       data = r.body; loadedAt = Date.now();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
       data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
-      render(); maybeEvening(); outdLoad();
+      render(); outdLoad(null, maybeEvening);
     }).catch(function () { toast('No connection to HQ.'); });
   }
 
@@ -874,13 +874,15 @@
   var outd = null, OUT_KEY = 'pleko-hq-outd';
   function outLater(wk) { try { localStorage.setItem(OUT_KEY, wk); } catch (e) {} }
   function outSkipped(wk) { try { return localStorage.getItem(OUT_KEY) === wk; } catch (e) { return false; } }
-  function outdLoad(body) {
+  function outdLoad(body, then) {
+    var done = function () { if (then) { then(); then = null; } };
     api(URLS.chat, { auth: true, body: body || { quick: 'outdays' } }).then(function (r) {
+      done();
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200 || !r.body) { if (body) toast('That did not save. Try again.'); return; }
       outd = r.body.outdays || null; outdRender();
       if (body && r.body.celebrate) celebrate(r.body.reply);
-    }).catch(function () { if (body) toast('No connection to HQ.'); });
+    }).catch(function () { done(); if (body) toast('No connection to HQ.'); });
   }
   function outdRender() {
     var box = $('outd'); box.replaceChildren();
@@ -964,6 +966,7 @@
     if (f.intro) box.append(el('p', 'eve-intro', String(f.intro).slice(0, 160)));
     f.fields.slice(0, 12).forEach(function (fd) {
       var k = String(fd.key || ''); if (!/^[a-z]{1,20}$/.test(k)) return;
+      if (k === 'outplan' && outd && Array.isArray(outd.planned) && outd.planned.length >= 2) return;
       var w = el('div', 'eve-f'); w.append(el('label', null, String(fd.label || '').slice(0, 80)));
       if (fd.type === 'scale') {
         var row = el('div', 'eve-scale');
