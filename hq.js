@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 57; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 58; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -558,18 +558,56 @@
     });
     return box;
   }
-  function move(s, other, dir, top, li, why) {
-    var body = { reorder: { item: s.id, other: other.id, dir: dir, top: top } };
+  function move(s, other, dir, top, li, why) { moveMany(s, [other], dir, top, li, why); }
+  // One swap per neighbour passed, in order, so a dragged task shifts the others instead of trading places.
+  function moveMany(s, others, dir, top, li, why) {
+    if (!others.length) { load(); return; }
+    var body = { reorder: { item: s.id, other: others[0].id, dir: dir, top: !!top && others.length === 1 } };
     if (typeof why === 'string') body.reorder.why = why;
     li.classList.add('busy');
     api(URLS.chat, { auth: true, body: body }).then(function (r) {
       li.classList.remove('busy');
       var j = r.body || {};
-      if (r.status === 200 && j.ask) return askWhy(j.ask, li, function (w) { move(s, other, dir, top, li, w); });
-      if (r.status === 200 && j.ok) { toast(j.reply || 'Moved.'); load(); return; }
+      if (r.status === 200 && j.ask) return askWhy(j.ask, li, function (w) { moveMany(s, others, dir, top, li, w); });
+      if (r.status === 200 && j.ok) { if (others.length === 1) toast(j.reply || 'Moved.'); moveMany(s, others.slice(1), dir, top, li, why); return; }
       if (r.status === 401) return showLogin('Your session ended. Sign in again.');
-      toast(j.reply || 'Could not move it. Try again.');
-    }).catch(function () { li.classList.remove('busy'); toast('Could not reach HQ. Try again.'); });
+      toast(j.reply || 'Could not move it. Try again.'); load();
+    }).catch(function () { li.classList.remove('busy'); toast('Could not reach HQ. Try again.'); load(); });
+  }
+  // Drag the ⠿ handle (mouse or finger) onto another open task in this lane.
+  function dragGrip(s, open, li) {
+    var g = el('span', 'grip', '⠿'); g.setAttribute('aria-hidden', 'true'); g.title = 'Drag to move';
+    li.dataset.sid = s.id;
+    g.addEventListener('pointerdown', function (e) {
+      if (e.button) return; e.preventDefault();
+      try { g.setPointerCapture(e.pointerId); } catch (x) {}
+      var over = null, after = false;
+      li.classList.add('dragging'); document.body.classList.add('is-dragging');
+      function clear() { if (over) over.classList.remove('drop-before', 'drop-after'); }
+      function onMove(ev) {
+        var t = document.elementFromPoint(ev.clientX, ev.clientY); var tl = t && t.closest ? t.closest('li[data-sid]') : null;
+        clear(); over = null;
+        if (!tl || tl === li) return;
+        var r = tl.getBoundingClientRect(); after = ev.clientY > r.top + r.height / 2;
+        over = tl; tl.classList.add(after ? 'drop-after' : 'drop-before');
+        if (ev.clientY < 60) window.scrollBy(0, -12); else if (ev.clientY > window.innerHeight - 60) window.scrollBy(0, 12);
+      }
+      function onUp() {
+        g.removeEventListener('pointermove', onMove); g.removeEventListener('pointerup', onUp); g.removeEventListener('pointercancel', onCancel);
+        li.classList.remove('dragging'); document.body.classList.remove('is-dragging'); clear();
+        if (!over) return;
+        var i = open.indexOf(s), t = -1;
+        open.forEach(function (x, k) { if (x.id === over.dataset.sid) t = k; });
+        if (t < 0) return;
+        var j = after ? t : t - 1; if (j < i) j += 1;
+        if (j === i) return;
+        var others = j < i ? open.slice(j, i).reverse() : open.slice(i + 1, j + 1);
+        moveMany(s, others, j < i ? 'up' : 'down', j === 0, li);
+      }
+      function onCancel() { over = null; onUp(); }
+      g.addEventListener('pointermove', onMove); g.addEventListener('pointerup', onUp); g.addEventListener('pointercancel', onCancel);
+    });
+    return g;
   }
   function askWhy(a, li, go) {
     var old = li.parentNode && li.parentNode.querySelector('.why-li'); if (old) old.remove();
@@ -659,7 +697,7 @@
       var list = groups[g[0]]; if (!list.length) return;
       var c = card(null, def.color, g[2] || (g[0] === 'done' ? 'muted' : ''));
       var h3 = el('h3'); var ha = el('a', 'h-link', g[1] + ' (' + list.length + ') →'); ha.href = '#tasks'; ha.title = 'See all tasks'; h3.append(ha); c.append(h3);
-      var ul = el('ul'); list.forEach(function (s) { var li = el('li'); li.append(rowFor(s, def.color)); if (!s.done) li.append(moveButtons(s, open)); ul.append(li); });
+      var ul = el('ul'); list.forEach(function (s) { var li = el('li'); if (!s.done) li.append(dragGrip(s, open, li)); li.append(rowFor(s, def.color)); if (!s.done) li.append(moveButtons(s, open)); ul.append(li); });
       c.append(ul); left1.append(c);
     });
     if (def.lane === 'Clients') { var ab = el('div'); right1.append(ab); asksInto(ab); clientNumbers(right1); }
@@ -1460,12 +1498,16 @@
     ht.append(demoGesture(el('h1', null, 'pleko HQ'), esToggle));
     ht.append(el('p', 'wk-title', 'This week (' + data.week_label + '): ' + (closed === 3 ? 'all three rings closed. Well played.' : closed + ' of 3 rings closed.')));
     var leg = el('ul', 'legend');
+    var legHref = { '--teal': '#pleko', '--navy': '#clients', '--orange': '#personal' };
     wk.forEach(function (w) {
       var li = el('li'); li.style.setProperty('--c', 'var(' + w.color + ')');
-      li.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + '/' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
-      leg.append(li);
+      var a = el('a'); a.href = legHref[w.color] || '#tasks';
+      a.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + '/' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
+      li.append(a); leg.append(li);
     });
-    ht.append(leg, el('p', 'plan', 'Whole plan: ' + done + ' of ' + total + ' steps done.'));
+    var pl = el('a', null, 'Whole plan: ' + done + ' of ' + total + ' steps done.'); pl.href = '#tasks';
+    var pp = el('p', 'plan'); pp.append(pl);
+    ht.append(leg, pp);
     hero.append(ht);
 
     var chips = $('chips'); chips.replaceChildren();
@@ -1473,7 +1515,7 @@
     soon.forEach(function (d) {
       var n = daysTo(d.date);
       var ok = /^https:\/\/(app\.notion\.com|www\.notion\.so|docs\.google\.com|drive\.google\.com)\//.test(d.link || '');
-      var c = el(ok ? 'a' : 'span', 'chip'); if (ok) { c.href = d.link; c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open in Notion'; }
+      var c = el('a', 'chip'); if (ok) { c.href = d.link; c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open in Notion'; } else { c.href = '#calendar'; }
       c.append(el('i'), document.createTextNode(d.title + ', ' + fmtDate(d.date) + (n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : ' (in ' + n + ' days)') + (ok ? ' ↗' : '')));
       chips.append(c);
     });
@@ -1494,7 +1536,7 @@
     if (data.inbox) { var ic = el('button', 'chip inbox'); ic.type = 'button'; ic.append(el('i', 'tl amber'), document.createTextNode(data.inbox + ' in your inbox')); ic.addEventListener('click', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); }); chips.append(ic); }
     if (data.demo) { var dc0 = el('span', 'chip demo-chip', 'Demo data'); chips.prepend(dc0); }
     var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
-    if (late) { var lc = el('span', 'chip'); lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
+    if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
     var nav = $('nav'); nav.replaceChildren();
     [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {

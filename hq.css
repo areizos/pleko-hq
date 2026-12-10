@@ -426,3 +426,16 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .hd-bar{height:8px;border-radius:99px;background:rgba(0,101,101,.08);margin-top:6px;overflow:hidden}
 .hd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6CCFCB,#006565)}
 .hd-foot{margin-top:14px}
+/* v58: everything in the teal top band is clickable */
+.top .legend a,.top .hero p.plan a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px;border-radius:6px}
+.top .legend a:hover,.top .hero p.plan a:hover{text-decoration:underline;text-underline-offset:3px}
+.top .legend a:focus-visible,.top .hero p.plan a:focus-visible,.top a.chip:focus-visible{outline:2px solid #8FF6D0;outline-offset:2px}
+.top a.chip{text-decoration:none}
+.top a.chip:hover,.top button.chip:hover{border-color:rgba(143,246,208,.6)!important;background:rgba(255,255,255,.13)!important}
+/* v58: drag to reorder on lane pages */
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;width:22px;display:grid;place-items:center;color:var(--muted);font-size:1rem;padding-top:6px;border-radius:6px}
+.grip:hover{color:var(--ink);background:color-mix(in srgb,var(--track) 60%,transparent)}
+li.dragging{opacity:.45}
+li.drop-before{box-shadow:0 -3px 0 0 var(--teal)}
+li.drop-after{box-shadow:0 3px 0 0 var(--teal)}
+body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
