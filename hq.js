@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 56; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 57; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -40,14 +40,25 @@
   function token() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function setToken(t) { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) {} }
 
-  function toast(msg) {
+  function toast(msg, undo) {
     var t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+    if (typeof undo === 'function') {
+      var u = el('button', 'toast-undo', 'Undo'); u.type = 'button';
+      u.addEventListener('click', function () { clearTimeout(toast.timer); t.classList.remove('show'); undo(); });
+      t.append(u);
+    }
+    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove('show'); }, typeof undo === 'function' ? 7000 : 2800);
+  }
+  // Tick a step (lane pages, Tasks, Home). Ticking done shows an Undo button for 7 s.
+  function tickStep(s) {
+    s.done = !s.done; render();
+    send({ kind: 'step', id: s.id, done: s.done }, function () { s.done = !s.done; });
+    if (s.done) celebrate(null, function () { s.done = false; render(); send({ kind: 'step', id: s.id, done: false }, function () { s.done = true; }); toast('Undone. Back on your list.'); });
   }
 
   var CHEERS = ['That was hard to start. You did it.', 'Done. Future you says thanks.', 'One more off your plate. Nice work.'];
-  function celebrate(line) {
-    toast(line || CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+  function celebrate(line, undo) {
+    toast(line || CHEERS[Math.floor(Math.random() * CHEERS.length)], undo);
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var box = el('div', 'cheer'); box.setAttribute('aria-hidden', 'true');
     var cols = ['#4FD1B0', '#F5A524', '#8ff6d0', '#CC5500', '#7AA7E8'];
@@ -235,7 +246,7 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
@@ -278,7 +289,7 @@
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
     [/^(\d+) weeks in a row on target\. /, '$1 semanas seguidas en objetivo. '], [/ at (\d+:\d+)/g, ' a las $1'],
     [/^On track: (\d+) left, last one due (.+)\.$/, 'Vas bien: quedan $1, el último vence el $2.'], [/^(\d+) overdue\. Start with the oldest one, 5 minutes only\.$/, '$1 vencidas. Empieza por la más antigua, solo 5 minutos.'],
-    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it\.$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla.'],
+    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'],
     [/^Coming up \((\d+)\)/, 'Próximamente ($1)'], [/^Waiting on someone \((\d+)\)/, 'Esperando a alguien ($1)'], [/^No date yet \((\d+)\)/, 'Sin fecha ($1)'], [/^Done \((\d+)\)/, 'Hechas ($1)'], [/^Overdue \((\d+)\)/, 'Vencidas ($1)'],
     [/^Move (up|down): /, function (m, d) { return d === 'up' ? 'Subir: ' : 'Bajar: '; }], [/^Mark done: /, 'Marcar hecho: '], [/^Remind me on the day: /, 'Avísame ese día: '], [/^Ignore (.+) from now on$/, 'Ignorar a $1 a partir de ahora'],
     [/^Parking lot: (\d+) ideas waiting for Friday\.$/, 'Aparcadas: $1 ideas esperando al viernes.'],
@@ -480,10 +491,7 @@
       var box = el('span', 'box'); box.append(tick());
       var lab = labelFor(s);
       b.append(box, lab);
-      b.addEventListener('click', function () {
-        s.done = !s.done; render(); if (s.done) celebrate();
-        send({ kind: 'step', id: s.id, done: s.done }, function () { s.done = !s.done; });
-      });
+      b.addEventListener('click', function () { tickStep(s); });
       li.append(b); ul.append(li);
     });
     sec.append(ul, el('div', 'done-note', 'Lane complete. Go and stretch.'));
@@ -536,10 +544,7 @@
     var box = el('span', 'box'); box.append(tick());
     var lab = labelFor(s);
     b.append(box, lab);
-    b.addEventListener('click', function () {
-      s.done = !s.done; render(); if (s.done) celebrate();
-      send({ kind: 'step', id: s.id, done: s.done }, function () { s.done = !s.done; });
-    });
+    b.addEventListener('click', function () { tickStep(s); });
     return b;
   }
   // Reorder: up/down swaps with the neighbour; n8n decides when to ask "why?" and never blocks.
@@ -682,18 +687,24 @@
     var wrap = el('div', 'focus tasks'); wrap.style.setProperty('--c', 'var(--teal)');
     var open = all.length - groups.done.length;
     var head = card(null, '--teal', 'focus-head');
-    head.append(el('h2', null, '📋 All tasks'), el('p', 'meta-l', open + ' open, ' + groups.done.length + ' done, across pleko, Clients and Home. Tap a box to tick it.'));
+    var hp = el('p', 'meta-l', open + ' open, ' + groups.done.length + ' done, across pleko, Clients and Home. Tap a box to tick it, tap again to untick. ');
+    if (groups.done.length) { var jd = el('a', 'all-link', 'See done ↓'); jd.href = '#tasks'; jd.addEventListener('click', function (e) { e.preventDefault(); var t = $('done-list'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); hp.append(jd); }
+    head.append(el('h2', null, '📋 All tasks'), hp);
     wrap.append(head);
-    function list(title, items, cls, max) {
+    function list(title, items, cls, max, id) {
       if (!items.length) return;
       var c = card(title + ' (' + items.length + ')', '--teal', cls || '');
+      if (id) c.id = id;
       var ul = el('ul');
-      items.slice(0, max || 200).forEach(function (s) {
+      var addRows = function (from, to) { items.slice(from, to).forEach(function (s) {
         var li = el('li'); var lane = s.lane || 'pleko';
         li.append(rowFor(s, LC[lane] || '--teal'), el('small', 'lane-tag', LN[lane] || lane));
         ul.append(li);
-      });
-      c.append(ul); wrap.append(c);
+      }); };
+      addRows(0, max || 200);
+      c.append(ul);
+      if (max && items.length > max) { var more = el('button', 'show-more', 'Show all ' + items.length); more.type = 'button'; more.addEventListener('click', function () { addRows(max, 500); more.remove(); }); c.append(more); }
+      wrap.append(c);
     }
     list('Overdue', groups.overdue, 'warn');
     list('This week', groups.week);
@@ -705,7 +716,7 @@
       cc.append(ul); wrap.append(cc);
     }
     list('No date yet', groups.undated);
-    list('Done', groups.done.slice().reverse(), 'muted', 15);
+    list('Done', groups.done.slice().reverse(), 'muted', 15, 'done-list');
     return wrap;
   }
 
@@ -1507,7 +1518,7 @@
     })();
     if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); var q = quickTag(nx); if (q) a.append(q); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
     if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
-    if (nx) { var at = el('a', 'all-link', 'All tasks →'); at.href = '#tasks'; nextEl.append(at); }
+    if (nx) { var at = el('a', 'all-link', 'All tasks →'); at.href = '#tasks'; nextEl.append(at); var dl = el('a', 'all-link', 'Done ✓'); dl.href = '#tasks'; dl.addEventListener('click', function () { setTimeout(function () { var t = $('done-list'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150); }); nextEl.append(dl); }
     else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
     (data.checkins || []).slice(0, 2).forEach(function (ck) {
       var row = el('div', 'cal checkin'); row.append(el('small', null, 'Check in:'));
@@ -1516,7 +1527,7 @@
       var sp = el('span'); if (when) sp.append(el('b', null, when + ' ')); 
       if (/^https:\/\//.test(ck.link || '')) { var a = el('a', 'nudge-link'); a.href = ck.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(el('span', null, ck.title + ' ↗')); sp.append(a); } else sp.append(document.createTextNode(ck.title));
       var ok = el('button', 'bd-btn', '✓'); ok.type = 'button'; ok.setAttribute('data-tip', 'Done'); ok.setAttribute('aria-label', 'Mark done: ' + ck.title);
-      ok.addEventListener('click', function () { var all = data.checkins, i = all.indexOf(ck); if (i < 0) return; all.splice(i, 1); render(); celebrate(); send({ kind: 'step', id: ck.id, done: true }, function () { all.splice(i, 0, ck); }); });
+      ok.addEventListener('click', function () { var all = data.checkins, i = all.indexOf(ck); if (i < 0) return; all.splice(i, 1); render(); send({ kind: 'step', id: ck.id, done: true }, function () { all.splice(i, 0, ck); }); celebrate(null, function () { if (all.indexOf(ck) < 0) all.splice(Math.min(i, all.length), 0, ck); render(); send({ kind: 'step', id: ck.id, done: false }, function () {}); toast('Undone. Back on your list.'); }); });
       it.append(sp, ok); row.append(it); nextEl.append(row);
     });
     (function () {

@@ -92,7 +92,9 @@ a.tile h2{font-size:1.05rem}
 a.tile p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
 a.tile .go{color:var(--c);font-weight:600;font-size:.85rem;margin-top:6px;display:block}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:.85rem;display:none;max-width:90vw}
-.toast.show{display:block}
+.toast.show{display:flex;align-items:center;gap:12px}
+.toast-undo{background:none;border:1px solid rgba(255,255,255,.45);color:inherit;font:inherit;font-weight:600;padding:3px 10px;border-radius:8px;cursor:pointer}.toast-undo:hover{background:rgba(255,255,255,.12)}
+.show-more{margin:8px 0 2px;background:none;border:1px solid var(--line);border-radius:8px;padding:5px 12px;font:inherit;font-size:.85rem;color:var(--teal);cursor:pointer}
 .loading{color:var(--muted);text-align:center;padding:40px 0}
 
 /* wide screens: use the space */
