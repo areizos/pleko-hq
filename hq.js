@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 59; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 60; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -213,7 +213,7 @@
       var pat = [2, 3, 3, 2, 3, 3, 4, 3]; h.history.forEach(function (w, i) { w.count = pat[(i + pat.length - h.history.length) % pat.length]; });
       h.count = Math.max(h.count || 0, h.target || 3); h.today = true; h.streak = 4; h.best = 6;
     });
-    d.demo = true;
+    d.mail = null; d.demo = true;
     return d;
   }
   function demoChat(b) {
@@ -1545,7 +1545,8 @@
     var tools = el('span', 'navtools');
     var cb = el('button', 'chatbtn', '💬 Chat'); cb.type = 'button'; cb.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); });
     var mail = el('span', 'mailpill');
-    [['Email', 'https://mail.google.com/mail/u/0/#inbox', 'Open Gmail inbox'], ['Drafts', 'https://mail.google.com/mail/u/0/#drafts', 'Open Gmail drafts']].forEach(function (m) {
+    var ml = data.mail || {}, okM = function (u, h) { return /^https:\/\/mail\.google\.com\//.test(u || '') ? u : 'https://mail.google.com/mail/u/0/' + h; };
+    [['Email', okM(ml.inbox, '#inbox'), 'Open Gmail inbox'], ['Drafts', okM(ml.drafts, '#drafts'), 'Open Gmail drafts']].forEach(function (m) {
       var a = el('a', null, m[0]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = m[2]; mail.append(a);
     });
     tools.append(mail, cb, micButton()); nav.append(tools);
