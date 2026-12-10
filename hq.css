@@ -439,3 +439,8 @@ li.dragging{opacity:.45}
 li.drop-before{box-shadow:0 -3px 0 0 var(--teal)}
 li.drop-after{box-shadow:0 3px 0 0 var(--teal)}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
+/* v59: split Email | Drafts pill next to Chat */
+.mailpill{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px rgba(20,48,47,.05)}
+nav .mailpill a{border:0!important;border-radius:0!important;box-shadow:none!important;background:none;padding:8px 14px}
+nav .mailpill a+a{border-left:1px solid var(--line)!important}
+nav .mailpill a:hover{background:color-mix(in srgb,var(--track) 55%,transparent)}

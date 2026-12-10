@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 58; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 59; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -246,7 +246,7 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
@@ -1544,7 +1544,11 @@
     });
     var tools = el('span', 'navtools');
     var cb = el('button', 'chatbtn', '💬 Chat'); cb.type = 'button'; cb.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); });
-    tools.append(cb, micButton()); nav.append(tools);
+    var mail = el('span', 'mailpill');
+    [['Email', 'https://mail.google.com/mail/u/0/#inbox', 'Open Gmail inbox'], ['Drafts', 'https://mail.google.com/mail/u/0/#drafts', 'Open Gmail drafts']].forEach(function (m) {
+      var a = el('a', null, m[0]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = m[2]; mail.append(a);
+    });
+    tools.append(mail, cb, micButton()); nav.append(tools);
     renderDock(view);
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
