@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 60; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 61; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -1107,7 +1107,7 @@
     order.forEach(function (g) {
       var c = card(g, '--teal'); var ul = el('div', 'res');
       groups[g].forEach(function (r) {
-        if (!/^https:\/\//.test(r.url)) return;
+        if (!/^https:\/\//.test(r.url) && !/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)[0-9.]+(:\d+)?(\/|$)/.test(r.url)) return;
         var a = el('a', null); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
         var host = ''; try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) {}
         var b = el('b', null, r.title); var dd = dot(r.status || 'OK', r.note); if (dd) b.prepend(dd);
