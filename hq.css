@@ -527,3 +527,6 @@ svg.bill-chart{max-width:760px}
 .orbit .bd-acts{display:inline-flex;gap:6px;flex-shrink:0}
 .orbit .bd-btn.wide{width:auto;padding:0 10px}
 .orbit button.show{all:unset;cursor:pointer;align-self:flex-start;font-weight:600;font-size:.85rem;color:var(--teal)}
+/* v69 check-in not open yet (before 20:30) */
+.eve.waiting{border-left-color:var(--line);padding:8px 14px;background:transparent}
+.eve-wait{margin:0;color:var(--muted);font-size:.88rem}
