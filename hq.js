@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 63; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 64; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -213,7 +213,7 @@
       var pat = [2, 3, 3, 2, 3, 3, 4, 3]; h.history.forEach(function (w, i) { w.count = pat[(i + pat.length - h.history.length) % pat.length]; });
       h.count = Math.max(h.count || 0, h.target || 3); h.today = true; h.streak = 4; h.best = 6;
     });
-    if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: ['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1), status: u.status }; });
+    if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
     d.mail = null; d.demo = true;
     return d;
   }
@@ -247,7 +247,7 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
@@ -290,7 +290,7 @@
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
     [/^(\d+) weeks in a row on target\. /, '$1 semanas seguidas en objetivo. '], [/ at (\d+:\d+)/g, ' a las $1'],
     [/^On track: (\d+) left, last one due (.+)\.$/, 'Vas bien: quedan $1, el último vence el $2.'], [/^(\d+) overdue\. Start with the oldest one, 5 minutes only\.$/, '$1 vencidas. Empieza por la más antigua, solo 5 minutos.'],
-    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'], [/^All (\d+) systems up\. Checked when HQ loaded\.$/, 'Los $1 sistemas en marcha. Comprobado al cargar HQ.'], [/^(\d+) of (\d+) down right now\.$/, '$1 de $2 caídos ahora mismo.'],
+    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'], [/^All (\d+) up\. Checked when HQ loaded\.$/, 'Los $1 en marcha. Comprobado al cargar HQ.'], [/^(\d+) of (\d+) down right now\. Checked when HQ loaded\.$/, '$1 de $2 caídos ahora mismo. Comprobado al cargar HQ.'], [/^Up\. Checked when HQ loaded\.$/, 'En marcha. Comprobado al cargar HQ.'], [/^Nothing down\. (\d+) of (\d+) up\. Checked when HQ loaded\.$/, 'Nada caído. $1 de $2 en marcha. Comprobado al cargar HQ.'],
     [/^Coming up \((\d+)\)/, 'Próximamente ($1)'], [/^Waiting on someone \((\d+)\)/, 'Esperando a alguien ($1)'], [/^No date yet \((\d+)\)/, 'Sin fecha ($1)'], [/^Done \((\d+)\)/, 'Hechas ($1)'], [/^Overdue \((\d+)\)/, 'Vencidas ($1)'],
     [/^Move (up|down): /, function (m, d) { return d === 'up' ? 'Subir: ' : 'Bajar: '; }], [/^Mark done: /, 'Marcar hecho: '], [/^Remind me on the day: /, 'Avísame ese día: '], [/^Ignore (.+) from now on$/, 'Ignorar a $1 a partir de ahora'],
     [/^Parking lot: (\d+) ideas waiting for Friday\.$/, 'Aparcadas: $1 ideas esperando al viernes.'],
@@ -1100,11 +1100,15 @@
 
   // Live green/red per system from Uptime Kuma (data flow reads it on each load; null = no key yet, show nothing).
   var UPC = { up: 'green', down: 'red', pending: 'amber', maintenance: 'grey' };
-  function uptimeCard() {
-    var u = Array.isArray(data.uptime) ? data.uptime : null; if (!u || !u.length) return null;
-    var c = card('Live status', '--teal', 'live'); var ul = el('ul', 'live-list');
+  function uptimeCard(title, u) {
+    if (!u || !u.length) return null;
+    var c = card(title, '--teal', 'live'); var ul = el('ul', 'live-list');
     u.forEach(function (m) { var li = el('li'); var i = el('i', 'tl ' + (UPC[m.status] || 'grey')); li.append(i, el('span', null, String(m.name)), el('small', null, String(m.status))); ul.append(li); });
-    c.append(ul); return c;
+    c.append(ul);
+    var dn = u.filter(function (m) { return m.status === 'down'; }).length;
+    var upn = u.filter(function (m) { return m.status === 'up'; }).length;
+    c.append(el('p', 'meta', (dn ? dn + ' of ' + u.length + ' down right now.' : upn === u.length ? (u.length === 1 ? 'Up.' : 'All ' + u.length + ' up.') : 'Nothing down. ' + upn + ' of ' + u.length + ' up.') + ' Checked when HQ loaded.'));
+    return c;
   }
   // One traffic-light dot for the nav: red if anything is down, amber if pending/maintenance, green if all up, grey if no data.
   function liveLevel() {
@@ -1115,12 +1119,11 @@
   }
   function liveView() {
     var wrap = el('div', 'focus');
-    var c = uptimeCard();
-    if (c) {
-      var u = data.uptime, dn = u.filter(function (m) { return m.status === 'down'; }).length;
-      c.append(el('p', 'meta', dn ? dn + ' of ' + u.length + ' down right now.' : 'All ' + u.length + ' systems up. Checked when HQ loaded.'));
-      wrap.append(c);
-    } else wrap.append(el('p', 'loading', 'No live data right now. Uptime Kuma could not be reached.'));
+    var all = Array.isArray(data.uptime) ? data.uptime : [];
+    var mine = all.filter(function (m) { return m.group !== 'Other websites'; }), other = all.filter(function (m) { return m.group === 'Other websites'; });
+    var c1 = uptimeCard('pleko systems', mine), c2 = uptimeCard('Other websites', other);
+    if (c1) wrap.append(c1); if (c2) wrap.append(c2);
+    if (!c1 && !c2) wrap.append(el('p', 'loading', 'No live data right now. Uptime Kuma could not be reached.'));
     var k = el('a', 'h-link', 'Open Uptime Kuma ↗'); k.href = 'https://uptime.pleko.es/'; k.target = '_blank'; k.rel = 'noopener noreferrer';
     var p = el('p', 'meta'); p.append(k); wrap.append(p);
     return wrap;
