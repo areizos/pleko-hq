@@ -534,3 +534,6 @@ svg.bill-chart{max-width:760px}
 
 /* v72 brand: nav pills in Literata upright 500, like the pleko.es menu (never italic) */
 nav a{font-family:var(--display);font-weight:500;font-style:normal}
+
+/* v73 name: pleko 360 with one small orange dot where a degree sign sits (Alex, option C) */
+h1 .deg{display:inline-block;width:.16em;height:.16em;background:#E8661A;border-radius:50%;vertical-align:.7em;margin-left:.05em}

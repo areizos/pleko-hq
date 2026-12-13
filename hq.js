@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 72; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 73; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -247,7 +247,7 @@
     return { status: 204, body: {} };
   }
 
-  /* ---------- Spanish demo: long-press (or double-click) the "pleko HQ" title while in demo mode ---------- */
+  /* ---------- Spanish demo: long-press (or double-click) the "pleko 360" title while in demo mode ---------- */
   var ES = false; try { ES = sessionStorage.getItem('hq-lang') === 'es'; } catch (e) {}
   function esToggle() {
     if (!DEMO) return;
@@ -1824,7 +1824,8 @@
     var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg?v=2'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
     hero.append(rg);
     var ht = el('div');
-    ht.append(demoGesture(el('h1', null, 'pleko HQ'), esToggle));
+    var h1 = el('h1', null, 'pleko 360'); h1.setAttribute('aria-label', 'pleko 360'); var dg = el('span', 'deg'); dg.setAttribute('aria-hidden', 'true'); h1.append(dg);
+    ht.append(demoGesture(h1, esToggle));
     ht.append(el('p', 'wk-title', 'This week (' + data.week_label + '): ' + (closed === 3 ? 'all three rings closed. Well played.' : closed + ' of 3 rings closed.')));
     var leg = el('ul', 'legend');
     var legHref = { '--teal': '#pleko', '--navy': '#clients', '--orange': '#personal' };
