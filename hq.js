@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 67; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 68; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -1883,7 +1883,7 @@
       var mn = madridNow(); if (mn.mins < 9 * 60 + 17) return;
       var parts = [], t = new Date(data.today + 'T12:00:00');
       if (nx) { var sd = stepDate(nx); if (sd && sd <= t) { var tm = /(\d{1,2}:\d{2})/.exec(nx.when || ''); parts.push(sd < new Date(t - 864e5 / 2) ? 'Still open, carried over: ' + nx.title + '.' : 'Today' + (tm ? ' ' + tm[1] : '') + ': ' + nx.title + '.'); } }
-      var gy = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0]; if (gy && gy.count < gy.target && !gy.today) parts.push('Gym 11:00.');
+      var gy = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0]; if (gy && gy.count < gy.target && !gy.today && mn.mins < 20 * 60) parts.push('Gym 11:00.'); // Alex 13 Dec: no gym nudges after 20:00, back next morning
       if (!parts.length) return;
       var d = el('div', 'cal nudge'); d.append(el('small', null, 'Nudge:')); var it = el('div', 'cal-items'); var txt = parts.join(' ') + ' First 5 minutes only.', nid = nx ? String(nx.id || '').replace(/-/g, '') : '', href = nx && /^https:\/\//.test(nx.link || '') ? nx.link : (/^[0-9a-f]{32}$/.test(nid) ? 'https://www.notion.so/' + nid : '');
       if (href) { var na = el('a', 'nudge-link'); na.href = href; na.target = '_blank'; na.rel = 'noopener noreferrer'; na.append(el('span', null, txt + ' ↗')); it.append(na); } else it.append(el('span', null, txt)); d.append(it); nextEl.append(d);
@@ -1909,7 +1909,7 @@
         var a = el('a', 'nudge-link'); a.href = href; a.append(el('span', null, text + ' →')); it.append(a); r.append(it); nextEl.append(r);
       }
       var gym = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0];
-      var close = weekday ? 15 * 60 : 21 * 60;
+      var close = weekday ? 15 * 60 : 20 * 60; // never after 20:00 (Alex 13 Dec)
       if (gym && gym.count < gym.target && !gym.today && mn.mins >= 10 * 60 + 30 && mn.mins < close) {
         var gt = mn.mins < 11 * 60 ? 'Gym at 11:00. Bag ready? Leave in 20 minutes.' : mn.mins < 12 * 60 ? 'Gym time. Shoes on, 5 minutes.' : (weekday ? 'Gym is open until 15:00. Shoes on, 5 minutes.' : 'Gym is still open today. Shoes on, 5 minutes.');
         row('Gym:', gt + ' (' + gym.count + '/' + gym.target + ' this week)', '#personal');
