@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 62; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 63; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -247,7 +247,7 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
@@ -290,7 +290,7 @@
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
     [/^(\d+) weeks in a row on target\. /, '$1 semanas seguidas en objetivo. '], [/ at (\d+:\d+)/g, ' a las $1'],
     [/^On track: (\d+) left, last one due (.+)\.$/, 'Vas bien: quedan $1, el último vence el $2.'], [/^(\d+) overdue\. Start with the oldest one, 5 minutes only\.$/, '$1 vencidas. Empieza por la más antigua, solo 5 minutos.'],
-    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'], [/^All (\d+) systems up$/, 'Los $1 sistemas en marcha'], [/^(.+) down$/, '$1 caído'],
+    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'], [/^All (\d+) systems up\. Checked when HQ loaded\.$/, 'Los $1 sistemas en marcha. Comprobado al cargar HQ.'], [/^(\d+) of (\d+) down right now\.$/, '$1 de $2 caídos ahora mismo.'],
     [/^Coming up \((\d+)\)/, 'Próximamente ($1)'], [/^Waiting on someone \((\d+)\)/, 'Esperando a alguien ($1)'], [/^No date yet \((\d+)\)/, 'Sin fecha ($1)'], [/^Done \((\d+)\)/, 'Hechas ($1)'], [/^Overdue \((\d+)\)/, 'Vencidas ($1)'],
     [/^Move (up|down): /, function (m, d) { return d === 'up' ? 'Subir: ' : 'Bajar: '; }], [/^Mark done: /, 'Marcar hecho: '], [/^Remind me on the day: /, 'Avísame ese día: '], [/^Ignore (.+) from now on$/, 'Ignorar a $1 a partir de ahora'],
     [/^Parking lot: (\d+) ideas waiting for Friday\.$/, 'Aparcadas: $1 ideas esperando al viernes.'],
@@ -1106,11 +1106,29 @@
     u.forEach(function (m) { var li = el('li'); var i = el('i', 'tl ' + (UPC[m.status] || 'grey')); li.append(i, el('span', null, String(m.name)), el('small', null, String(m.status))); ul.append(li); });
     c.append(ul); return c;
   }
+  // One traffic-light dot for the nav: red if anything is down, amber if pending/maintenance, green if all up, grey if no data.
+  function liveLevel() {
+    var u = Array.isArray(data && data.uptime) ? data.uptime : []; if (!u.length) return 'grey';
+    if (u.some(function (m) { return m.status === 'down'; })) return 'red';
+    if (u.some(function (m) { return m.status !== 'up'; })) return 'amber';
+    return 'green';
+  }
+  function liveView() {
+    var wrap = el('div', 'focus');
+    var c = uptimeCard();
+    if (c) {
+      var u = data.uptime, dn = u.filter(function (m) { return m.status === 'down'; }).length;
+      c.append(el('p', 'meta', dn ? dn + ' of ' + u.length + ' down right now.' : 'All ' + u.length + ' systems up. Checked when HQ loaded.'));
+      wrap.append(c);
+    } else wrap.append(el('p', 'loading', 'No live data right now. Uptime Kuma could not be reached.'));
+    var k = el('a', 'h-link', 'Open Uptime Kuma ↗'); k.href = 'https://uptime.pleko.es/'; k.target = '_blank'; k.rel = 'noopener noreferrer';
+    var p = el('p', 'meta'); p.append(k); wrap.append(p);
+    return wrap;
+  }
   function resourcesView() {
     var wrap = el('div', 'focus');
     var list = data.resources || [];
     if (!list.length) { wrap.append(el('p', 'loading', 'No resources yet. Add rows with Kind "Resource" in the pleko HQ database.')); return wrap; }
-    var ut = uptimeCard(); if (ut) wrap.append(ut);
     var groups = {}, order = [];
     list.forEach(function (r) { if (!groups[r.group]) { groups[r.group] = []; order.push(r.group); } groups[r.group].push(r); });
     var grid = el('div', 'res-grid');
@@ -1487,7 +1505,7 @@
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
-    if (VIEWS.concat(['calendar', 'tasks', 'me']).indexOf(view) < 0) view = 'overview';
+    if (VIEWS.concat(['calendar', 'tasks', 'me', 'live']).indexOf(view) < 0) view = 'overview';
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
@@ -1543,20 +1561,16 @@
       sc.append(el('i', 'tl ' + (broken ? 'red' : 'amber')), document.createTextNode(broken ? broken + ' broken, ' + (bad.length - broken) + ' need attention' : bad.length + ' services need attention'));
       chips.append(sc);
     }
-    if (Array.isArray(data.uptime) && data.uptime.length) {
-      var dn = data.uptime.filter(function (m) { return m.status === 'down'; });
-      var uc = el('a', 'chip svc'); uc.href = '#resources'; uc.title = 'Live status';
-      uc.append(el('i', 'tl ' + (dn.length ? 'red' : 'green')), document.createTextNode(dn.length ? dn.map(function (m) { return m.name; }).slice(0, 2).join(', ') + ' down' : 'All ' + data.uptime.length + ' systems up'));
-      chips.append(uc);
-    }
     if (data.inbox) { var ic = el('button', 'chip inbox'); ic.type = 'button'; ic.append(el('i', 'tl amber'), document.createTextNode(data.inbox + ' in your inbox')); ic.addEventListener('click', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); }); chips.append(ic); }
     if (data.demo) { var dc0 = el('span', 'chip demo-chip', 'Demo data'); chips.prepend(dc0); }
     var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
     if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
     var nav = $('nav'); nav.replaceChildren();
-    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources']].forEach(function (v) {
-      var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); nav.append(a);
+    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['live', 'Live status']].forEach(function (v) {
+      var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page');
+      if (v[0] === 'live') { var lv = liveLevel(); a.classList.add('live-tab'); var li = el('i', 'tl ' + lv); li.setAttribute('aria-hidden', 'true'); a.prepend(li); a.title = lv === 'red' ? 'Something is down' : lv === 'amber' ? 'Something is pending' : lv === 'green' ? 'All systems up' : 'No live data'; }
+      nav.append(a);
     });
     var tools = el('span', 'navtools');
     var cb = el('button', 'chatbtn', '💬 Chat'); cb.type = 'button'; cb.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); });
@@ -1634,6 +1648,8 @@
       });
       app.className = 'lanes';
       var hc2 = headingCard(); if (hc2) app.append(hc2);
+    } else if (view === 'live') {
+      app.append(liveView()); app.className = '';
     } else if (view === 'resources') {
       app.append(resourcesView()); app.className = '';
     } else if (view === 'calendar') {

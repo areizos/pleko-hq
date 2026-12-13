@@ -451,3 +451,8 @@ nav .mailpill a:hover{background:color-mix(in srgb,var(--track) 55%,transparent)
 .chip i.tl.grey,.live-list i.tl.grey{background:#9AA5A3}
 .live-list i.tl{width:9px;height:9px;border-radius:50%;display:inline-block}
 .live-list i.tl.green{background:#30A46C}.live-list i.tl.amber{background:#F5A524}.live-list i.tl.red{background:#E5484D}
+/* v63: Live status tab with one traffic-light dot */
+nav a.live-tab{display:inline-flex;align-items:center;gap:7px}
+nav a.live-tab i.tl{width:8px;height:8px;border-radius:50%;display:inline-block}
+nav a.live-tab i.tl.green{background:#30A46C}nav a.live-tab i.tl.amber{background:#F5A524}nav a.live-tab i.tl.red{background:#E5484D}nav a.live-tab i.tl.grey{background:#9AA5A3}
+nav a.live-tab[aria-current="page"] i.tl{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
