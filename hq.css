@@ -444,3 +444,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 nav .mailpill a{border:0!important;border-radius:0!important;box-shadow:none!important;background:none;padding:8px 14px}
 nav .mailpill a+a{border-left:1px solid var(--line)!important}
 nav .mailpill a:hover{background:color-mix(in srgb,var(--track) 55%,transparent)}
+/* v62: live status from Uptime Kuma */
+.live-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 36px}
+.live-list li{display:flex;align-items:center;gap:8px}
+.live-list small{margin-left:auto;color:var(--muted)}
+.chip i.tl.grey,.live-list i.tl.grey{background:#9AA5A3}
+.live-list i.tl{width:9px;height:9px;border-radius:50%;display:inline-block}
+.live-list i.tl.green{background:#30A46C}.live-list i.tl.amber{background:#F5A524}.live-list i.tl.red{background:#E5484D}
