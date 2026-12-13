@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 65; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 66; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -215,6 +215,15 @@
     });
     if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
     if (Array.isArray(d.bills)) d.bills = d.bills.map(function (b, i) { return { id: b.id, category: b.category, provider: b.category === 'Water' ? 'City Water' : 'Bright Power', amount: Math.round((b.category === 'Water' ? 38 : 52) + 14 * Math.sin(i * 1.7)) + 0.45, start: b.start, end: b.end, usage: b.usage != null ? 9 + (i % 4) : null, unit: b.unit, issued: b.issued, discount: i % 7 === 3, discountNote: '', note: b.note ? ['Heating on more', 'Away for two weeks', 'New fridge'][i % 3] : '', needs: b.needs }; });
+    if (d.orbit) {
+      // Orbit demo: made-up people only. Real names, groups, notes and links never show here.
+      var ON = ['Laura Martín', 'Jordi Puig', 'Emma Lind', 'Marco Rossi', 'Nadia Costa', 'Tom Becker', 'Sofia Berg', 'Pau Ribas', 'Lena Vogel', 'Hugo Morel', 'Clara Soler', 'Ivan Novak'];
+      var OH = ['Runs a bakery in Gràcia', 'Just back from Japan', 'Plays padel every Sunday', 'Cousin of the host', 'Works in film production', 'Training for a marathon'];
+      var ev0 = new Date(tday); ev0.setDate(ev0.getDate() + 12); var evIso = ev0.toISOString().slice(0, 10);
+      var lastIso = function (n) { var x = new Date(tday); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
+      d.orbit = { people: ON.map(function (n, i) { var det = i === 10 || i === 11; return { id: 'demo-o' + i, name: n, groups: ['New Year lunch'], status: det ? 'Detective case' : i % 3 ? 'Know a bit' : 'Know well', keep: i < 4 ? 'Monthly' : i < 6 ? 'Every 3 months' : 'No', last: i === 0 ? lastIso(40) : i === 2 ? lastIso(5) : i === 4 ? lastIso(100) : '', next: evIso, partner: i % 4 === 1 ? ON[(i + 3) % 10] : '', hook: det ? '' : OH[i % OH.length], sure: '', think: i % 5 === 2 ? 'Moved to Girona last year' : '', want: '', ask: det ? 'How do you know the host?' : i % 4 === 0 ? 'How the new flat is going' : '', clues: det ? 'Welcomed to the group with Laura. Maybe her partner?' : '', how: '', mesh: '', page: '' }; }),
+        thanks: [{ person: 'Emma Lind', occasion: 'Dinner at Emma\'s', date: lastIso(1), done: '', skip: '', draft: '' }] };
+    }
     d.mail = null; d.demo = true;
     return d;
   }
@@ -249,6 +258,7 @@
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
     'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', '🪐 Orbit': '🪐 Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
@@ -278,6 +288,12 @@
     'HQ sections': 'Secciones de HQ', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'HQ chat': 'Chat de HQ', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
+    [/^(Monthly|Every 3 months) · (?:last (.+)|no date yet)$/, function (m, k, d) { return (k === 'Monthly' ? 'Cada mes' : 'Cada 3 meses') + ' · ' + (d ? 'último ' + d : 'sin fecha aún'); }],
+    [/^Yes! (\d+) of (\d+) so far\.$/, '¡Sí! $1 de $2 hasta ahora.'], [/^It was (.+)\. (\d+) of (\d+) so far\.$/, 'Era $1. $2 de $3 hasta ahora.'],
+    [/^Next: (.+) in (\d+) days\.$/, 'Siguiente: $1 en $2 días.'], [/^Next: (.+) tomorrow\.$/, 'Siguiente: $1 mañana.'],
+    [/^Saved\. Next nudge for (.+) in (a month|3 months)\.$/, function (m, n, t) { return 'Guardado. Próximo aviso para ' + n + (t === 'a month' ? ' en un mes.' : ' en 3 meses.'); }],
+    [/^(We talked|Done, I sent it|No need|Write it with help|Open in Notion|Open in Mesh|Show what I know about|Open): /, function (m, a) { return ({ 'We talked': 'Hablamos', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Write it with help': 'Escribirlo con ayuda', 'Open in Notion': 'Abrir en Notion', 'Open in Mesh': 'Abrir en Mesh', 'Show what I know about': 'Ver lo que sé de', 'Open': 'Abrir' })[a] + ': '; }],
+    [/How do you know the host\?/, '¿De qué conoces al anfitrión?'], [/How the new flat is going/, 'Qué tal el piso nuevo'], [/^Ask: /, 'Preguntar: '], [/^New Year lunch, /, 'Comida de Año Nuevo, '], [/ (\d+) people\.$/, ' $1 personas.'], [/Dinner at Emma's/, 'Cena en casa de Emma'], [/ in Mesh$/, ' en Mesh'], [/ in Notion$/, ' en Notion'],
     [/^This week \((.+)\): all three rings closed\. Well played\.$/, 'Esta semana ($1): los tres anillos cerrados. Bien jugado.'],
     [/^This week \((.+)\): (\d) of 3 rings closed\.$/, 'Esta semana ($1): $2 de 3 anillos cerrados.'],
     [/^This week \((.+)\)$/, 'Esta semana ($1)'], [/^This week \((\d+)\)( →)?$/, 'Esta semana ($1)$2'], [/^This week: /, 'Esta semana: '],
@@ -341,7 +357,7 @@
     api(URLS.data, { method: 'GET', auth: true }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load HQ. Try again in a minute.'); return; }
-      data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now(); if (DEMO && ES && !esObs) esStart();
+      data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now(); orbitQuiz = null; orbitFlip = false; if (DEMO && ES && !esObs) esStart();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
       data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
       render(); outdLoad(null, maybeEvening);
@@ -802,9 +818,9 @@
     });
     var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
     a.append(homeCard());
-    var bc = birthdaysCard(); if (bc) b.prepend(bc);
     var tl = el('a', 'all-link', 'Mood and trends over time →'); tl.href = '#me'; a.append(tl);
     main.append(a, b); wrap.append(main);
+    var orb = orbitSection(); if (orb) wrap.append(orb);
     var hbc = billsCard(); if (hbc) wrap.append(hbc);
     return wrap;
   }
@@ -820,6 +836,168 @@
     if (done.length) c.append(el('p', 'meta-l', done.length + ' done. Nice. Hide old ones in Notion by unticking Show.'));
     return c;
   }
+  /* ---------- ORBIT (Personal tab): who's who + quiz, keep in touch, thank-yous, detective, birthdays ---------- */
+  // Data from n8n (Notion "pleko Orbit (private)" + thank_you_reminders), behind login. No phone numbers ever.
+  var orbitIdx = 0, orbitFlip = false, orbitQuiz = null, orbitKeepAll = false;
+  function orbitEvent() {
+    var ppl = ((data.orbit || {}).people || []).filter(function (p) { var n = p.next ? daysTo(p.next) : -1; return n >= 0 && n <= 21; });
+    if (!ppl.length) return null;
+    var first = ppl.map(function (p) { return p.next; }).sort()[0];
+    var list = ppl.filter(function (p) { return p.next === first; });
+    var cnt = {}; list.forEach(function (p) { (p.groups || []).forEach(function (g) { cnt[g] = (cnt[g] || 0) + 1; }); });
+    var group = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0] || '';
+    return { date: first, group: group, people: list };
+  }
+  function orbitBack(p) {
+    var dl = el('dl', 'ob-facts');
+    [['Partner', p.partner], ['Memory hook', p.hook], ['Sure', p.sure], ['Think so (confirm)', p.think], ['Ask next time', p.ask], ['How I know them', p.how]].forEach(function (f) {
+      if (!f[1]) return; dl.append(el('dt', null, f[0]), el('dd', null, f[1]));
+    });
+    if (!dl.children.length) dl.append(el('dd', 'meta-l', 'Nothing noted yet. Add a memory hook in Notion.'));
+    return dl;
+  }
+  function whoCard(ev) {
+    var c = card('Who\'s who', '--orange', 'orbit-who');
+    var n = daysTo(ev.date);
+    c.append(el('p', 'meta-l', (ev.group ? ev.group + ', ' : '') + fmtDate(ev.date) + ' (' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days') + '). ' + ev.people.length + ' people.'));
+    var seg = el('div', 'seg'); seg.setAttribute('role', 'group');
+    [['cards', 'Flashcards'], ['quiz', 'Quiz me']].forEach(function (m) {
+      var on = (m[0] === 'quiz') === !!orbitQuiz; var bt = el('button', on ? 'on' : null, m[1]); bt.type = 'button'; bt.setAttribute('aria-pressed', String(on));
+      bt.addEventListener('click', function () { orbitQuiz = m[0] === 'quiz' ? orbitNewQuiz(ev) : null; orbitFlip = false; render(); });
+      seg.append(bt);
+    });
+    c.append(seg);
+    if (orbitQuiz) { c.append(orbitQuizBox(ev)); return c; }
+    orbitIdx = ((orbitIdx % ev.people.length) + ev.people.length) % ev.people.length;
+    var p = ev.people[orbitIdx];
+    var fc = el('button', 'ob-card' + (orbitFlip ? ' flipped' : '')); fc.type = 'button';
+    fc.setAttribute('aria-label', orbitFlip ? 'Show the name side' : 'Show what I know about ' + p.name);
+    var front = el('div', 'ob-front'); front.append(el('b', null, p.name));
+    if (p.status) front.append(el('small', null, p.status));
+    front.append(el('em', null, orbitFlip ? '' : 'Tap to see what you know'));
+    fc.append(front);
+    if (orbitFlip) fc.append(orbitBack(p));
+    fc.addEventListener('click', function () { orbitFlip = !orbitFlip; render(); });
+    c.append(fc);
+    var nav = el('div', 'ob-nav');
+    var pv = el('button', 'bd-btn', '←'); pv.type = 'button'; pv.setAttribute('aria-label', 'Previous person');
+    var nx = el('button', 'bd-btn', '→'); nx.type = 'button'; nx.setAttribute('aria-label', 'Next person');
+    pv.addEventListener('click', function () { orbitIdx--; orbitFlip = false; render(); });
+    nx.addEventListener('click', function () { orbitIdx++; orbitFlip = false; render(); });
+    nav.append(pv, el('span', 'meta-l', (orbitIdx + 1) + ' of ' + ev.people.length), nx);
+    if (p.page) { var o = el('a', 'ob-link', 'Open in Notion ↗'); o.href = p.page; o.target = '_blank'; o.rel = 'noopener noreferrer'; nav.append(o); }
+    c.append(nav);
+    return c;
+  }
+  function orbitClue(p) { return p.hook || (p.partner ? 'Partner: ' + p.partner : '') || p.sure || p.how || ''; }
+  function orbitNewQuiz(ev) {
+    var pool = ev.people.filter(function (p) { return orbitClue(p) && p.status !== 'Detective case'; });
+    if (pool.length < 2) return { empty: true };
+    var q = pool[Math.floor(Math.random() * pool.length)];
+    var others = pool.filter(function (p) { return p !== q; }).sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+    var opts = others.concat([q]).sort(function () { return Math.random() - 0.5; });
+    return { q: q, opts: opts, pick: null, score: (orbitQuiz && orbitQuiz.score) || 0, asked: (orbitQuiz && orbitQuiz.asked) || 0 };
+  }
+  function orbitQuizBox(ev) {
+    var w = el('div', 'ob-quiz');
+    if (orbitQuiz.empty) { w.append(el('p', 'meta-l', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.')); return w; }
+    w.append(el('p', 'ob-clue', orbitClue(orbitQuiz.q)), el('p', 'meta-l', 'Who is this?'));
+    var row = el('div', 'ob-opts');
+    orbitQuiz.opts.forEach(function (p) {
+      var cls = orbitQuiz.pick ? (p === orbitQuiz.q ? ' right' : p === orbitQuiz.pick ? ' wrong' : '') : '';
+      var bt = el('button', 'ob-opt' + cls, p.name); bt.type = 'button'; bt.disabled = !!orbitQuiz.pick;
+      bt.addEventListener('click', function () { orbitQuiz.pick = p; orbitQuiz.asked++; if (p === orbitQuiz.q) orbitQuiz.score++; render(); });
+      row.append(bt);
+    });
+    w.append(row);
+    if (orbitQuiz.pick) {
+      w.append(el('p', 'meta-l', orbitQuiz.pick === orbitQuiz.q ? 'Yes! ' + orbitQuiz.score + ' of ' + orbitQuiz.asked + ' so far.' : 'It was ' + orbitQuiz.q.name + '. ' + orbitQuiz.score + ' of ' + orbitQuiz.asked + ' so far.'));
+      var nx = el('button', 'go', 'Next question'); nx.type = 'button';
+      nx.addEventListener('click', function () { orbitQuiz = orbitNewQuiz(ev); render(); });
+      w.append(nx);
+    }
+    return w;
+  }
+  function keepDue(p) {
+    var days = p.keep === 'Monthly' ? 30 : 90;
+    if (!p.last) return data.today;
+    var d = new Date(p.last + 'T12:00:00'); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10);
+  }
+  function keepCard() {
+    var ppl = ((data.orbit || {}).people || []).filter(function (p) { return p.keep === 'Monthly' || p.keep === 'Every 3 months'; });
+    if (!ppl.length) return null;
+    ppl.forEach(function (p) { p._due = keepDue(p); });
+    ppl.sort(function (a, b) { return a._due < b._due ? -1 : a._due > b._due ? 1 : a.name.localeCompare(b.name); });
+    var due = ppl.filter(function (p) { return daysTo(p._due) <= 0; }), later = ppl.filter(function (p) { return daysTo(p._due) > 0; });
+    var c = card('Keep in touch', '--orange', 'orbit-keep');
+    c.append(el('p', 'meta-l', due.length ? 'A quick message is enough. Tap "We talked" after.' : 'Everyone is up to date. Nice.'));
+    var ul = el('ul', 'ob-list');
+    var show = orbitKeepAll ? due : due.slice(0, 3);
+    show.forEach(function (p) {
+      var li = el('li'); var who = el('span', 'ob-who'); who.append(el('b', null, p.name), el('small', null, (p.keep === 'Monthly' ? 'Monthly' : 'Every 3 months') + (p.last ? ' · last ' + fmtDate(p.last) : ' · no date yet')));
+      var acts = el('span', 'bd-acts');
+      if (p.mesh) { var m = el('a', 'bd-btn', '👤'); m.href = p.mesh; m.target = '_blank'; m.rel = 'noopener noreferrer'; m.setAttribute('data-tip', 'Open in Mesh'); m.setAttribute('aria-label', 'Open ' + p.name + ' in Mesh'); acts.append(m); }
+      var t = el('button', 'bd-btn wide', 'We talked'); t.type = 'button'; t.setAttribute('aria-label', 'We talked: ' + p.name);
+      t.addEventListener('click', function () {
+        var was = p.last; p.last = data.today; render(); toast('Saved. Next nudge for ' + p.name.split(' ')[0] + ' in ' + (p.keep === 'Monthly' ? 'a month' : '3 months') + '.');
+        send({ kind: 'orbit_contact', id: p.id }, function () { p.last = was; });
+      });
+      acts.append(t); li.append(who, acts); ul.append(li);
+    });
+    c.append(ul);
+    if (due.length > 3) { var more = el('button', 'show', orbitKeepAll ? 'Show fewer' : 'Show all ' + due.length); more.type = 'button'; more.addEventListener('click', function () { orbitKeepAll = !orbitKeepAll; render(); }); c.append(more); }
+    if (later.length) c.append(el('p', 'meta-l', 'Next: ' + later[0].name + ' ' + (daysTo(later[0]._due) === 1 ? 'tomorrow' : 'in ' + daysTo(later[0]._due) + ' days') + '.'));
+    return c;
+  }
+  function thanksCard() {
+    var list = ((data.orbit || {}).thanks || []).filter(function (t) { return !t.gone; });
+    if (!list.length) return null;
+    var c = card('Thank-yous to send', '--orange', 'orbit-thanks');
+    var ul = el('ul', 'ob-list');
+    list.forEach(function (t) {
+      var li = el('li'); var who = el('span', 'ob-who'); who.append(el('b', null, t.person), el('small', null, t.occasion + (t.date ? ' · ' + fmtDate(t.date) : '')));
+      var acts = el('span', 'bd-acts');
+      [['draft', '✍ Drafts', 'Write it with help'], ['done', '✓', 'Done, I sent it'], ['skip', '✕', 'No need']].forEach(function (a) {
+        var ok = /^https:\/\/n8n-t5ly\.srv2030958\.hstgr\.cloud\/webhook\/thanks-act\?/.test(t[a[0]] || '');
+        var b = el(ok ? 'a' : 'button', 'bd-btn' + (a[0] === 'draft' ? ' wide' : ''), a[1]); b.setAttribute('data-tip', a[2]); b.setAttribute('aria-label', a[2] + ': ' + t.person);
+        if (ok) { b.href = t[a[0]]; b.target = '_blank'; b.rel = 'noopener noreferrer'; } else b.type = 'button';
+        b.addEventListener('click', function () { if (a[0] !== 'draft') { t.gone = true; setTimeout(render, 50); toast(a[0] === 'done' ? 'Lovely. Marked as sent.' : 'Okay, no reminder for this one.'); } else if (!ok) toast('Demo mode: changes are not saved.'); });
+        acts.append(b);
+      });
+      li.append(who, acts); ul.append(li);
+    });
+    c.append(ul);
+    return c;
+  }
+  function detectiveCard() {
+    var list = ((data.orbit || {}).people || []).filter(function (p) { return p.status === 'Detective case'; });
+    if (!list.length) return null;
+    var c = card('🔎 Detective', '--orange', 'orbit-det');
+    c.append(el('p', 'meta-l', 'People you can\'t place yet. Clues so far, and what to ask.'));
+    var ul = el('ul', 'ob-list det');
+    list.forEach(function (p) {
+      var li = el('li'); var who = el('span', 'ob-who');
+      who.append(el('b', null, p.name), el('small', null, (p.groups || []).join(', ')));
+      if (p.clues) who.append(el('span', 'ob-clues', p.clues));
+      if (p.ask) who.append(el('span', 'ob-ask', 'Ask: ' + p.ask));
+      li.append(who);
+      if (p.page) { var o = el('a', 'bd-btn', '↗'); o.href = p.page; o.target = '_blank'; o.rel = 'noopener noreferrer'; o.setAttribute('data-tip', 'Open in Notion'); o.setAttribute('aria-label', 'Open ' + p.name + ' in Notion'); var s = el('span', 'bd-acts'); s.append(o); li.append(s); }
+      ul.append(li);
+    });
+    c.append(ul);
+    return c;
+  }
+  function orbitSection() {
+    var cards = [];
+    var ev = orbitEvent(); if (ev) cards.push(whoCard(ev));
+    [keepCard(), thanksCard(), birthdaysCard(), detectiveCard()].forEach(function (x) { if (x) cards.push(x); });
+    if (!cards.length) return null;
+    var s = el('section', 'orbit'); s.id = 'orbit';
+    var h = el('h2', 'orbit-h', '🪐 Orbit'); s.append(h, el('p', 'meta-l', 'Your people: names, staying in touch, thank-yous.'));
+    var g = el('div', 'orbit-grid'); cards.forEach(function (x) { g.append(x); }); s.append(g);
+    return s;
+  }
+
   function birthdaysCard() {
     var list = (data.birthdays || []).filter(function (b) { return daysTo(b.date) >= 0; });
     if (!list.length) return null;

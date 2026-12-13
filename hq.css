@@ -492,3 +492,38 @@ svg.bill-chart .bc-lab{font-size:11px}
 .bills button.show:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (max-width:600px){.bill-when{min-width:0}.bill-prov{min-width:0;flex:1 1 60%}.bill-note,.bill-note-form{margin-left:0}}
 svg.bill-chart{max-width:760px}
+/* v66 ORBIT (Personal tab): people section */
+.orbit{margin-top:22px;display:flex;flex-direction:column;gap:6px}
+.orbit-h{margin:0;font-size:1.15rem}
+.orbit-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start;margin-top:6px}
+@media (min-width:900px){.orbit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ob-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;min-height:150px;padding:18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--orange) 8%,var(--card)),var(--card));justify-content:center}
+.ob-card:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ob-front{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center}
+.ob-front b{font-size:1.35rem}
+.ob-front small{color:var(--muted);font-size:.8rem}
+.ob-front em{color:var(--muted);font-size:.8rem;font-style:normal}
+.ob-card.flipped .ob-front b{font-size:1.05rem}
+.ob-facts{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92rem}
+.ob-facts dt{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.ob-facts dd{margin:0}
+.ob-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ob-link{margin-left:auto;font-size:.85rem;color:var(--teal);font-weight:600;text-decoration:none}
+.ob-clue{font-size:1.05rem;margin:0;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--orange) 8%,var(--card));border:1px solid var(--line)}
+.ob-opts{display:flex;flex-wrap:wrap;gap:8px}
+.ob-opt{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ob-opt:hover:not(:disabled){border-color:var(--teal)}
+.ob-opt.right{background:var(--teal);border-color:var(--teal);color:#fff}
+.ob-opt.wrong{border-color:var(--muted);color:var(--muted);text-decoration:line-through}
+.ob-quiz{display:flex;flex-direction:column;gap:10px}
+.ob-quiz .go{align-self:flex-start;font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+.ob-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ob-list li{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.ob-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ob-who small{color:var(--muted);font-size:.8rem}
+.ob-clues{font-size:.88rem}
+.ob-ask{font-size:.85rem;color:var(--teal)}
+.ob-list.det li{align-items:flex-start}
+.orbit .bd-acts{display:inline-flex;gap:6px;flex-shrink:0}
+.orbit .bd-btn.wide{width:auto;padding:0 10px}
+.orbit button.show{all:unset;cursor:pointer;align-self:flex-start;font-weight:600;font-size:.85rem;color:var(--teal)}
