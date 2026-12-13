@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 64; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 65; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -214,6 +214,7 @@
       h.count = Math.max(h.count || 0, h.target || 3); h.today = true; h.streak = 4; h.best = 6;
     });
     if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
+    if (Array.isArray(d.bills)) d.bills = d.bills.map(function (b, i) { return { id: b.id, category: b.category, provider: b.category === 'Water' ? 'City Water' : 'Bright Power', amount: Math.round((b.category === 'Water' ? 38 : 52) + 14 * Math.sin(i * 1.7)) + 0.45, start: b.start, end: b.end, usage: b.usage != null ? 9 + (i % 4) : null, unit: b.unit, issued: b.issued, discount: i % 7 === 3, discountNote: '', note: b.note ? ['Heating on more', 'Away for two weeks', 'New fridge'][i % 3] : '', needs: b.needs }; });
     d.mail = null; d.demo = true;
     return d;
   }
@@ -247,7 +248,7 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
@@ -290,7 +291,7 @@
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
     [/^(\d+) weeks in a row on target\. /, '$1 semanas seguidas en objetivo. '], [/ at (\d+:\d+)/g, ' a las $1'],
     [/^On track: (\d+) left, last one due (.+)\.$/, 'Vas bien: quedan $1, el último vence el $2.'], [/^(\d+) overdue\. Start with the oldest one, 5 minutes only\.$/, '$1 vencidas. Empieza por la más antigua, solo 5 minutos.'],
-    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'], [/^All (\d+) up\. Checked when HQ loaded\.$/, 'Los $1 en marcha. Comprobado al cargar HQ.'], [/^(\d+) of (\d+) down right now\. Checked when HQ loaded\.$/, '$1 de $2 caídos ahora mismo. Comprobado al cargar HQ.'], [/^Up\. Checked when HQ loaded\.$/, 'En marcha. Comprobado al cargar HQ.'], [/^Nothing down\. (\d+) of (\d+) up\. Checked when HQ loaded\.$/, 'Nada caído. $1 de $2 en marcha. Comprobado al cargar HQ.'],
+    [/^(\d+) open, (\d+) done, across pleko, Clients and Home\. Tap a box to tick it, tap again to untick\. ?$/, '$1 abiertas, $2 hechas, entre pleko, Clientes y Casa. Toca una casilla para marcarla, otra vez para desmarcarla. '], [/^Show all (\d+)$/, 'Ver las $1'], [/^New bill: (.+)$/, 'Factura nueva: $1'], [/^(.+) vs previous$/, '$1 vs la anterior'], [/^(Electricity|Water) · (.+)$/, function (m, a, b) { return (a === 'Water' ? 'Agua' : 'Luz') + ' · ' + b; }], [/^All (\d+) up\. Checked when HQ loaded\.$/, 'Los $1 en marcha. Comprobado al cargar HQ.'], [/^(\d+) of (\d+) down right now\. Checked when HQ loaded\.$/, '$1 de $2 caídos ahora mismo. Comprobado al cargar HQ.'], [/^Up\. Checked when HQ loaded\.$/, 'En marcha. Comprobado al cargar HQ.'], [/^Nothing down\. (\d+) of (\d+) up\. Checked when HQ loaded\.$/, 'Nada caído. $1 de $2 en marcha. Comprobado al cargar HQ.'],
     [/^Coming up \((\d+)\)/, 'Próximamente ($1)'], [/^Waiting on someone \((\d+)\)/, 'Esperando a alguien ($1)'], [/^No date yet \((\d+)\)/, 'Sin fecha ($1)'], [/^Done \((\d+)\)/, 'Hechas ($1)'], [/^Overdue \((\d+)\)/, 'Vencidas ($1)'],
     [/^Move (up|down): /, function (m, d) { return d === 'up' ? 'Subir: ' : 'Bajar: '; }], [/^Mark done: /, 'Marcar hecho: '], [/^Remind me on the day: /, 'Avísame ese día: '], [/^Ignore (.+) from now on$/, 'Ignorar a $1 a partir de ahora'],
     [/^Parking lot: (\d+) ideas waiting for Friday\.$/, 'Aparcadas: $1 ideas esperando al viernes.'],
@@ -804,6 +805,7 @@
     var bc = birthdaysCard(); if (bc) b.prepend(bc);
     var tl = el('a', 'all-link', 'Mood and trends over time →'); tl.href = '#me'; a.append(tl);
     main.append(a, b); wrap.append(main);
+    var hbc = billsCard(); if (hbc) wrap.append(hbc);
     return wrap;
   }
 
@@ -1172,6 +1174,118 @@
     return c;
   }
   var moneyShown = false;
+  /* ---------- household bills (Postgres via n8n; amounts hidden until Show amounts) ---------- */
+  var billRange = 12, billEdit = null, billsAll = false;
+  var BILLC = { Electricity: '--teal', Water: '--navy' };
+  function eur(n) { return (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  function ymd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
+  // Spread each bill over the months it covers (by days), so 2-monthly water bills show as a monthly cost.
+  function billMonths(bills, n) {
+    var now = new Date(), months = [];
+    for (var k = n - 1; k >= 0; k--) { var d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - k, 1)); months.push({ key: d.toISOString().slice(0, 7), label: d.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }), year: d.getUTCFullYear(), by: {}, notes: [] }); }
+    var idx = {}; months.forEach(function (m, i) { idx[m.key] = i; });
+    bills.forEach(function (b) {
+      var s0 = ymd(b.start), e0 = ymd(b.end); if (!isFinite(s0) || !isFinite(e0) || e0 < s0) { s0 = e0 = ymd(b.issued); } if (!isFinite(s0)) return;
+      var total = Math.round((e0 - s0) / 864e5) + 1, cur = s0;
+      while (cur <= e0) {
+        var d = new Date(cur), mk = d.toISOString().slice(0, 7), next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1), endM = Math.min(e0, next - 864e5);
+        var days = Math.round((endM - cur) / 864e5) + 1;
+        if (idx[mk] != null) { var m = months[idx[mk]]; m.by[b.category] = (m.by[b.category] || 0) + b.amount * days / total; }
+        cur = next;
+      }
+      var ek = String(b.end || b.issued).slice(0, 7); if (b.note && idx[ek] != null) months[idx[ek]].notes.push(b.note);
+    });
+    return months;
+  }
+  function billChart(months, cats) {
+    var max = 1; months.forEach(function (m) { var t = 0; cats.forEach(function (c) { t += m.by[c] || 0; }); m.total = t; max = Math.max(max, t); });
+    var W = 600, H = 120, gap = Math.max(2, Math.round(W / months.length * 0.3)), bw = W / months.length - gap;
+    var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 ' + W + ' ' + (H + 18)); s.setAttribute('class', 'bill-chart'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Monthly household bills');
+    months.forEach(function (m, i) {
+      var x = i * (bw + gap), y = H;
+      cats.forEach(function (c) {
+        var v = m.by[c] || 0; if (!v) return; var h = v / max * (H - 4);
+        var r = document.createElementNS(SVGNS, 'rect'); r.setAttribute('x', x); r.setAttribute('y', y - h); r.setAttribute('width', bw); r.setAttribute('height', Math.max(1, h)); r.setAttribute('rx', 2); r.setAttribute('fill', 'var(' + (BILLC[c] || '--orange') + ')'); s.append(r); y -= h;
+      });
+      var t = document.createElementNS(SVGNS, 'title'); t.textContent = m.label + ' ' + m.year + ': ' + eur(m.total) + (m.notes.length ? ' · ' + m.notes.join(' · ') : '');
+      var hit = document.createElementNS(SVGNS, 'rect'); hit.setAttribute('x', x - gap / 2); hit.setAttribute('y', 0); hit.setAttribute('width', bw + gap); hit.setAttribute('height', H); hit.setAttribute('fill', 'transparent'); hit.append(t); s.append(hit);
+      if (m.notes.length) { var dt = document.createElementNS(SVGNS, 'circle'); dt.setAttribute('cx', x + bw / 2); dt.setAttribute('cy', y - 6); dt.setAttribute('r', 2.2); dt.setAttribute('fill', 'var(--orange)'); s.append(dt); }
+      var step = months.length > 24 ? 6 : 3;
+      if (i % step === (months.length - 1) % step) { var tx = document.createElementNS(SVGNS, 'text'); tx.setAttribute('x', x + bw / 2); tx.setAttribute('y', H + 13); tx.setAttribute('text-anchor', 'middle'); tx.setAttribute('class', 'bc-lab'); tx.textContent = m.label + (m.label === 'Jan' || i === 0 ? ' ' + String(m.year).slice(2) : ''); s.append(tx); }
+    });
+    return s;
+  }
+  function billNoteEditor(bl, host) {
+    var f = el('form', 'bill-note-form'); var inp = el('input'); inp.type = 'text'; inp.maxLength = 300; inp.autocomplete = 'off'; inp.value = bl.note || ''; inp.placeholder = 'One line: why it went up or down?'; inp.setAttribute('aria-label', 'Comment on this bill');
+    var sv = el('button', 'go', 'Save'); sv.type = 'submit'; var cn = el('button', null, 'Cancel'); cn.type = 'button';
+    cn.addEventListener('click', function () { billEdit = null; render(); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var old = { note: bl.note, needs: bl.needs }; bl.note = inp.value.trim().slice(0, 300); bl.needs = false; billEdit = null; render();
+      send({ kind: 'bill_note', id: bl.id, note: bl.note }, function () { bl.note = old.note; bl.needs = old.needs; });
+      toast('Comment saved.');
+    });
+    f.append(inp, sv, cn); host.append(f); setTimeout(function () { inp.focus(); }, 0);
+  }
+  function billsCard() {
+    var all = Array.isArray(data.bills) ? data.bills.slice() : null; if (!all || !all.length) return null;
+    all.sort(function (a, b) { return String(a.end || a.issued).localeCompare(String(b.end || b.issued)) || a.id - b.id; });
+    var c = card('Household bills', '--orange', 'bills');
+    var cats = []; all.forEach(function (b) { if (cats.indexOf(b.category) < 0) cats.push(b.category); });
+    // New bills waiting for a one-line comment (shown even with amounts hidden)
+    all.filter(function (b) { return b.needs && !b.note; }).forEach(function (bl) {
+      var nb = el('div', 'bill-new'); nb.append(el('b', null, 'New bill: ' + bl.provider + (moneyShown ? ', ' + eur(bl.amount) : '')));
+      if (billEdit === bl.id) billNoteEditor(bl, nb);
+      else { var ab = el('button', 'chip', 'Add a comment'); ab.type = 'button'; ab.addEventListener('click', function () { billEdit = bl.id; render(); }); nb.append(ab); }
+      c.append(nb);
+    });
+    var b = el('button', 'show', moneyShown ? 'Hide amounts' : 'Show amounts'); b.type = 'button';
+    b.setAttribute('aria-expanded', String(moneyShown));
+    b.addEventListener('click', function () { moneyShown = !moneyShown; render(); });
+    c.append(b);
+    if (!moneyShown) return c;
+    // 1. latest bill per category + change vs the previous one
+    var lt = el('div', 'bill-latest');
+    cats.forEach(function (cat) {
+      var list = all.filter(function (x) { return x.category === cat; }); var L = list[list.length - 1], P = list[list.length - 2];
+      var box = el('div', 'bill-tile'); box.style.setProperty('--c', 'var(' + (BILLC[cat] || '--orange') + ')');
+      box.append(el('small', null, cat + ' · ' + L.provider), el('b', null, eur(L.amount)));
+      var per = fmtDate(L.start) + ' to ' + fmtDate(L.end); box.append(el('span', 'meta-l', per));
+      if (P) { var d = L.amount - P.amount, pc = P.amount ? Math.round(d / P.amount * 100) : 0; box.append(el('span', 'bill-delta', (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= ') + eur(d).replace(/^-/, '−') + (P.amount ? ' (' + (pc > 0 ? '+' : '') + pc + '%)' : '') + ' vs previous')); }
+      if (L.discount) box.append(el('span', 'bill-tag', 'Discount'));
+      lt.append(box);
+    });
+    c.append(lt);
+    // 2. monthly trend
+    var seg = el('div', 'seg bill-seg');
+    [12, 24, 36].forEach(function (n) { var sb = el('button', billRange === n ? 'on' : null, n + ' months'); sb.type = 'button'; sb.setAttribute('aria-pressed', String(billRange === n)); sb.addEventListener('click', function () { billRange = n; render(); }); seg.append(sb); });
+    var hd = el('div', 'bill-head'); hd.append(el('h4', 'ask-sub', 'Monthly cost'), seg); c.append(hd);
+    c.append(billChart(billMonths(all, billRange), cats));
+    var lg = el('div', 'trend-legend'); cats.forEach(function (cat) { var k = el('span', 'trend-key'); var i = el('i'); i.style.background = 'var(' + (BILLC[cat] || '--orange') + ')'; k.append(i, document.createTextNode(cat)); lg.append(k); });
+    var nk = el('span', 'trend-key'); var ni = el('i', 'dotk'); nk.append(ni, document.createTextNode('has a comment')); lg.append(nk);
+    c.append(lg, el('p', 'meta-l', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.'));
+    // 3 + 4. bills with comments and discount tags
+    c.append(el('h4', 'ask-sub', 'All bills'));
+    var from = new Date(); from.setMonth(from.getMonth() - billRange); var fromS = from.toISOString().slice(0, 10);
+    var ul = el('ul', 'bill-list');
+    var shown = all.slice().reverse().filter(function (x) { return String(x.end || x.issued) >= fromS; });
+    var more = shown.length > 8 && !billsAll ? shown.length : 0; if (more) shown = shown.slice(0, 8);
+    shown.forEach(function (bl) {
+      var li = el('li'); li.style.setProperty('--c', 'var(' + (BILLC[bl.category] || '--orange') + ')');
+      var top = el('div', 'bill-row'); top.append(el('i', 'bill-dot'), el('span', 'bill-when', fmtDate(bl.end || bl.issued)), el('span', 'bill-prov', bl.category + ' · ' + bl.provider + (bl.usage != null ? ' · ' + bl.usage + ' ' + bl.unit : '')));
+      if (bl.discount) { var tg = el('span', 'bill-tag', 'Discount'); if (bl.discountNote) tg.title = bl.discountNote; top.append(tg); }
+      top.append(el('b', 'bill-amt', eur(bl.amount)));
+      li.append(top);
+      if (billEdit === bl.id) billNoteEditor(bl, li);
+      else {
+        var nt = el('button', 'bill-note' + (bl.note ? '' : ' empty'), bl.note ? bl.note + ' ✎' : 'Add a comment ✎'); nt.type = 'button'; nt.title = 'Edit comment';
+        nt.addEventListener('click', function () { billEdit = bl.id; render(); }); li.append(nt);
+      }
+      ul.append(li);
+    });
+    c.append(ul);
+    if (more) { var sm = el('button', 'show-more', 'Show all ' + more); sm.type = 'button'; sm.addEventListener('click', function () { billsAll = true; render(); }); c.append(sm); }
+    return c;
+  }
   function moneyCard() {
     var c = card('Money at a glance (monthly, from My Expenses)', '--teal', 'money');
     var m = data.money;

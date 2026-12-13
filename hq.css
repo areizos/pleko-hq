@@ -456,3 +456,39 @@ nav a.live-tab{display:inline-flex;align-items:center;gap:7px}
 nav a.live-tab i.tl{width:8px;height:8px;border-radius:50%;display:inline-block}
 nav a.live-tab i.tl.green{background:#30A46C}nav a.live-tab i.tl.amber{background:#F5A524}nav a.live-tab i.tl.red{background:#E5484D}nav a.live-tab i.tl.grey{background:#9AA5A3}
 nav a.live-tab[aria-current="page"] i.tl{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+/* v65: household bills (Personal tab) */
+.card.bills{margin-top:16px}
+.bill-new{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:4px 0 10px;border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:10px;background:color-mix(in srgb,var(--orange) 5%,var(--card))}
+.bill-latest{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.bill-tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px}
+.bill-tile b{font-size:1.4rem}
+.bill-tile small{color:var(--muted);font-weight:600}
+.bill-delta{font-size:.85rem;color:var(--ink)}
+.bill-tag{display:inline-block;align-self:flex-start;font-size:.72rem;font-weight:600;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal)}
+.bill-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.bill-seg button{font-size:.8rem}
+svg.bill-chart{width:100%;height:auto;max-height:200px;display:block;margin:8px 0 4px}
+svg.bill-chart .bc-lab{font-size:8px;fill:var(--muted)}
+.trend-key i.dotk{width:6px;height:6px;border-radius:50%;background:var(--orange)}
+.bill-list{list-style:none;margin:6px 0 0;padding:0}
+.bill-list li{padding:8px 0;border-top:1px solid var(--line)}
+.bill-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bill-dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.bill-when{color:var(--muted);font-size:.85rem;min-width:84px}
+.bill-prov{flex:1;min-width:140px}
+.bill-amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.bill-note{all:unset;cursor:pointer;display:block;margin:3px 0 0 18px;font-size:.88rem;color:var(--ink);font-style:italic}
+.bill-note.empty{color:var(--muted);font-style:normal;font-size:.82rem}
+.bill-note:hover{color:var(--teal)}
+.bill-note:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:4px}
+.bill-note-form{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0 18px;flex:1 1 100%}
+.bill-note-form input{flex:1 1 220px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.bill-note-form button{font:inherit;font-size:.85rem;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.bill-note-form button.go{background:var(--teal);border-color:var(--teal);color:#fff}
+.bill-list li{display:block!important}
+svg.bill-chart{max-height:none}
+svg.bill-chart .bc-lab{font-size:11px}
+.bills button.show{all:unset;cursor:pointer;align-self:flex-start;display:inline-block;font-weight:600;font-size:.9rem;color:var(--teal);padding:6px 12px;border:1px solid var(--line);border-radius:999px;margin:2px 0 6px}
+.bills button.show:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (max-width:600px){.bill-when{min-width:0}.bill-prov{min-width:0;flex:1 1 60%}.bill-note,.bill-note-form{margin-left:0}}
+svg.bill-chart{max-width:760px}
