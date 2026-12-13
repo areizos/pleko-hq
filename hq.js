@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 66; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 67; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -840,7 +840,7 @@
   // Data from n8n (Notion "pleko Orbit (private)" + thank_you_reminders), behind login. No phone numbers ever.
   var orbitIdx = 0, orbitFlip = false, orbitQuiz = null, orbitKeepAll = false;
   function orbitEvent() {
-    var ppl = ((data.orbit || {}).people || []).filter(function (p) { var n = p.next ? daysTo(p.next) : -1; return n >= 0 && n <= 21; });
+    var ppl = ((data.orbit || {}).people || []).filter(function (p) { var n = p.next ? daysTo(p.next) : -1; return n >= 0 && n <= 21 && p.status !== 'Know well'; }); // Alex: people I know well stay out of flashcards and quiz
     if (!ppl.length) return null;
     var first = ppl.map(function (p) { return p.next; }).sort()[0];
     var list = ppl.filter(function (p) { return p.next === first; });
@@ -889,9 +889,9 @@
     c.append(nav);
     return c;
   }
-  function orbitClue(p) { return p.hook || (p.partner ? 'Partner: ' + p.partner : '') || p.sure || p.how || ''; }
+  function orbitClue(p) { return p.hook || p.clues || (p.partner ? 'Partner: ' + p.partner : '') || p.sure || p.how || ''; }
   function orbitNewQuiz(ev) {
-    var pool = ev.people.filter(function (p) { return orbitClue(p) && p.status !== 'Detective case'; });
+    var pool = ev.people.filter(function (p) { return orbitClue(p); });
     if (pool.length < 2) return { empty: true };
     var q = pool[Math.floor(Math.random() * pool.length)];
     var others = pool.filter(function (p) { return p !== q; }).sort(function () { return Math.random() - 0.5; }).slice(0, 2);
