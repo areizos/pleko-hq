@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pleko · Today</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src https://n8n-t5ly.srv2030958.hstgr.cloud; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml">
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tg.css?v=1">
+</head>
+<body>
+<!-- Telegram Mini App for the pleko bot. Nothing personal is in this file: the list arrives only after n8n has checked Telegram's signature. -->
+<main>
+  <header class="top">
+    <img src="../logo-p.svg" alt="" width="44" height="44">
+    <div>
+      <h1>Today</h1>
+      <p id="date" class="muted"></p>
+    </div>
+    <button id="refresh" class="ghost" type="button" aria-label="Refresh">Refresh</button>
+  </header>
+
+  <p id="demoNote" class="note" hidden>Demo: made-up items, nothing is saved.</p>
+
+  <section id="state" class="state" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="stateText">Checking it's you…</p>
+  </section>
+
+  <section id="clear" class="clear" hidden>
+    <div class="tile big"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25l8 8 14-17" /></svg><i></i></div>
+    <h2>All clear</h2>
+    <p class="muted">Nothing needs you right now.</p>
+  </section>
+
+  <section id="emails" hidden>
+    <div class="sec"><h2>Emails that need you</h2><span id="emailCount" class="count"></span></div>
+    <div id="emailList" class="list"></div>
+  </section>
+
+  <section id="thanks" hidden>
+    <div class="sec"><h2>Thank-yous to send</h2><span id="thanksCount" class="count"></span></div>
+    <div id="thanksList" class="list"></div>
+  </section>
+
+  <p id="toast" class="toast" role="status" hidden></p>
+</main>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="tg.js?v=1"></script>
+</body>
+</html>
