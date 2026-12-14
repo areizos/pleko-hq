@@ -1,6 +1,6 @@
 # pleko HQ
 
-Alex's private browser home page at https://hq.pleko.es.
+Alex's private browser home page at https://360.pleko.es.
 
 **This repository holds no personal data.** The page is only a shell: after an
 email-code sign-in, everything (plan steps, links, habits, dates) is loaded from
@@ -10,7 +10,7 @@ n8n, which reads the Notion database "pleko HQ".
 
 | Piece | Where |
 |---|---|
-| Page (this repo) | GitHub Pages, custom domain `hq.pleko.es` |
+| Page (this repo) | GitHub Pages, custom domain `360.pleko.es` |
 | Sign-in step 1, email a code | n8n workflow "pleko HQ – 1 request code" (`/webhook/hq-auth-request`) |
 | Sign-in step 2, check the code | n8n workflow "pleko HQ – 2 verify code" (`/webhook/hq-auth-verify`) |
 | Load the board | n8n workflow "pleko HQ – 3 data" (`/webhook/hq-data`) |
@@ -22,7 +22,7 @@ n8n, which reads the Notion database "pleko HQ".
 Safety in short: only one email address may sign in (set inside n8n, not here);
 codes and session tokens are random and only their SHA-256 hashes are stored;
 3 codes per 5 minutes and 10 per day; 5 tries per code; sessions last 30 days;
-every n8n webhook accepts calls from `https://hq.pleko.es` only and checks the
+every n8n webhook accepts calls from `https://360.pleko.es` only and checks the
 session before it reads or writes anything; n8n keeps no execution data for
 these flows. Sign out everywhere: empty the `hq_sessions` table in n8n.
 
