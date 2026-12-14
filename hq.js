@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 77; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 78; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -424,7 +424,7 @@
     if (s.done) return '';
     var d = stepDate(s); if (!d) return '';
     var t = new Date(data.today + 'T12:00:00'), n = Math.round((t - d) / 864e5);
-    return n > 2 ? 'late' : n >= 0 ? 'due' : '';
+    return n > 0 ? 'late' : n === 0 ? 'due' : ''; // Alex 14 Dec: any overdue date is bright red, due today stays orange
   }
   var DOT = { 'Attention': 'amber', 'Broken': 'red', 'Parked': 'grey', 'OK': 'green' };
   function dot(status, note) {
@@ -1497,7 +1497,7 @@
     if (od.length) {
       c.append(el('h4', 'ask-sub', 'Overdue'));
       var ul = el('ul', 'pay-list');
-      od.forEach(function (x) { var li = el('li', 'late'); li.append(el('i', 'tl orange'), el('span', 'pay-no', x.no), el('span', 'pay-cl', x.client), el('span', 'pay-d', plural(x.days, 'day', 'days') + ' late')); if (moneyShown) li.append(el('b', 'pay-amt', eur(x.left))); ul.append(li); });
+      od.forEach(function (x) { var li = el('li', 'late'); li.append(el('i', 'tl red'), el('span', 'pay-no', x.no), el('span', 'pay-cl', x.client), el('span', 'pay-d', plural(x.days, 'day', 'days') + ' late')); if (moneyShown) li.append(el('b', 'pay-amt', eur(x.left))); ul.append(li); });
       c.append(ul);
     }
     c.append(showAmountsBtn());
@@ -1945,7 +1945,7 @@
     if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
     var pod = (data.payments && data.payments.overdue) || [];
-    if (pod.length) { var pyc = el('a', 'chip'); pyc.href = '#clients'; pyc.append(el('i', 'tl orange'), document.createTextNode(plural(pod.length, 'invoice', 'invoices') + ' overdue')); chips.append(pyc); }
+    if (pod.length) { var pyc = el('a', 'chip'); pyc.href = '#clients'; pyc.append(el('i', 'tl red'), document.createTextNode(plural(pod.length, 'invoice', 'invoices') + ' overdue')); chips.append(pyc); }
     var nav = $('nav'); nav.replaceChildren();
     [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['live', 'Live status']].forEach(function (v) {
       var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0] || (view === 'hacienda' && v[0] === 'clients')) a.setAttribute('aria-current', 'page');
