@@ -540,3 +540,17 @@ h1 .deg{display:inline-block;width:.16em;height:.16em;background:#E8661A;border-
 .done-link{display:inline-block;margin:4px 0 0 4px;color:var(--muted)}.card .done-link{margin-left:0}
 button.next-done{margin-left:12px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--teal);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;transition:background .2s,color .2s}button.next-done:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
 .login-logo{border-radius:20px}
+/* payments (v77) */
+.chip i.tl.orange,.pay-list i.tl.orange{background:#E8661A}.pay-list i.tl.grey{background:#9AA5A3}
+.payments .stat b,.pot .stat b{font-size:1.25rem}
+.pay-list{list-style:none;margin:0 0 12px;padding:0}
+.pay-list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:.875rem}
+.pay-list li i.tl{width:8px;height:8px;border-radius:50%;flex:none}
+.pay-no{font-weight:600}.pay-cl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pay-d{color:var(--muted);font-size:.75rem}
+.pay-list li.late .pay-d{color:#CC5500}
+.pay-amt{margin-left:auto;font-variant-numeric:tabular-nums}
+.payments .stats,.pot .stats{margin:8px 0 12px}
+.pot-q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.payments button.show,.pot button.show{all:unset;cursor:pointer;display:inline-block;align-self:flex-start;width:max-content;font-weight:600;font-size:.875rem;color:var(--teal);padding:6px 12px;border:1px solid var(--line);border-radius:999px;margin:2px 0 6px}
+.payments button.show:focus-visible,.pot button.show:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.payments .pay-pot{font-weight:600;color:var(--teal)}

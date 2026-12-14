@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 76; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 77; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -186,6 +186,7 @@
     (d.agenda || []).concat(d.calendar || []).forEach(function (e) { e.title = pick(DEMO_EVENTS, 'ev'); e.link = ''; });
     (d.links || []).forEach(function (l) { l.url = 'https://pleko.es/'; });
     (d.resources || []).forEach(function (r) { r.url = 'https://pleko.es/'; if (r.note) r.note = r.status === 'Broken' ? 'Needs a look' : 'Check this week'; });
+    if (d.payments) { var mm = d.payments.months || []; d.payments = { synced: d.payments.synced, made: { month: 2400, quarter: 7900, year: 28600, last_month: 3100 }, months: mm.map(function (m, i) { return { label: m.label, count: [1800, 2600, 2200, 3000, 3100, 2400][i % 6] }; }), owed: { count: 3, total: 4235 }, overdue: [{ no: 'F-0102', client: 'Sunny Bakery', left: 1210, due: d.payments.synced || '', days: 9 }], upcoming: [{ no: 'F-0107', client: 'Studio North', left: 1815, due: '' }, { no: 'F-0108', client: 'Green Desk', left: 1210, due: '' }], collected_year: 24365, tax: (d.payments.tax || []).map(function (q) { return { label: q.label, base: 7900, iva: 1659, retention: 553, irpf: 1027, pot: 2686, deadline: q.deadline, days: q.days, invoices: 6 }; }) }; }
     d.money = null; d.heading = null; d.inbox = d.inbox ? 2 : 0;
     // Demo should read "doing well": past steps ticked, services healthy, gentle upward trends. No real numbers anywhere.
     var t0 = new Date(); t0.setHours(0, 0, 0, 0);
@@ -257,7 +258,7 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión', '💶 Payments': '💶 Cobros', 'Payments': 'Cobros', 'Overdue': 'Vencidas', 'Coming due': 'Por vencer', 'made this month': 'facturado este mes', 'this quarter': 'este trimestre', 'this year': 'este año', 'still owed': 'pendiente de cobro', 'collected this year': 'cobrado este año', 'Made = invoiced before IVA, by issue date.': 'Facturado = base sin IVA, por fecha de emisión.', 'Hacienda pot →': 'Hucha de Hacienda →', 'Hacienda pot': 'Hucha de Hacienda', 'How much to keep aside for taxes': 'Cuánto apartar para impuestos', '← Clients': '← Clientes', 'Nothing waiting to be paid.': 'Nada pendiente de cobro.', 'no due date': 'sin vencimiento', 'keep aside': 'apartar', 'IVA charged (model 303)': 'IVA repercutido (modelo 303)', 'IRPF set-aside (model 130)': 'IRPF a apartar (modelo 130)', 'No invoice data yet. It appears after the daily Holded sync.': 'Aún no hay facturas. Aparecen tras la sincronización diaria con Holded.', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.': 'Dinero de tus facturas que no es tuyo para gastar: el IVA cobrado y el IRPF a apartar. Estimación antes de gastos, no es asesoría fiscal.', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.': 'Los gastos con IVA bajan el 303 y los gastos también bajan el 130, así que lo real suele ser menos. Revisa las cifras en Holded antes de presentar.', 'Sunny Bakery': 'Panadería Sol', 'Studio North': 'Estudio Norte', 'Green Desk': 'Mesa Verde',
     'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', '🪐 Orbit': '🪐 Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
@@ -288,6 +289,13 @@
     'HQ sections': 'Secciones de HQ', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'HQ chat': 'Chat de HQ', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
+    [/^(\d+) invoices? waiting to be paid(?:, (\d+) overdue)?\.(?: From Holded, synced (.+)\.)?$/, function (m, n, o, d) { return n + (n === '1' ? ' factura pendiente de cobro' : ' facturas pendientes de cobro') + (o ? ', ' + o + (o === '1' ? ' vencida.' : ' vencidas.') : '.') + (d ? ' Desde Holded, sincronizado ' + d + '.' : ''); }],
+    [/^Nothing waiting to be paid\. From Holded, synced (.+)\.$/, 'Nada pendiente de cobro. Desde Holded, sincronizado $1.'],
+    [/^(\d+) invoices? overdue$/, function (m, n) { return n + (n === '1' ? ' factura vencida' : ' facturas vencidas'); }],
+    [/^(\d+) days? late$/, function (m, n) { return n + (n === '1' ? ' día de retraso' : ' días de retraso'); }],
+    [/^due (.+)$/, 'vence $1'],
+    [/^(\d{4} Q\d) · pay by (.+) \((?:in (\d+) days?|today)\)$/, function (m, q, d, n) { return q.replace('Q', 'T') + ' · pagar antes del ' + d + (n ? ' (en ' + n + (n === '1' ? ' día)' : ' días)') : ' (hoy)'); }],
+    [/^(\d+) invoices?, (.+) before IVA\. IRPF = 20% of that minus the (.+) your clients already withheld\.$/, function (m, n, b, r) { return n + (n === '1' ? ' factura, ' : ' facturas, ') + b + ' sin IVA. IRPF = 20% de eso menos los ' + r + ' que tus clientes ya retuvieron.'; }],
     [/^✓ (\d+) done →$/, '✓ $1 hechas →'],
     [/^(Monthly|Every 3 months) · (?:last (.+)|no date yet)$/, function (m, k, d) { return (k === 'Monthly' ? 'Cada mes' : 'Cada 3 meses') + ' · ' + (d ? 'último ' + d : 'sin fecha aún'); }],
     [/^Yes! (\d+) of (\d+) so far\.$/, '¡Sí! $1 de $2 hasta ahora.'], [/^It was (.+)\. (\d+) of (\d+) so far\.$/, 'Era $1. $2 de $3 hasta ahora.'],
@@ -720,7 +728,7 @@
       var ul = el('ul'); list.forEach(function (s) { var li = el('li'); if (!s.done) li.append(dragGrip(s, open, li)); li.append(rowFor(s, def.color)); if (!s.done) li.append(moveButtons(s, open)); ul.append(li); });
       c.append(ul); left1.append(c);
     });
-    if (def.lane === 'Clients') { var ab = el('div'); right1.append(ab); asksInto(ab); clientNumbers(right1); }
+    if (def.lane === 'Clients') { var pc = paymentsCard(); if (pc) right1.append(pc); var ab = el('div'); right1.append(ab); asksInto(ab); clientNumbers(right1); }
     var dc = datesCard(def.lane, def.color); if (dc) right1.append(dc);
     var lr = linksRow(def.lane, def.color); if (lr) { var lc = card('Open in Notion', def.color); lc.append(lr); right1.append(lc); }
     main.append(left1, right1); wrap.append(main);
@@ -1363,7 +1371,7 @@
   /* ---------- household bills (Postgres via n8n; amounts hidden until Show amounts) ---------- */
   var billRange = 12, billEdit = null, billsAll = false;
   var BILLC = { Electricity: '--teal', Water: '--navy' };
-  function eur(n) { return (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  function eur(n) { return (Math.round(n * 100) / 100).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }) + ' €'; }
   function ymd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
   // Spread each bill over the months it covers (by days), so 2-monthly water bills show as a monthly cost.
   function billMonths(bills, n) {
@@ -1471,6 +1479,66 @@
     c.append(ul);
     if (more) { var sm = el('button', 'show-more', 'Show all ' + more); sm.type = 'button'; sm.addEventListener('click', function () { billsAll = true; render(); }); c.append(sm); }
     return c;
+  }
+  /* ---------- payments (Holded → Notion mirror, synced once a day by n8n; amounts hidden until Show amounts) ---------- */
+  function eur0(n) { return Math.round(n || 0).toLocaleString('es-ES', { useGrouping: 'always' }) + ' €'; }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function showAmountsBtn() {
+    var b = el('button', 'show', moneyShown ? 'Hide amounts' : 'Show amounts'); b.type = 'button';
+    b.setAttribute('aria-expanded', String(moneyShown));
+    b.addEventListener('click', function () { moneyShown = !moneyShown; render(); });
+    return b;
+  }
+  function paymentsCard() {
+    var P = data.payments; if (!P || P.error) return null;
+    var c = card('💶 Payments', '--navy', 'payments');
+    var od = P.overdue || [], up = P.upcoming || [];
+    c.append(el('p', 'meta-l', (P.owed && P.owed.count ? plural(P.owed.count, 'invoice', 'invoices') + ' waiting to be paid' + (od.length ? ', ' + od.length + ' overdue.' : '.') : 'Nothing waiting to be paid.') + (P.synced ? ' From Holded, synced ' + fmtDate(P.synced) + '.' : '')));
+    if (od.length) {
+      c.append(el('h4', 'ask-sub', 'Overdue'));
+      var ul = el('ul', 'pay-list');
+      od.forEach(function (x) { var li = el('li', 'late'); li.append(el('i', 'tl orange'), el('span', 'pay-no', x.no), el('span', 'pay-cl', x.client), el('span', 'pay-d', plural(x.days, 'day', 'days') + ' late')); if (moneyShown) li.append(el('b', 'pay-amt', eur(x.left))); ul.append(li); });
+      c.append(ul);
+    }
+    c.append(showAmountsBtn());
+    if (moneyShown) {
+      var M = P.made || {}, st = el('div', 'stats');
+      st.append(stat(eur0(M.month || 0), 'made this month'), stat(eur0(M.quarter || 0), 'this quarter'), stat(eur0(M.year || 0), 'this year'));
+      c.append(el('p', 'meta-l', 'Made = invoiced before IVA, by issue date.'), st);
+      if (P.months && P.months.length) c.append(bars(P.months, 0, '--navy', function (w) { return w.label + ': ' + w.count.toLocaleString('es-ES') + ' €'; }));
+      var ow = el('div', 'stats'); ow.append(stat(eur0((P.owed && P.owed.total) || 0), 'still owed'), stat(eur0(P.collected_year || 0), 'collected this year'));
+      c.append(ow);
+      if (up.length) {
+        c.append(el('h4', 'ask-sub', 'Coming due'));
+        var ul2 = el('ul', 'pay-list');
+        up.forEach(function (x) { var li = el('li'); li.append(el('i', 'tl grey'), el('span', 'pay-no', x.no), el('span', 'pay-cl', x.client), el('span', 'pay-d', x.due ? 'due ' + fmtDate(x.due) : 'no due date'), el('b', 'pay-amt', eur(x.left))); ul2.append(li); });
+        c.append(ul2);
+      }
+    }
+    var h = el('a', 'h-link pay-pot', 'Hacienda pot →'); h.href = '#hacienda'; h.title = 'How much to keep aside for taxes';
+    var p = el('p', 'meta'); p.append(h); c.append(p);
+    return c;
+  }
+  function haciendaView() {
+    var wrap = el('div', 'focus'), P = data.payments;
+    var back = el('a', 'h-link', '← Clients'); back.href = '#clients'; var bp = el('p', 'meta'); bp.append(back); wrap.append(bp);
+    var c = card('Hacienda pot', '--navy', 'pot');
+    if (!P || P.error || !P.tax) { c.append(el('p', 'meta-l', 'No invoice data yet. It appears after the daily Holded sync.')); wrap.append(c); return wrap; }
+    c.append(el('p', 'meta-l', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.'));
+    c.append(showAmountsBtn());
+    if (!moneyShown) { wrap.append(c); return wrap; }
+    P.tax.forEach(function (q) {
+      var box = el('div', 'pot-q');
+      box.append(el('h4', 'ask-sub', q.label + ' · pay by ' + fmtDate(q.deadline) + (q.days === 0 ? ' (today)' : ' (in ' + plural(q.days, 'day', 'days') + ')')));
+      var st = el('div', 'stats');
+      st.append(stat(eur(q.pot), 'keep aside'), stat(eur(q.iva), 'IVA charged (model 303)'), stat(eur(q.irpf), 'IRPF set-aside (model 130)'));
+      box.append(st);
+      box.append(el('p', 'meta-l', plural(q.invoices, 'invoice', 'invoices') + ', ' + eur(q.base) + ' before IVA. IRPF = 20% of that minus the ' + eur(q.retention) + ' your clients already withheld.'));
+      c.append(box);
+    });
+    c.append(el('p', 'meta-l', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.'));
+    wrap.append(c);
+    return wrap;
   }
   function moneyCard() {
     var c = card('Money at a glance (monthly, from My Expenses)', '--teal', 'money');
@@ -1814,7 +1882,7 @@
   function render() {
     if (!data) return;
     var view = (location.hash || '#overview').slice(1);
-    if (VIEWS.concat(['calendar', 'tasks', 'me', 'live']).indexOf(view) < 0) view = 'overview';
+    if (VIEWS.concat(['calendar', 'tasks', 'me', 'live', 'hacienda']).indexOf(view) < 0) view = 'overview';
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
@@ -1876,9 +1944,11 @@
     var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
     if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
+    var pod = (data.payments && data.payments.overdue) || [];
+    if (pod.length) { var pyc = el('a', 'chip'); pyc.href = '#clients'; pyc.append(el('i', 'tl orange'), document.createTextNode(plural(pod.length, 'invoice', 'invoices') + ' overdue')); chips.append(pyc); }
     var nav = $('nav'); nav.replaceChildren();
     [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['live', 'Live status']].forEach(function (v) {
-      var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page');
+      var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0] || (view === 'hacienda' && v[0] === 'clients')) a.setAttribute('aria-current', 'page');
       if (v[0] === 'live') { var lv = liveLevel(); a.classList.add('live-tab'); var li = el('i', 'tl ' + lv); li.setAttribute('aria-hidden', 'true'); a.prepend(li); a.title = lv === 'red' ? 'Something is down' : lv === 'amber' ? 'Something is pending' : lv === 'green' ? 'All systems up' : 'No live data'; }
       nav.append(a);
     });
@@ -1958,6 +2028,8 @@
       });
       app.className = 'lanes';
       var hc2 = headingCard(); if (hc2) app.append(hc2);
+    } else if (view === 'hacienda') {
+      app.append(haciendaView()); app.className = '';
     } else if (view === 'live') {
       app.append(liveView()); app.className = '';
     } else if (view === 'resources') {
