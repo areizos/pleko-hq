@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 78; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 80; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -40,14 +40,20 @@
   function token() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
   function setToken(t) { try { if (t) localStorage.setItem(KEY, t); else localStorage.removeItem(KEY); } catch (e) {} }
 
+  // Stacked notices (19 Dec): each notice keeps its own timer, so a new one never wipes an Undo. Max 3; the oldest plain one goes first.
   function toast(msg, undo) {
-    var t = $('toast'); t.textContent = msg; t.classList.add('show');
-    if (typeof undo === 'function') {
+    var box = $('toast'), hasUndo = typeof undo === 'function';
+    var t = el('div', 'toast-i'); t.append(el('span', null, msg));
+    var gone = function () { if (!t.parentNode) return; clearTimeout(t._tm); t.classList.add('out'); setTimeout(function () { t.remove(); }, 200); };
+    if (hasUndo) {
       var u = el('button', 'toast-undo', 'Undo'); u.type = 'button';
-      u.addEventListener('click', function () { clearTimeout(toast.timer); t.classList.remove('show'); undo(); });
-      t.append(u);
+      u.addEventListener('click', function () { gone(); undo(); });
+      t.append(u); t.classList.add('has-undo');
     }
-    clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove('show'); }, typeof undo === 'function' ? 7000 : 2800);
+    box.append(t);
+    var all = box.querySelectorAll('.toast-i:not(.out)');
+    if (all.length > 3) { var drop = box.querySelector('.toast-i:not(.out):not(.has-undo)') || all[0]; clearTimeout(drop._tm); drop.remove(); }
+    t._tm = setTimeout(gone, hasUndo ? 7000 : 2800);
   }
   // Tick a step (lane pages, Tasks, Home). Ticking done shows an Undo button for 7 s.
   function tickStep(s) {
@@ -385,6 +391,36 @@
     }).catch(function () { undo(); render(); toast('Not saved: no connection.'); });
   }
 
+  /* ---------- rolling numbers (19 Dec): digits roll only when a value changes, never on first load ---------- */
+  var PREV = {};
+  function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function later(fn) { requestAnimationFrame(function () { requestAnimationFrame(fn); }); }
+  function numEl(key, val, tag) {
+    var s = String(val), was = PREV[key]; PREV[key] = s;
+    var e = el(tag || 'b', 'rn');
+    if (was == null || was === s || calm() || was.replace(/\d/g, '0') !== s.replace(/\d/g, '0')) { e.textContent = s; return e; }
+    e.setAttribute('aria-label', s); var cols = [];
+    s.split('').forEach(function (ch, i) {
+      if (/\d/.test(ch)) {
+        var c = el('span', 'rd'), st = el('span'); c.setAttribute('aria-hidden', 'true');
+        for (var d = 0; d < 10; d++) st.append(el('span', null, String(d)));
+        st.style.transform = 'translateY(' + (-was[i] * 10) + '%)'; c.append(st); e.append(c); cols.push([st, +ch]);
+      } else { var r = el('span', 'rc', ch); r.setAttribute('aria-hidden', 'true'); e.append(r); }
+    });
+    later(function () { cols.forEach(function (x) { x[0].style.transform = 'translateY(' + (-x[1] * 10) + '%)'; }); });
+    return e;
+  }
+  // Ring arcs and their % slide from the last value seen (same 0.4 s as the digits).
+  function slideRing(key, frac, circle, c, text) {
+    var was = PREV[key]; PREV[key] = frac;
+    if (was == null || was === frac || calm()) return;
+    circle.setAttribute('stroke-dashoffset', c * (1 - was));
+    later(function () { circle.setAttribute('stroke-dashoffset', c * (1 - frac)); });
+    if (!text) return;
+    var a = Math.round(was * 100), b = Math.round(frac * 100), t0 = 0; text.textContent = a + '%';
+    requestAnimationFrame(function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 400), e = 1 - Math.pow(1 - k, 3); text.textContent = Math.round(a + (b - a) * e) + '%'; if (k < 1) requestAnimationFrame(step); });
+  }
+
   /* ---------- drawing ---------- */
   function ring(size, frac, label, colorVar) {
     frac = isFinite(frac) ? Math.max(0, Math.min(1, frac)) : 0;
@@ -399,6 +435,7 @@
     var tx = document.createElementNS(SVGNS, 'text'); tx.setAttribute('x', 50); tx.setAttribute('y', 51); tx.setAttribute('font-size', size > 90 ? 22 : 20);
     tx.textContent = Math.round(frac * 100) + '%';
     var g = ringGrad(s, colorVar); p.setAttribute('stroke', g); p.style.stroke = g;
+    slideRing('r:' + label, frac, p, c, tx);
     s.append(t, p, tx); if (frac === 0) s.append(zeroDot(r)); return s;
   }
   var GRAD_N = 0, GRAD_FROM = { '--teal': '#6CCFCB', '--navy': '#9FC0E0', '--orange': '#F2B07F' };
@@ -475,7 +512,7 @@
       var p = document.createElementNS(SVGNS, 'circle'); p.setAttribute('class', 'p'); p.setAttribute('cx', 50); p.setAttribute('cy', 50); p.setAttribute('r', r);
       p.style.setProperty('--c', 'var(' + it.color + ')');
       p.setAttribute('transform', 'rotate(-90 50 50)'); p.setAttribute('stroke-dasharray', c); p.setAttribute('stroke-dashoffset', c * (1 - f));
-      if (f === 0) p.setAttribute('stroke-opacity', '0');
+      if (f === 0) p.setAttribute('stroke-opacity', '0'); else slideRing('rs:' + it.color, f, p, c);
       var g = ringGrad(s, it.color, it.color === '--teal' ? '#2FA3A0' : null); p.setAttribute('stroke', g); p.style.stroke = g;
       s.append(t, p);
     });
@@ -659,7 +696,7 @@
     return c;
   }
   function stat(n, label, warn) {
-    var d = el('div', 'stat' + (warn ? ' warn' : '')); d.append(el('b', null, String(n)), el('span', null, label)); return d;
+    var d = el('div', 'stat' + (warn ? ' warn' : '')); d.append(numEl('s:' + label, n), el('span', null, label)); return d;
   }
   function bars(items, target, color, labelFn) {
     var max = Math.max(target || 0, 1); items.forEach(function (i) { max = Math.max(max, i.count); });
@@ -1588,9 +1625,27 @@
   function chatOpen(first) {
     $('chat').hidden = false; document.body.classList.add('chat-open');
     if (first && !$('chatLog').childElementCount) ask({ quick: 'attention' }, 'What needs me?');
-    setTimeout(function () { $('chatInput').focus(); }, 50);
+    if (!PHONE.matches) setTimeout(function () { $('chatInput').focus(); }, 50); else sheetSnap(false);
   }
   function chatClose() { $('chat').hidden = true; document.body.classList.remove('chat-open'); }
+  // Phone: the chat is a bottom sheet that snaps to half or full height (19 Dec). Drag the handle, or tap it to switch.
+  var PHONE = window.matchMedia('(max-width:700px)');
+  function sheetSnap(full) { var c = $('chat'); c.classList.toggle('full', !!full); c.style.height = ''; var g = c.querySelector('.grab'); if (g) g.setAttribute('aria-label', full ? 'Make chat half height' : 'Make chat full height'); }
+  (function () {
+    var c = $('chat'), hd = c.querySelector('header'), g = el('button', 'grab'); g.type = 'button'; g.setAttribute('aria-label', 'Make chat full height');
+    hd.prepend(g);
+    var y0 = 0, h0 = 0, dragging = false, moved = false, onGrab = false;
+    g.addEventListener('click', function (e) { if (e.detail === 0 || !PHONE.matches) sheetSnap(!c.classList.contains('full')); }); // keyboard; taps are handled on pointerup
+    hd.addEventListener('pointerdown', function (e) { if (!PHONE.matches || e.target.id === 'chatClose') return; dragging = true; moved = false; onGrab = e.target === g; y0 = e.clientY; h0 = c.getBoundingClientRect().height; c.classList.add('drag'); hd.setPointerCapture(e.pointerId); });
+    hd.addEventListener('pointermove', function (e) { if (!dragging) return; var dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; c.style.height = Math.max(120, Math.min(window.innerHeight * .92, h0 - dy)) + 'px'; });
+    var end = function () {
+      if (!dragging) return; dragging = false; c.classList.remove('drag'); if (!moved) { c.style.height = ''; if (onGrab) sheetSnap(!c.classList.contains('full')); return; }
+      var f = c.getBoundingClientRect().height / window.innerHeight;
+      if (f < .3) { c.style.height = ''; c.classList.remove('full'); chatClose(); } else sheetSnap(f > .72);
+    };
+    hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end);
+    $('chatInput').addEventListener('focus', function () { if (PHONE.matches) sheetSnap(true); });
+  })();
   function addMsg(role, text) {
     var m = el('div', 'msg-' + role, text); $('chatLog').append(m); m.scrollIntoView({ block: 'end' }); return m;
   }
@@ -1622,13 +1677,26 @@
     });
     var last = $('chatLog').lastElementChild; if (last) last.scrollIntoView({ block: 'end' });
   }
+  // "Working on it" trail (19 Dec): real stages only. Step 1 is done the moment the request leaves; step 2 is live (orange dot) with honest seconds.
+  function trail(steps) {
+    var box = el('div', 'ctrail'); box.setAttribute('role', 'status');
+    var done = el('div', 'ct-step ok'); done.append(el('i'), el('span', null, steps[0])); 
+    var live = el('div', 'ct-step live'); var lt = el('span', null, steps[1]); var secs = el('small'); live.append(el('i'), lt, secs);
+    box.append(done, live); $('chatLog').append(box); box.scrollIntoView({ block: 'end' });
+    var t0 = Date.now(), iv = setInterval(function () {
+      var n = Math.round((Date.now() - t0) / 1000); if (n >= 3) secs.textContent = n + ' s';
+      if (n === 20 && !box.querySelector('.ct-slow')) box.append(el('div', 'ct-slow', 'Still working. Bigger asks take longer.'));
+    }, 1000);
+    box.stop = function () { clearInterval(iv); box.remove(); };
+    return box;
+  }
   function ask(body, label) {
     if (label) addMsg('user', label);
     if (body.message) chatHist.push({ role: 'user', text: body.message });
-    var wait = addMsg('assistant', body.audio ? 'Listening back and sorting it…' : '…'); wait.classList.add('wait');
+    var wait = trail(body.audio ? ['Voice note sent', 'Listening back and sorting it'] : [body.quick ? 'Asked' : 'Message sent', 'Working on it']);
     if (body.message) body.history = chatHist.slice(-7, -1);
     api(URLS.chat, { auth: true, body: body }).then(function (r) {
-      wait.remove();
+      wait.stop();
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
       if (r.status !== 200) { addMsg('assistant', 'That did not work. Try again.'); return; }
       var t = String(r.body.reply || '').slice(0, 3000);
@@ -1637,7 +1705,7 @@
       if (r.body.checkin || r.body.ask) celebrate(r.body.reply);
       if (r.body.ask) asks = null;
       if (body.audio) load();
-    }).catch(function () { wait.remove(); addMsg('assistant', 'No connection to HQ.'); });
+    }).catch(function () { wait.stop(); addMsg('assistant', 'No connection to HQ.'); });
   }
   $('chatForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -2019,7 +2087,9 @@
     [['Email', okM(ml.inbox, '#inbox'), 'Open Gmail inbox'], ['Drafts', okM(ml.drafts, '#drafts'), 'Open Gmail drafts']].forEach(function (m) {
       var a = el('a', null, m[0]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = m[2]; mail.append(a);
     });
-    tools.append(mail, cb, micButton()); nav.append(tools);
+    var sk = el('button', 'kbtn'); sk.type = 'button'; sk.title = 'Quick search (Ctrl K or ⌘ K)'; sk.setAttribute('aria-label', 'Quick search');
+    sk.append(document.createTextNode('Search'), el('kbd', null, /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K')); sk.addEventListener('click', cmdkOpen);
+    tools.append(sk, mail, cb, micButton()); nav.append(tools);
     renderDock(view);
 
     var nx = data.steps.filter(function (s) { return !s.done; })[0];
@@ -2113,6 +2183,93 @@
     if (later) foot.append(el('span', null, later));
     var so = el('button', null, 'Sign out'); so.type = 'button'; so.addEventListener('click', signOutWithToken); foot.append(so);
   }
+
+  /* ---------- ⌘K quick search (19 Dec): jump to a view, task, person or resource. Hidden until called. ---------- */
+  var cmdk = null, cmdkSel = 0, cmdkList = [], cmdkBack = null;
+  function fold(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function goView(h, find) {
+    if (location.hash !== h) history.pushState(null, '', h);
+    render(); window.scrollTo(0, 0);
+    if (!find) return;
+    later(function () {
+      var hit = null;
+      document.querySelectorAll('#app strong, #app b, #app h3, #app h4, #app li, #app a').forEach(function (n) { if (!hit && fold(n.textContent).indexOf(fold(find)) === 0) hit = n; });
+      if (typeof find === 'string' && !hit && find.charAt(0) === '#') hit = document.querySelector(find);
+      if (!hit) return;
+      hit.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
+      var row = hit.closest('li, .card, section') || hit; row.classList.remove('found'); row.offsetWidth; row.classList.add('found');
+    });
+  }
+  function cmdkItems() {
+    if (!data) return [];
+    var out = [], LV = { pleko: '#pleko', Clients: '#clients', Personal: '#personal' };
+    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['live', 'Live status']].forEach(function (v) {
+      out.push({ t: v[1], k: 'Page', go: function () { goView('#' + v[0]); } });
+    });
+    out.push({ t: 'Open chat', k: 'Action', go: function () { chatOpen(true); } });
+    if (data.payments && !data.payments.error) out.push({ t: 'Hacienda pot', k: 'Page', go: function () { goView('#hacienda'); } });
+    data.steps.filter(function (x) { return !x.done; }).forEach(function (x) {
+      out.push({ t: x.title, k: 'Task', sub: [x.lane, x.when].filter(Boolean).join(' · '), go: function () { goView(LV[x.lane] || '#tasks', x.title); } });
+    });
+    (data.home || []).filter(function (x) { return !x.done; }).forEach(function (x) { out.push({ t: x.title, k: 'Home', go: function () { goView('#personal', x.title); } }); });
+    (data.resources || []).concat(data.links || []).forEach(function (r) {
+      if (!/^https?:\/\//.test(r.url || '')) return;
+      out.push({ t: r.title, k: 'Link', sub: r.group || r.lane || '', go: function () { window.open(r.url, '_blank', 'noopener,noreferrer'); } });
+    });
+    ((data.orbit || {}).people || []).forEach(function (p) { out.push({ t: p.name, k: 'Person', go: function () { goView('#personal', '#orbit'); } }); });
+    (data.birthdays || []).forEach(function (b) { out.push({ t: b.name, k: 'Birthday', sub: fmtDate(b.date), go: function () { goView('#personal', b.name); } }); });
+    return out;
+  }
+  function cmdkDraw() {
+    var q = fold(cmdk.querySelector('input').value.trim()), ul = cmdk.querySelector('ul');
+    var all = cmdkItems(), hits;
+    if (!q) hits = all.filter(function (i) { return i.k === 'Page' || i.k === 'Action'; }).slice(0, 8);
+    else {
+      hits = all.map(function (i) { var f = fold(i.t), at = f.indexOf(q); if (at < 0) { at = fold(i.sub).indexOf(q); if (at < 0) return null; at += 50; } return [at === 0 ? 0 : f.split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) ? 1 : 2 + at, i]; })
+        .filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8).map(function (x) { return x[1]; });
+    }
+    cmdkList = hits; cmdkSel = Math.min(cmdkSel, Math.max(0, hits.length - 1)); ul.replaceChildren();
+    if (!hits.length) { ul.append(el('li', 'cmdk-none', 'Nothing found. Try another word, or ask in the chat.')); return; }
+    hits.forEach(function (h, i) {
+      var li = el('li'); li.id = 'cmdk-o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cmdkSel ? 'true' : 'false');
+      li.append(el('span', 'cmdk-k', h.k), el('b', null, h.t)); if (h.sub) li.append(el('small', null, h.sub));
+      li.addEventListener('mousemove', function () { if (cmdkSel !== i) { cmdkSel = i; cmdkMark(); } });
+      li.addEventListener('click', function () { cmdkPick(i); });
+      ul.append(li);
+    });
+    cmdk.querySelector('input').setAttribute('aria-activedescendant', 'cmdk-o' + cmdkSel);
+  }
+  function cmdkMark() {
+    cmdk.querySelectorAll('li[role=option]').forEach(function (li, i) { li.setAttribute('aria-selected', i === cmdkSel ? 'true' : 'false'); if (i === cmdkSel) li.scrollIntoView({ block: 'nearest' }); });
+    cmdk.querySelector('input').setAttribute('aria-activedescendant', 'cmdk-o' + cmdkSel);
+  }
+  function cmdkPick(i) { var h = cmdkList[i]; if (!h) return; cmdkClose(true); h.go(); }
+  function cmdkOpen() {
+    if (!data || !$('login').hidden) return;
+    if (!cmdk) {
+      cmdk = el('div', 'cmdk'); cmdk.hidden = true;
+      var box = el('div', 'cmdk-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Quick search');
+      var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Jump to a task, person, page or link…'; inp.setAttribute('aria-label', 'Search pleko 360');
+      inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-controls', 'cmdk-list'); inp.setAttribute('aria-expanded', 'true'); inp.autocomplete = 'off';
+      var ul = el('ul'); ul.id = 'cmdk-list'; ul.setAttribute('role', 'listbox');
+      var hint = el('p', 'cmdk-hint', '↑ ↓ to move · Enter to open · Esc to close');
+      box.append(inp, ul, hint); cmdk.append(box); document.body.append(cmdk);
+      inp.addEventListener('input', function () { cmdkSel = 0; cmdkDraw(); });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); if (cmdkList.length) { cmdkSel = (cmdkSel + 1) % cmdkList.length; cmdkMark(); } }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); if (cmdkList.length) { cmdkSel = (cmdkSel - 1 + cmdkList.length) % cmdkList.length; cmdkMark(); } }
+        else if (e.key === 'Enter') { e.preventDefault(); cmdkPick(cmdkSel); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cmdkClose(); }
+      });
+      cmdk.addEventListener('mousedown', function (e) { if (e.target === cmdk) cmdkClose(); });
+    }
+    cmdkBack = document.activeElement; cmdkSel = 0;
+    var i2 = cmdk.querySelector('input'); i2.value = ''; cmdkDraw(); cmdk.hidden = false; i2.focus();
+  }
+  function cmdkClose(moving) { if (!cmdk || cmdk.hidden) return; cmdk.hidden = true; if (!moving && cmdkBack && cmdkBack.focus) cmdkBack.focus(); }
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); if (cmdk && !cmdk.hidden) cmdkClose(); else cmdkOpen(); }
+  });
 
   window.addEventListener('hashchange', render);
   // iPhone home-screen app: in-page # links don't always fire hashchange, so switch views ourselves.
