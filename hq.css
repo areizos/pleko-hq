@@ -554,3 +554,25 @@ button.next-done{margin-left:12px;padding:4px 12px;border:1px solid var(--line);
 .payments button.show,.pot button.show{all:unset;cursor:pointer;display:inline-block;align-self:flex-start;width:max-content;font-weight:600;font-size:.875rem;color:var(--teal);padding:6px 12px;border:1px solid var(--line);border-radius:999px;margin:2px 0 6px}
 .payments button.show:focus-visible,.pot button.show:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .payments .pay-pot{font-weight:600;color:var(--teal)}
+/* Waiting for your OK (19 Dec 2026): approval cards from the pleko lab (/lab/graphics/aprobacion/). One orange dot on the label only. */
+.oks{display:flex;flex-direction:column;gap:12px}
+.ok-head{display:flex;align-items:center;justify-content:space-between}
+.ok-k{margin:0;display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ok-k i{width:6px;height:6px;border-radius:50%;background:var(--orange);display:inline-block}
+.ok-n{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:#E1F5EE;color:var(--teal)}
+.okc{background:var(--card);border:1px solid var(--teal);box-shadow:0 0 0 4px #E1F5EE;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.okc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.okc-top b{font-family:var(--display);font-size:1.125rem;font-weight:600}
+.okc-meta{display:flex;gap:8px;flex-wrap:wrap}
+.okc .pill{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--muted)}
+.okc-why{margin:0;color:var(--muted);font-size:.875rem}
+.okc-prev{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:.875rem;line-height:1.6}
+.okc-prev p{margin:0 0 8px}.okc-prev p:last-child{margin:0}
+.okc-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.okc-list li{display:flex;justify-content:space-between;gap:12px;font-size:.875rem}
+.okc-list small{color:var(--muted);white-space:nowrap}
+.okc-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.okc-btn{font:inherit;font-weight:600;font-size:.875rem;min-height:40px;padding:8px 16px;border-radius:12px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;transition:background-color .2s,box-shadow .2s}
+.okc-btn.main{background:var(--teal);color:#fff}.okc-btn.main:hover{background:#004d4d}
+.okc-btn.line{background:var(--card);color:var(--teal);box-shadow:inset 0 0 0 1px var(--line)}.okc-btn.line:hover{box-shadow:inset 0 0 0 1px var(--teal)}
+.okc-quiet{font:inherit;font-size:.875rem;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:8px}
