@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 84; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 85; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -278,6 +278,7 @@
       h.count = Math.max(h.count || 0, h.target || 3); h.today = true; h.streak = 4; h.best = 6;
     });
     if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
+    if (d.usage) d.usage = { days: ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'].map(function (l, i) { return { label: l, count: [4, 1, 0, 6, 5, 7, 3][i] }; }), week: 26, active: 6, tabs: { overview: 26, tasks: 9, me: 5, people: 3 } };
     if (Array.isArray(d.app_opens)) d.app_opens = d.app_opens.slice(0, 2).map(function (a, i) { return { app: ['Social app', 'Video app'][i], today: [3, 1][i], week: [17, 9][i], days: (a.days || []).map(function (x, j) { return { label: x.label, count: [2, 4, 1, 3, 2, 2, 3][(j + i) % 7] }; }) }; });
     if (Array.isArray(d.bills)) d.bills = d.bills.map(function (b, i) { return { id: b.id, category: b.category, provider: b.category === 'Water' ? 'City Water' : 'Bright Power', amount: Math.round((b.category === 'Water' ? 38 : 52) + 14 * Math.sin(i * 1.7)) + 0.45, start: b.start, end: b.end, usage: b.usage != null ? 9 + (i % 4) : null, unit: b.unit, issued: b.issued, discount: i % 7 === 3, discountNote: '', note: b.note ? ['Heating on more', 'Away for two weeks', 'New fridge'][i % 3] : '', needs: b.needs }; });
     if (d.orbit) {
@@ -329,7 +330,7 @@
     'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', 'Orbit': 'Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
-    'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
+    'overdue': 'vencidas', 'this week': 'esta semana', 'days opened': 'días abiertos', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
     'pleko development': 'Desarrollo de pleko', 'pleko development ↗': 'Desarrollo de pleko ↗', 'Clients and growth': 'Clientes y crecimiento', 'Clients ↗': 'Clientes ↗',
     'Make it safe to take a client': 'Listo para aceptar clientes', 'Proof is the real gap': 'Lo que falta son casos reales', 'Personal Stuff ↗': 'Cosas personales ↗',
     'Wait for the client\'s feedback': 'Esperar respuesta del cliente', 'Check the app review status': 'Revisar estado de la app',
@@ -377,7 +378,7 @@
     [/^(\d+) of (\d+) done in the whole plan\. /, '$1 de $2 hechos en el plan completo. '], [/^(\d+) of (\d+) done \(whole plan\)$/, '$1 de $2 hechos (plan completo)'],
     [/^(\d+) of (\d+) this week$/, '$1 de $2 esta semana'], [/^Next: /, 'Siguiente: '],
     [/^Clients: nothing due ✓$/, 'Clientes: nada pendiente ✓'], [/^(\d+) in your inbox$/, '$1 en tu bandeja'],
-    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'], [/^(.+): opens, last 7 days$/, '$1: aperturas, últimos 7 días'], [/^(.+): (\d+) opens?$/, '$1: $2 aperturas'], [/^First 5 minutes: (\d+:\d+)$/, 'Primeros 5 minutos: $1'], [/^Ask pleko: (.+)$/, 'Pregunta a pleko: $1'], [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) of 3 rings closed · (\d+) of (\d+) steps done$/, '$1 de 3 anillos cerrados · $2 de $3 pasos hechos'], [/^(\d+) calls to make$/, '$1 decisiones'], [/^(\d+) notes? to sort$/, '$1 notas por ordenar'], [/^(\d+) thank-yous?$/, '$1 agradecimientos'], [/^(\d+) invoices? overdue$/, '$1 facturas vencidas'],
+    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'], [/^(.+): opens, last 7 days$/, '$1: aperturas, últimos 7 días'], [/^Tabs opened: (.+)$/, 'Pestañas abiertas: $1'], [/^(.+): (\d+) opens?$/, '$1: $2 aperturas'], [/^First 5 minutes: (\d+:\d+)$/, 'Primeros 5 minutos: $1'], [/^Ask pleko: (.+)$/, 'Pregunta a pleko: $1'], [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) of 3 rings closed · (\d+) of (\d+) steps done$/, '$1 de 3 anillos cerrados · $2 de $3 pasos hechos'], [/^(\d+) calls to make$/, '$1 decisiones'], [/^(\d+) notes? to sort$/, '$1 notas por ordenar'], [/^(\d+) thank-yous?$/, '$1 agradecimientos'], [/^(\d+) invoices? overdue$/, '$1 facturas vencidas'],
     [/\(in (\d+) days?\)/, '(en $1 días)'], [/^in (\d+) days?$/, 'en $1 días'], [/\(today\)/, '(hoy)'], [/\(tomorrow\)/, '(mañana)'],
     [/^Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up\./, 'Envía 1 petición hoy: un seguimiento, un contacto cercano o una felicitación navideña.'], [/\((\d+)\/(\d+) this week\)/, '($1/$2 esta semana)'],
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
@@ -426,13 +427,21 @@
   function esStop() { if (esObs) { esObs.disconnect(); esObs = null; } document.documentElement.lang = 'en'; }
 
   /* ---------- data ---------- */
+  /* Usage counter: tab names and counts only, kept on this device until the next load sends them. */
+  var useSent = null, useTab = null;
+  function useRead() { try { var o = JSON.parse(localStorage.getItem('pleko-360-use') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function useNote(tab) { if (DEMO || !tab) return; var o = useRead(); o[tab] = Math.min(999, (Number(o[tab]) || 0) + 1); try { localStorage.setItem('pleko-360-use', JSON.stringify(o)); } catch (e) {} }
+  function useTake() { var o = useRead(); useSent = o; return Object.keys(o).filter(function (k) { return /^[a-z]+$/.test(k) && o[k] > 0; }).slice(0, 6).map(function (k) { return k + ':' + Math.min(50, o[k]); }).join(','); }
+  function useClear() { if (!useSent) return; var o = useRead(); Object.keys(useSent).forEach(function (k) { o[k] = (Number(o[k]) || 0) - useSent[k]; if (!(o[k] > 0)) delete o[k]; }); useSent = null; try { localStorage.setItem('pleko-360-use', JSON.stringify(o)); } catch (e) {} }
   function load() {
     if (!token()) { showLogin(''); return; }
     $('login').hidden = true;
     $('board').hidden = false;
     if (!data) { $('app').replaceChildren(el('p', 'loading', 'Loading pleko 360…')); }
-    api(URLS.data, { method: 'GET', auth: true }).then(function (r) {
+    var useQ = DEMO ? '' : useTake();
+    api(URLS.data + (useQ ? '?u=' + encodeURIComponent(useQ) : ''), { method: 'GET', auth: true }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
+      if (r.status === 200) useClear();
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load pleko 360. Try again in a minute.'); return; }
       data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now(); orbitQuiz = null; orbitFlip = false; if (DEMO && ES && !esObs) esStart();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
@@ -1278,6 +1287,16 @@
       if (ap.days && ap.days.length) c.append(bars(ap.days, 0, '--navy', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
       b.append(c);
     });
+    /* Usage (24 Dec 2026): how often pleko 360 itself was opened, and which tabs. Plain counts, no targets. */
+    var us = data.usage;
+    if (us && Array.isArray(us.days) && us.days.length) {
+      var uc = card('pleko 360: opens, last 7 days', '--teal');
+      var ust = el('div', 'stats'); ust.append(stat(us.week, 'this week'), stat(us.active + '/7', 'days opened')); uc.append(ust);
+      uc.append(bars(us.days, 0, '--teal', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
+      var tb = us.tabs || {}, tl = NAV.filter(function (v) { return tb[v[0]] > 0; }).sort(function (x, y) { return tb[y[0]] - tb[x[0]]; }).map(function (v) { return v[1] + ' ' + tb[v[0]]; });
+      if (tl.length) uc.append(el('p', 'meta-l', 'Tabs opened: ' + tl.join(' · ')));
+      b.append(uc);
+    }
     main.append(a, b); wrap.append(main);
     var box = el('div', 'me-grid'); wrap.append(box); trendsInto(box, trendsRange);
     return wrap;
@@ -2273,6 +2292,7 @@
   function render() {
     if (!data) return;
     var view = currentView(), tab = TAB_OF[view], today = view === 'overview';
+    if (tab !== useTab) { useTab = tab; useNote(tab); }
     if (nowTick) { clearInterval(nowTick); nowTick = null; }
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
