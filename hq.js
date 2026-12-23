@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 81; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 82; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -27,8 +27,8 @@
   var WIDE = window.matchMedia('(min-width:1100px)');
   var VIEWS = ['overview', 'pleko', 'clients', 'personal', 'resources'];
   var LANES = [
-    { id: 'pleko', lane: 'pleko', icon: '🏗', name: 'pleko development', sub: 'Make it safe to take a client', color: '--teal' },
-    { id: 'clients', lane: 'Clients', icon: '🤝', name: 'Clients and growth', sub: 'Proof is the real gap', color: '--navy' }
+    { id: 'pleko', lane: 'pleko', name: 'pleko development', sub: 'Make it safe to take a client', color: '--teal' },
+    { id: 'clients', lane: 'Clients', name: 'Clients and growth', sub: 'Proof is the real gap', color: '--navy' }
   ];
   var SVGNS = 'http://www.w3.org/2000/svg';
 
@@ -267,12 +267,12 @@
   var ES_EXACT = {
     'Overview': 'Resumen', 'Your call': 'Tú decides', 'Open it ↗': 'Abrir ↗', 'Decided ✓': 'Decidido ✓', 'Not today': 'Hoy no', 'Decided. One less open loop.': 'Decidido. Un tema menos abierto.', 'Newsletter: monthly or every two weeks?': 'Boletín: ¿mensual o cada dos semanas?', 'Draft plan is ready. It only needs your pick.': 'El plan está listo. Solo falta tu elección.', 'New proposal template: use it from January?': 'Nueva plantilla de propuesta: ¿usarla desde enero?', 'Waiting for your OK': 'Espera tu OK', 'Copy draft': 'Copiar borrador', 'I sent it ✓': 'Lo envié ✓', 'Not now': 'Ahora no', 'Back in a week': 'Vuelve en una semana', 'Skip 30 days': 'Saltar 30 días', 'Outreach agent': 'Agente de contactos', 'Question desk': 'Mesa de preguntas', 'Review in Telegram ↗': 'Revisar en Telegram ↗', 'Nothing goes to the client until you choose in Telegram.': 'Nada llega al cliente hasta que eliges en Telegram.', 'A client question waits for you': 'Una pregunta de cliente te espera', 'Logged in your asks. Nice.': 'Apuntado en tus contactos. Bien.', 'Okay, back in a week.': 'Vale, vuelve en una semana.', 'Skipped for 30 days.': 'Saltado 30 días.', 'Draft copied. Send it, then tap I sent it.': 'Borrador copiado. Envíalo y toca Lo envié.', 'You talked in October and she asked about automating her invoices. Nothing since.': 'Hablasteis en octubre y preguntó por automatizar sus facturas. Nada desde entonces.', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
-    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión', '💶 Payments': '💶 Cobros', 'Payments': 'Cobros', 'Overdue': 'Vencidas', 'Coming due': 'Por vencer', 'made this month': 'facturado este mes', 'this quarter': 'este trimestre', 'this year': 'este año', 'still owed': 'pendiente de cobro', 'collected this year': 'cobrado este año', 'Made = invoiced before IVA, by issue date.': 'Facturado = base sin IVA, por fecha de emisión.', 'Hacienda pot →': 'Hucha de Hacienda →', 'Hacienda pot': 'Hucha de Hacienda', 'How much to keep aside for taxes': 'Cuánto apartar para impuestos', '← Clients': '← Clientes', 'Nothing waiting to be paid.': 'Nada pendiente de cobro.', 'no due date': 'sin vencimiento', 'keep aside': 'apartar', 'IVA charged (model 303)': 'IVA repercutido (modelo 303)', 'IRPF set-aside (model 130)': 'IRPF a apartar (modelo 130)', 'No invoice data yet. It appears after the daily Holded sync.': 'Aún no hay facturas. Aparecen tras la sincronización diaria con Holded.', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.': 'Dinero de tus facturas que no es tuyo para gastar: el IVA cobrado y el IRPF a apartar. Estimación antes de gastos, no es asesoría fiscal.', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.': 'Los gastos con IVA bajan el 303 y los gastos también bajan el 130, así que lo real suele ser menos. Revisa las cifras en Holded antes de presentar.', 'Sunny Bakery': 'Panadería Sol', 'Studio North': 'Estudio Norte', 'Green Desk': 'Mesa Verde',
-    'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', '🪐 Orbit': '🪐 Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
+    'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión', 'Payments': 'Cobros', 'Payments': 'Cobros', 'Overdue': 'Vencidas', 'Coming due': 'Por vencer', 'made this month': 'facturado este mes', 'this quarter': 'este trimestre', 'this year': 'este año', 'still owed': 'pendiente de cobro', 'collected this year': 'cobrado este año', 'Made = invoiced before IVA, by issue date.': 'Facturado = base sin IVA, por fecha de emisión.', 'Hacienda pot →': 'Hucha de Hacienda →', 'Hacienda pot': 'Hucha de Hacienda', 'How much to keep aside for taxes': 'Cuánto apartar para impuestos', '← Clients': '← Clientes', 'Nothing waiting to be paid.': 'Nada pendiente de cobro.', 'no due date': 'sin vencimiento', 'keep aside': 'apartar', 'IVA charged (model 303)': 'IVA repercutido (modelo 303)', 'IRPF set-aside (model 130)': 'IRPF a apartar (modelo 130)', 'No invoice data yet. It appears after the daily Holded sync.': 'Aún no hay facturas. Aparecen tras la sincronización diaria con Holded.', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.': 'Dinero de tus facturas que no es tuyo para gastar: el IVA cobrado y el IRPF a apartar. Estimación antes de gastos, no es asesoría fiscal.', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.': 'Los gastos con IVA bajan el 303 y los gastos también bajan el 130, así que lo real suele ser menos. Revisa las cifras en Holded antes de presentar.', 'Sunny Bakery': 'Panadería Sol', 'Studio North': 'Estudio Norte', 'Green Desk': 'Mesa Verde',
+    'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', 'Orbit': 'Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
     'What needs me?': '¿Qué me necesita?', 'Email to-dos': 'Pendientes de email', 'Send': 'Enviar', 'Focus →': 'Enfoque →', 'Open →': 'Abrir →',
     'Lane complete. Go and stretch.': 'Carril completo. Levántate y estira.', 'Week done. That counts for the streak.': 'Semana hecha. Cuenta para la racha.',
     'overdue': 'vencidas', 'this week': 'esta semana', 'whole plan': 'plan completo', 'parked ideas': 'ideas aparcadas', 'Key dates': 'Fechas clave', 'Open in Notion': 'Abrir en Notion',
-    '🏗 pleko development': '🏗 Desarrollo de pleko', 'pleko development ↗': 'Desarrollo de pleko ↗', '🤝 Clients and growth': '🤝 Clientes y crecimiento', 'Clients ↗': 'Clientes ↗',
+    'pleko development': 'Desarrollo de pleko', 'pleko development ↗': 'Desarrollo de pleko ↗', 'Clients and growth': 'Clientes y crecimiento', 'Clients ↗': 'Clientes ↗',
     'Make it safe to take a client': 'Listo para aceptar clientes', 'Proof is the real gap': 'Lo que falta son casos reales', 'Personal Stuff ↗': 'Cosas personales ↗',
     'Wait for the client\'s feedback': 'Esperar respuesta del cliente', 'Check the app review status': 'Revisar estado de la app',
     'Project deadline': 'Entrega del proyecto', 'Quarterly taxes': 'Impuestos trimestrales', 'Workshop day': 'Día de taller', 'Plan review': 'Repaso del plan',
@@ -280,22 +280,22 @@
     'Write the welcome email sequence': 'Escribir secuencia de emails de bienvenida', 'Set up invoice reading automation': 'Montar lectura automática de facturas', 'Record a 2-minute product demo': 'Grabar demo de 2 minutos', 'Publish a case study': 'Publicar caso de cliente', 'Tidy the CRM pipeline': 'Ordenar embudo del CRM', 'Test the booking chatbot': 'Probar chatbot de reservas', 'Plan next month\'s content': 'Planificar contenido del mes', 'Review website analytics': 'Revisar analítica web', 'Draft the onboarding checklist': 'Preparar checklist de bienvenida', 'Automate weekly reports': 'Automatizar informes semanales', 'Update service pricing page': 'Actualizar página de tarifas', 'Back up all workflows': 'Copia de seguridad de flujos',
     'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Deliver the chatbot to Bloom Café': 'Entregar chatbot a Bloom Café', 'Invoice Nordic Dental': 'Facturar a Nordic Dental', 'Onboarding call with Casa Verde': 'Llamada de bienvenida con Casa Verde', 'Review results with Acme Studio': 'Revisar resultados con Acme Studio', 'Send case study draft to Olive & Co': 'Enviar borrador del caso a Olive & Co', 'Renew retainer with Studio Lumen': 'Renovar cuota con Studio Lumen', 'Clients by month': 'Clientes por mes', 'Booked up until mid-January. New projects start from 18 Jan.': 'Agenda completa hasta mediados de enero. Nuevos proyectos a partir del 18 de enero.', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar taller de Studio Lumen',
     'Book a haircut': 'Pedir cita en la peluquería', 'Pay the electricity bill': 'Pagar factura de la luz', 'Buy a birthday present': 'Comprar regalo de cumpleaños', 'Sort the receipts folder': 'Ordenar carpeta de tickets', 'Call the landlord': 'Llamar al casero', 'Clean out the inbox': 'Vaciar bandeja de entrada',
-    'Coming up': 'Próximamente', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', '📋 All tasks': '📋 Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
+    'Coming up': 'Próximamente', 'Today': 'Hoy', 'Plan': 'Plan', 'People': 'Personas', 'More': 'Más', 'Tools': 'Herramientas', 'Money': 'Dinero', 'All': 'Todo', 'Now': 'Ahora', 'Then today': 'Después, hoy', 'Needs you': 'Te necesita', 'After that:': 'Después:', 'Waiting on them:': 'Esperando respuesta:', 'Ask:': 'Contacto:', 'Birthday:': 'Cumpleaños:', 'Start ↗': 'Empezar ↗', 'Not today': 'Hoy no', 'Plan →': 'Plan →', 'This week': 'Esta semana', 'Ask or tell pleko': 'Pregunta o dile a pleko', 'Email ↗': 'Correo ↗', 'Drafts ↗': 'Borradores ↗', 'Okay. Here is the next one.': 'Vale. Aquí va el siguiente.', 'Five minutes in. Keep going, or tick it.': 'Cinco minutos hechos. Sigue, o márcalo.', 'Open Clients →': 'Abrir Clientes →', 'Open Tools →': 'Abrir Herramientas →', 'Open People →': 'Abrir Personas →', 'Sort them in chat': 'Ordenarlas en el chat', 'Your call': 'Tú decides', 'Client question': 'Pregunta de cliente', 'Nobody to show yet.': 'Aún no hay nadie.', 'Loading pleko 360…': 'Cargando pleko 360…', 'No connection to pleko 360.': 'Sin conexión con pleko 360.', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', 'All tasks': 'Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
     'Asks this week': 'Peticiones esta semana', 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.': 'Una petición es cualquier mensaje o contacto que envías, sea cual sea la respuesta. La respuesta no cambia el recuento.',
     'Log an ask': 'Apuntar una petición', 'Follow-ups to send': 'Seguimientos por enviar', 'Sent': 'Enviado', 'None yet': 'Aún nada', 'Yes': 'Sí', 'Not now': 'Ahora no', 'Call': 'Llamada', 'In person': 'En persona', 'Other': 'Otro', 'Who did you ask?': '¿A quién se lo pediste?', 'Log it': 'Apuntar', 'Cancel': 'Cancelar', 'No asks yet.': 'Aún no hay peticiones.',
     'Liked the proposal, send the next step': 'Le gustó la propuesta, envía el siguiente paso',
     'Leads from pleko.es': 'Leads de pleko.es', 'this month': 'este mes', 'not contacted yet': 'sin contactar', 'follow-ups due': 'seguimientos pendientes', 'Top source this month: website.': 'Origen principal este mes: la web.',
     'Client Journey': 'Recorrido del cliente', 'talking': 'en conversación', 'proposals out': 'propuestas enviadas', 'active projects': 'proyectos activos', 'on Acompañamiento': 'en Acompañamiento',
-    'Mood and trends over time →': 'Ánimo y tendencias en el tiempo →', '🎂 Birthdays, next 3 weeks': '🎂 Cumpleaños, próximas 3 semanas', 'Gym: last 8 weeks': 'Gimnasio: últimas 8 semanas', 'weeks in a row': 'semanas seguidas', 'week in a row': 'semana seguida', 'best streak': 'mejor racha', 'weeks on target': 'semanas en objetivo',
+    'Mood and trends over time →': 'Ánimo y tendencias en el tiempo →', 'Birthdays, next 3 weeks': 'Cumpleaños, próximas 3 semanas', 'Gym: last 8 weeks': 'Gimnasio: últimas 8 semanas', 'weeks in a row': 'semanas seguidas', 'week in a row': 'semana seguida', 'best streak': 'mejor racha', 'weeks on target': 'semanas en objetivo',
     'Remind me on the day': 'Avísame ese día', 'Ignore from now on': 'Ignorar a partir de ahora', 'Write': 'Escribir',
     'How you have been': 'Cómo has estado', '8 weeks': '8 semanas', '6 months': '6 meses', 'Weekly averages, 1 to 5. Demo data.': 'Medias semanales, de 1 a 5. Datos de demo.',
     'Mood, day by day': 'Ánimo, día a día', 'Last 5 weeks. Darker = better day. Demo data.': 'Últimas 5 semanas. Más oscuro = mejor día. Datos de demo.', 'rough': 'flojo', 'great': 'genial',
     'What goes with better days': 'Qué acompaña a los días buenos', 'Average mood with and without. Demo data.': 'Ánimo medio con y sin. Datos de demo.', 'Days you moved': 'Días que te moviste', 'Days you talked to someone': 'Días que hablaste con alguien', 'Days mostly building': 'Días sobre todo construyendo',
-    '📅 Next 3 weeks': '📅 Próximas 3 semanas', 'All day': 'Todo el día', 'From your pleko.es Google Calendar. Tap an event to open it in Google.': 'De tu Google Calendar de pleko.es. Toca un evento para abrirlo en Google.',
+    'Next 3 weeks': 'Próximas 3 semanas', 'All day': 'Todo el día', 'From your pleko.es Google Calendar. Tap an event to open it in Google.': 'De tu Google Calendar de pleko.es. Toca un evento para abrirlo en Google.',
     'Build': 'Construir', 'Money': 'Dinero', 'Money at a glance (monthly, from My Expenses)': 'Dinero de un vistazo (mensual, de Mis Gastos)', 'Income by month (€).': 'Ingresos por mes (€).', 'Show amounts': 'Mostrar importes', 'Hide amounts': 'Ocultar importes',
     'This month': 'Este mes', 'Last month': 'Mes pasado', 'Monthly average': 'Media mensual', 'Income': 'Ingresos', 'Expenses': 'Gastos', 'Left over': 'Ahorro', 'Needs a look': 'Hay que mirarlo', 'Check this week': 'Revisar esta semana',
     'Demo mode: changes are not saved.': 'Modo demo: los cambios no se guardan.', 'Demo mode: the assistant is switched off.': 'Modo demo: el asistente está apagado.', 'Demo mode on. Names are made up and nothing is saved.': 'Modo demo activado. Los nombres son inventados y no se guarda nada.',
-    'HQ sections': 'Secciones de HQ', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'HQ chat': 'Chat de HQ', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
+    'pleko 360 sections': 'Secciones de pleko 360', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'pleko 360 chat': 'Chat de pleko 360', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
     [/^(\d+) invoices? waiting to be paid(?:, (\d+) overdue)?\.(?: From Holded, synced (.+)\.)?$/, function (m, n, o, d) { return n + (n === '1' ? ' factura pendiente de cobro' : ' facturas pendientes de cobro') + (o ? ', ' + o + (o === '1' ? ' vencida.' : ' vencidas.') : '.') + (d ? ' Desde Holded, sincronizado ' + d + '.' : ''); }],
@@ -319,7 +319,7 @@
     [/^(\d+) of (\d+) done in the whole plan\. /, '$1 de $2 hechos en el plan completo. '], [/^(\d+) of (\d+) done \(whole plan\)$/, '$1 de $2 hechos (plan completo)'],
     [/^(\d+) of (\d+) this week$/, '$1 de $2 esta semana'], [/^Next: /, 'Siguiente: '],
     [/^Clients: nothing due ✓$/, 'Clientes: nada pendiente ✓'], [/^(\d+) in your inbox$/, '$1 en tu bandeja'],
-    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'],
+    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'], [/^First 5 minutes: (\d+:\d+)$/, 'Primeros 5 minutos: $1'], [/^Ask pleko: (.+)$/, 'Pregunta a pleko: $1'], [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) of 3 rings closed · (\d+) of (\d+) steps done$/, '$1 de 3 anillos cerrados · $2 de $3 pasos hechos'], [/^(\d+) calls to make$/, '$1 decisiones'], [/^(\d+) notes? to sort$/, '$1 notas por ordenar'], [/^(\d+) thank-yous?$/, '$1 agradecimientos'], [/^(\d+) invoices? overdue$/, '$1 facturas vencidas'],
     [/\(in (\d+) days?\)/, '(en $1 días)'], [/^in (\d+) days?$/, 'en $1 días'], [/\(today\)/, '(hoy)'], [/\(tomorrow\)/, '(mañana)'],
     [/^Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up\./, 'Envía 1 petición hoy: un seguimiento, un contacto cercano o una felicitación navideña.'], [/\((\d+)\/(\d+) this week\)/, '($1/$2 esta semana)'],
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
@@ -329,7 +329,7 @@
     [/^Coming up \((\d+)\)/, 'Próximamente ($1)'], [/^Waiting on someone \((\d+)\)/, 'Esperando a alguien ($1)'], [/^No date yet \((\d+)\)/, 'Sin fecha ($1)'], [/^Done \((\d+)\)/, 'Hechas ($1)'], [/^Overdue \((\d+)\)/, 'Vencidas ($1)'],
     [/^Move (up|down): /, function (m, d) { return d === 'up' ? 'Subir: ' : 'Bajar: '; }], [/^Mark done: /, 'Marcar hecho: '], [/^Remind me on the day: /, 'Avísame ese día: '], [/^Ignore (.+) from now on$/, 'Ignorar a $1 a partir de ahora'],
     [/^Parking lot: (\d+) ideas waiting for Friday\.$/, 'Aparcadas: $1 ideas esperando al viernes.'],
-    [/^🏠 Home \((\d+) to do\)$/, '🏠 Casa ($1 pendientes)'], [/^(\d+) done\. Nice\. Hide old ones in Notion by unticking Show\.$/, '$1 hechas. Bien. Oculta las antiguas en Notion desmarcando Show.'],
+    [/^Home \((\d+) to do\)$/, 'Casa ($1 pendientes)'], [/^(\d+) done\. Nice\. Hide old ones in Notion by unticking Show\.$/, '$1 hechas. Bien. Oculta las antiguas en Notion desmarcando Show.'],
     [/^Full colour = a week on target \((\d+) or more\)\.$/, 'Color pleno = semana en objetivo ($1 o más).'], [/^Week of (.+): (\d+) of (\d+)$/, 'Semana del $1: $2 de $3'],
     [/^(Mood|Body|Mind|Work|Connection)\b/, function (m) { return { Mood: 'Ánimo', Body: 'Cuerpo', Mind: 'Mente', Work: 'Trabajo', Connection: 'Conexión' }[m]; }], [/, week of /, ', semana del '],
     [/^with ([\d.]+)$/, 'con $1'], [/^without ([\d.]+)$/, 'sin $1'], [/^Today · /, 'Hoy · '], [/^Monthly retainers: (.+)\.$/, 'Cuotas mensuales: $1.'],
@@ -372,15 +372,15 @@
     if (!token()) { showLogin(''); return; }
     $('login').hidden = true;
     $('board').hidden = false;
-    if (!data) { $('app').replaceChildren(el('p', 'loading', 'Loading your HQ…')); }
+    if (!data) { $('app').replaceChildren(el('p', 'loading', 'Loading pleko 360…')); }
     api(URLS.data, { method: 'GET', auth: true }).then(function (r) {
       if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); return; }
-      if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load HQ. Try again in a minute.'); return; }
+      if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load pleko 360. Try again in a minute.'); return; }
       data = DEMO ? demoize(r.body) : r.body; loadedAt = Date.now(); orbitQuiz = null; orbitFlip = false; if (DEMO && ES && !esObs) esStart();
       data.home = data.steps.filter(function (s) { return s.lane === 'Home'; });
       data.steps = data.steps.filter(function (s) { return s.lane !== 'Home'; });
       render(); outdLoad(null, maybeEvening);
-    }).catch(function () { toast('No connection to HQ.'); });
+    }).catch(function () { toast('No connection to pleko 360.'); });
   }
 
   function send(body, undo) {
@@ -549,7 +549,7 @@
     var d = steps.filter(function (s) { return s.done; }).length, n = steps.length;
     var sec = el('section', 'lane' + (n && d === n ? ' complete' : '')); sec.style.setProperty('--c', 'var(' + def.color + ')');
     var h = el('header'); h.append(ring(72, n ? d / n : 0, def.name + ' progress', def.color));
-    var hd = el('div'); hd.append(el('h2', null, def.icon + ' ' + def.name), el('p', null, d + ' of ' + n + ' done in the whole plan. ' + def.sub));
+    var hd = el('div'); hd.append(el('h2', null, def.name), el('p', null, d + ' of ' + n + ' done in the whole plan. ' + def.sub));
     h.append(hd); sec.append(h);
     var ul = el('ul');
     steps.forEach(function (s) {
@@ -573,7 +573,7 @@
     var sec = el('section', 'lane' + (main && main.count >= main.target ? ' complete' : '')); sec.style.setProperty('--c', 'var(--orange)');
     var h = el('header');
     h.append(ring(72, main ? Math.min(main.count, main.target) / main.target : 0, 'Personal progress this week', '--orange'));
-    var hd = el('div'); hd.append(el('h2', null, '🌱 Personal'), el('p', null, 'This week (' + data.week_label + ')'));
+    var hd = el('div'); hd.append(el('h2', null, 'Personal'), el('p', null, 'This week (' + data.week_label + ')'));
     h.append(hd); sec.append(h);
     habits.forEach(function (hb) {
       var box = el('div', 'habit');
@@ -640,7 +640,7 @@
       if (r.status === 200 && j.ok) { if (others.length === 1) toast(j.reply || 'Moved.'); moveMany(s, others.slice(1), dir, top, li, why); return; }
       if (r.status === 401) return showLogin('Your session ended. Sign in again.');
       toast(j.reply || 'Could not move it. Try again.'); load();
-    }).catch(function () { li.classList.remove('busy'); toast('Could not reach HQ. Try again.'); load(); });
+    }).catch(function () { li.classList.remove('busy'); toast('Could not reach pleko 360. Try again.'); load(); });
   }
   // Drag the ⠿ handle (mouse or finger) onto another open task in this lane.
   function dragGrip(s, open, li) {
@@ -741,7 +741,7 @@
 
     var head = card(null, def.color, 'focus-head');
     var h = el('header'); h.append(ring(96, n ? dn / n : 0, def.name + ' progress', def.color));
-    var hd = el('div'); hd.append(el('h2', null, def.icon + ' ' + def.name), el('p', null, def.sub));
+    var hd = el('div'); hd.append(el('h2', null, def.name), el('p', null, def.sub));
     var pace;
     if (!left) pace = 'Every step in this lane is done.';
     else if (groups.overdue.length) pace = groups.overdue.length + ' overdue. Start with the oldest one, 5 minutes only.';
@@ -796,7 +796,7 @@
     var head = card(null, '--teal', 'focus-head');
     var hp = el('p', 'meta-l', open + ' open, ' + groups.done.length + ' done, across pleko, Clients and Home. Tap a box to tick it, tap again to untick. ');
     if (groups.done.length) { var jd = el('a', 'all-link', 'See done ↓'); jd.href = '#tasks'; jd.addEventListener('click', function (e) { e.preventDefault(); var t = $('done-list'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); hp.append(jd); }
-    head.append(el('h2', null, '📋 All tasks'), hp);
+    head.append(el('h2', null, 'Plan'), hp);
     wrap.append(head);
     function list(title, items, cls, max, id) {
       if (!items.length) return;
@@ -852,30 +852,6 @@
     }
   }
 
-  function focusPersonal() {
-    var wrap = el('div', 'focus'); wrap.style.setProperty('--c', 'var(--orange)');
-    var main = el('div', 'focus-cols'); var a = el('div', 'col'); var b = el('div', 'col');
-    a.append(personalLane().el);
-    data.habits.filter(function (h) { return h.lane === 'Personal'; }).forEach(function (hb) {
-      if (!hb.history) return;
-      if (hb.history.length) hb.history[hb.history.length - 1].count = hb.count;
-      var c = card(hb.title + ': last 8 weeks', '--orange');
-      var st = el('div', 'stats');
-      var hits = hb.history.filter(function (w) { return w.count >= hb.target; }).length;
-      st.append(stat(hb.streak, hb.streak === 1 ? 'week in a row' : 'weeks in a row'), stat(hb.best || 0, 'best streak'), stat(hits + '/8', 'weeks on target'));
-      c.append(st, bars(hb.history, hb.target, '--orange', function (w) { return 'Week of ' + w.label + ': ' + w.count + ' of ' + hb.target; }));
-      c.append(el('p', 'meta-l', 'Full colour = a week on target (' + hb.target + ' or more).'));
-      b.append(c);
-    });
-    var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
-    a.append(homeCard());
-    var tl = el('a', 'all-link', 'Mood and trends over time →'); tl.href = '#me'; a.append(tl);
-    main.append(a, b); wrap.append(main);
-    var orb = orbitSection(); if (orb) wrap.append(orb);
-    var hbc = billsCard(); if (hbc) wrap.append(hbc);
-    return wrap;
-  }
-
   function doneLink(n) {
     var a = el('a', 'all-link done-link', '✓ ' + n + ' done →'); a.href = '#tasks';
     a.addEventListener('click', function () { setTimeout(function () { var t = $('done-list'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150); });
@@ -884,7 +860,7 @@
   function homeCard() {
     var list = data.home || [];
     var open = list.filter(function (s) { return !s.done; }), done = list.filter(function (s) { return s.done; });
-    var c = card('🏠 Home (' + open.length + ' to do)', '--orange');
+    var c = card('Home (' + open.length + ' to do)', '--orange');
     if (!list.length) { c.append(el('p', 'meta-l', 'Nothing here yet. Add a row in Notion with Lane "Home", or say it to the mic.')); return c; }
     var ul = el('ul');
     // Alex 13 Dec: ticked items leave the list (no prominence); only a quiet count links to the Done list.
@@ -1050,7 +1026,7 @@
     [keepCard(), thanksCard(), birthdaysCard(), detectiveCard()].forEach(function (x) { if (x) cards.push(x); });
     if (!cards.length) return null;
     var s = el('section', 'orbit'); s.id = 'orbit';
-    var h = el('h2', 'orbit-h', '🪐 Orbit'); s.append(h, el('p', 'meta-l', 'Your people: names, staying in touch, thank-yous.'));
+    var h = el('h2', 'orbit-h', 'Orbit'); s.append(h, el('p', 'meta-l', 'Your people: names, staying in touch, thank-yous.'));
     var g = el('div', 'orbit-grid'); cards.forEach(function (x) { g.append(x); }); s.append(g);
     return s;
   }
@@ -1058,7 +1034,7 @@
   function birthdaysCard() {
     var list = (data.birthdays || []).filter(function (b) { return daysTo(b.date) >= 0; });
     if (!list.length) return null;
-    var c = card('🎂 Birthdays, next 3 weeks', '--orange');
+    var c = card('Birthdays, next 3 weeks', '--orange');
     var ul = el('ul', 'bdays');
     list.forEach(function (b) {
       var n = daysTo(b.date), li = el('li', n <= 1 ? 'soon' : null);
@@ -1094,7 +1070,7 @@
   function calendarView() {
     var wrap = el('div', 'focus');
     var items = data.agenda || [];
-    var c = card('📅 Next 3 weeks', '--teal');
+    var c = card('Next 3 weeks', '--teal');
     if (!items.length) { c.append(el('p', 'meta-l', 'No events found, or the calendar could not be read just now.')); wrap.append(c); return wrap; }
     var days = {}, order = [];
     items.forEach(function (e) {
@@ -1138,7 +1114,7 @@
       asks = r.body.asks;
       box.replaceChildren(asksCard(asks, box));
       if (r.body.celebrate) celebrate(r.body.reply); else if (body && r.body.reply) toast(String(r.body.reply));
-    }).catch(function () { if (body) toast('No connection to HQ.'); });
+    }).catch(function () { if (body) toast('No connection to pleko 360.'); });
   }
   function asksCard(a, box) {
     var c = card(String(a.title || ''), '--navy', 'asks');
@@ -1221,6 +1197,20 @@
   }
   function meView() {
     var wrap = el('div', 'focus me'); wrap.style.setProperty('--c', 'var(--teal)');
+    var main = el('div', 'focus-cols'), a = el('div', 'col'), b = el('div', 'col');
+    a.append(personalLane().el);
+    data.habits.filter(function (h) { return h.lane === 'Personal'; }).forEach(function (hb) {
+      if (!hb.history) return;
+      if (hb.history.length) hb.history[hb.history.length - 1].count = hb.count;
+      var c = card(hb.title + ': last 8 weeks', '--orange');
+      var st = el('div', 'stats');
+      var hits = hb.history.filter(function (w) { return w.count >= hb.target; }).length;
+      st.append(stat(hb.streak, hb.streak === 1 ? 'week in a row' : 'weeks in a row'), stat(hb.best || 0, 'best streak'), stat(hits + '/8', 'weeks on target'));
+      c.append(st, bars(hb.history, hb.target, '--orange', function (w) { return 'Week of ' + w.label + ': ' + w.count + ' of ' + hb.target; }));
+      c.append(el('p', 'meta-l', 'Full colour = a week on target (' + hb.target + ' or more).'));
+      b.append(c);
+    });
+    main.append(a, b); wrap.append(main);
     var box = el('div', 'me-grid'); wrap.append(box); trendsInto(box, trendsRange);
     return wrap;
   }
@@ -1344,7 +1334,7 @@
     c.append(ul);
     var dn = u.filter(function (m) { return m.status === 'down'; }).length;
     var upn = u.filter(function (m) { return m.status === 'up'; }).length;
-    c.append(el('p', 'meta', (dn ? dn + ' of ' + u.length + ' down right now.' : upn === u.length ? (u.length === 1 ? 'Up.' : 'All ' + u.length + ' up.') : 'Nothing down. ' + upn + ' of ' + u.length + ' up.') + ' Checked when HQ loaded.'));
+    c.append(el('p', 'meta', (dn ? dn + ' of ' + u.length + ' down right now.' : upn === u.length ? (u.length === 1 ? 'Up.' : 'All ' + u.length + ' up.') : 'Nothing down. ' + upn + ' of ' + u.length + ' up.') + ' Checked when pleko 360 loaded.'));
     return c;
   }
   // One traffic-light dot for the nav: red if anything is down, amber if pending/maintenance, green if all up, grey if no data.
@@ -1386,7 +1376,6 @@
       c.append(ul); grid.append(c);
     });
     wrap.append(grid);
-    wrap.append(moneyCard());
     return wrap;
   }
 
@@ -1532,7 +1521,7 @@
   }
   function paymentsCard() {
     var P = data.payments; if (!P || P.error) return null;
-    var c = card('💶 Payments', '--navy', 'payments');
+    var c = card('Payments', '--navy', 'payments');
     var od = P.overdue || [], up = P.upcoming || [];
     c.append(el('p', 'meta-l', (P.owed && P.owed.count ? plural(P.owed.count, 'invoice', 'invoices') + ' waiting to be paid' + (od.length ? ', ' + od.length + ' overdue.' : '.') : 'Nothing waiting to be paid.') + (P.synced ? ' From Holded, synced ' + fmtDate(P.synced) + '.' : '')));
     if (od.length) {
@@ -1705,7 +1694,7 @@
       if (r.body.checkin || r.body.ask) celebrate(r.body.reply);
       if (r.body.ask) asks = null;
       if (body.audio) load();
-    }).catch(function () { wait.stop(); addMsg('assistant', 'No connection to HQ.'); });
+    }).catch(function () { wait.stop(); addMsg('assistant', 'No connection to pleko 360.'); });
   }
   $('chatForm').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -1742,7 +1731,7 @@
     d.replaceChildren();
     var item = function (href, label, icon, on) { var a = el('a', on ? 'on' : null); a.href = href; a.append(dockIcon(icon), el('span', null, label)); if (on) a.setAttribute('aria-current', 'page'); return a; };
     d.append(item('#overview', 'Today', [['path', { d: 'M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z' }]], view === 'overview'));
-    d.append(item('#tasks', 'Tasks', [['path', { d: 'M9 6h11M9 12h11M9 18h11' }], ['path', { d: 'M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' }]], view === 'tasks'));
+    d.append(item('#tasks', 'Plan', [['path', { d: 'M9 6h11M9 12h11M9 18h11' }], ['path', { d: 'M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2' }]], view === 'tasks'));
     var m = el('button', 'dmic' + (rec ? ' on' : '')); m.type = 'button'; m.setAttribute('aria-label', 'Record a voice note');
     m.append(dockIcon([['rect', { x: 9, y: 3, width: 6, height: 11, rx: 3 }], ['path', { d: 'M5.5 11a6.5 6.5 0 0 0 13 0' }], ['path', { d: 'M12 17.5V21' }]]));
     m.addEventListener('click', toggleMic); d.append(m);
@@ -1803,13 +1792,13 @@
       if (r.status !== 200 || !r.body) { if (body) toast('That did not save. Try again.'); return; }
       outd = r.body.outdays || null; outdRender();
       if (body && r.body.celebrate) celebrate(r.body.reply);
-    }).catch(function () { done(); if (body) toast('No connection to HQ.'); });
+    }).catch(function () { done(); if (body) toast('No connection to pleko 360.'); });
   }
   function outdRender() {
     var box = $('outd'); box.replaceChildren();
-    var view = (location.hash || '#overview').slice(1);
+    var view = currentView();
     var o = outd;
-    if (!o || (view !== 'overview' && view !== '')) { box.hidden = true; return; }
+    if (!o || view !== 'overview') { box.hidden = true; return; }
     var f = o.form && Array.isArray(o.form.days) && o.form.days.length ? o.form : null;
     var day = String(o.week || madridNow().day).slice(0, 10); if (f && outSkipped(day)) f = null;
     var planned = Array.isArray(o.planned) ? o.planned : [];
@@ -1946,7 +1935,7 @@
         if (r.status !== 200 || !r.body || !r.body.ok) { sb.disabled = false; toast((r.body && r.body.reply) || 'Not saved. Try again.'); return; }
         eveSkip(day); celebrate(r.body.reply);
         if (stepId) api(URLS.chat, { auth: true, body: { action: { item: stepId, do: 'step_tomorrow' } } }).then(function () { load(); });
-      }).catch(function () { sb.disabled = false; toast('No connection to HQ.'); });
+      }).catch(function () { sb.disabled = false; toast('No connection to pleko 360.'); });
     });
     go.append(sb, lt); box.append(go);
   }
@@ -1960,10 +1949,8 @@
     var A = data.approvals || {};
     var outreach = (A.outreach || []).filter(function (o) { return !o.gone; }), questions = (A.questions || []);
     var decisions = (A.decisions || []).filter(function (d) { return !d.gone; });
-    if (view !== 'overview' || (!outreach.length && !questions.length && !decisions.length)) { box.hidden = true; return; }
-    box.hidden = false;
-    var head = el('div', 'ok-head'); var lab = el('p', 'ok-k'); lab.append(el('i'), document.createTextNode('Waiting for your OK'));
-    head.append(lab, el('span', 'ok-n', String(outreach.length + questions.length + (decisions.length ? 1 : 0)))); box.append(head);
+    if (view !== 'overview') { box.hidden = true; return; }
+    var items = []; // one card open at a time, the rest wait as quiet chips
     var tg = /^https:\/\/t\.me\/[A-Za-z0-9_]{5,}$/.test(A.telegram || '') ? A.telegram : '';
     outreach.forEach(function (o) {
       var c = el('article', 'okc');
@@ -1985,7 +1972,7 @@
           send({ kind: 'outreach', id: o.id, act: b[1] }, function () { o.gone = false; });
         });
       });
-      acts.append(sent, copy, later, skip); c.append(acts); box.append(c);
+      acts.append(sent, copy, later, skip); c.append(acts); items.push(['Message to ' + o.person, c]);
     });
     if (questions.length) {
       var q = el('article', 'okc');
@@ -1997,7 +1984,7 @@
       q.append(el('p', 'okc-why', 'Nothing goes to the client until you choose in Telegram.'));
       var qa = el('div', 'okc-acts');
       if (tg) { var go = el('a', 'okc-btn main', 'Review in Telegram ↗'); go.href = tg; go.target = '_blank'; go.rel = 'noopener noreferrer'; qa.append(go); }
-      q.append(qa); box.append(q);
+      q.append(qa); items.push([questions.length === 1 ? 'Client question' : questions.length + ' client questions', q]);
     }
     /* Decisions waiting on Alex (23 Dec 2026): rows of Kind Decision in Notion "pleko HQ". One at a time, the rest behind a quiet link.
        "Not today" only moves it to the back for this browser session; "Decided" ticks the row like a step. */
@@ -2026,7 +2013,44 @@
         more.addEventListener('click', function () { ul2.hidden = !ul2.hidden; });
         da.append(nt, more); dc.append(da, ul2);
       } else dc.append(da);
-      box.append(dc);
+      items.push([decisions.length === 1 ? 'Your call' : decisions.length + ' calls to make', dc]);
+    }
+    function simple(title, pill, why, list, btn, href, fn) {
+      var c = el('article', 'okc');
+      var t = el('div', 'okc-top'); t.append(el('b', null, title)); var m = el('span', 'okc-meta'); m.append(el('span', 'pill', pill)); t.append(m); c.append(t);
+      if (list && list.length) { var ul = el('ul', 'okc-list'); list.slice(0, 5).forEach(function (x) { var li = el('li'); li.append(el('span', null, x[0])); if (x[1]) li.append(el('small', null, x[1])); ul.append(li); }); c.append(ul); }
+      if (why) c.append(el('p', 'okc-why', why));
+      var a = el('div', 'okc-acts'), b;
+      if (href) { b = el('a', 'okc-btn main', btn); b.href = href; } else { b = el('button', 'okc-btn main', btn); b.type = 'button'; b.addEventListener('click', fn); }
+      a.append(b); c.append(a); return c;
+    }
+    var pod = (data.payments && data.payments.overdue) || [];
+    if (pod.length) items.push([plural(pod.length, 'invoice', 'invoices') + ' overdue', simple(plural(pod.length, 'invoice', 'invoices') + ' overdue', 'Money', 'A short, friendly reminder usually does it.', null, 'Open Clients →', '#clients')]);
+    var bad = (data.resources || []).filter(function (x) { return x.status === 'Broken' || x.status === 'Attention'; });
+    if (bad.length) {
+      var brk = bad.filter(function (x) { return x.status === 'Broken'; }).length;
+      var bt = brk ? plural(brk, 'thing', 'things') + ' broken' + (bad.length > brk ? ', ' + (bad.length - brk) + ' to check' : '') : plural(bad.length, 'thing', 'things') + ' to check';
+      items.push([bt, simple(bt, 'Tools', null, bad.map(function (x) { return [x.title, x.status === 'Broken' ? 'Broken' : 'Check']; }), 'Open Tools →', '#resources')]);
+    }
+    if (data.inbox) items.push([plural(data.inbox, 'note', 'notes') + ' to sort', simple(plural(data.inbox, 'note', 'notes') + ' in your inbox', 'Inbox', 'Voice notes and ideas that have no home yet.', null, 'Sort them in chat', '', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); })]);
+    var ty = ((data.orbit || {}).thanks || []).filter(function (x) { return !x.gone; });
+    if (ty.length) items.push([plural(ty.length, 'thank-you', 'thank-yous'), simple(plural(ty.length, 'thank-you', 'thank-yous') + ' to send', 'People', null, ty.map(function (x) { return [x.person, x.occasion || '']; }), 'Open People →', '#people')]);
+    if (!items.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var at = 0; try { at = parseInt(sessionStorage.getItem('hq-need-i') || '0', 10) || 0; } catch (e) { at = 0; }
+    if (at >= items.length) at = 0;
+    var head = el('div', 'ok-head'); var lab = el('p', 'ok-k'); lab.append(el('i'), document.createTextNode('Needs you'));
+    head.append(lab, el('span', 'ok-n', String(items.length))); box.append(head);
+    box.append(items[at][1]);
+    if (items.length > 1) {
+      var rest = el('div', 'need-rest'); rest.append(el('small', null, 'After that:'));
+      items.forEach(function (it, i) {
+        if (i === at) return;
+        var b = el('button', 'chip need-chip', it[0]); b.type = 'button';
+        b.addEventListener('click', function () { try { sessionStorage.setItem('hq-need-i', String(i)); } catch (e) {} render(); });
+        rest.append(b);
+      });
+      box.append(rest);
     }
   }
   function agoText(iso) {
@@ -2035,15 +2059,156 @@
     return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago';
   }
 
+  /* ---------- v82 (24 Dec 2026): one queue, three doors. Six tabs, the header band only on Today, one "Needs you" stack. ---------- */
+  var NAV = [['overview', 'Today'], ['tasks', 'Plan'], ['clients', 'Clients'], ['people', 'People'], ['me', 'Me'], ['more', 'More']];
+  var ALIAS = { personal: 'me', live: 'resources', more: 'calendar' }; // old links keep working
+  var TAB_OF = { overview: 'overview', tasks: 'tasks', pleko: 'tasks', home: 'tasks', clients: 'clients', hacienda: 'clients', people: 'people', me: 'me', calendar: 'more', resources: 'more', money: 'more' };
+  function currentView() {
+    var v = (location.hash || '#overview').slice(1);
+    if (ALIAS[v]) v = ALIAS[v];
+    return TAB_OF[v] ? v : 'overview';
+  }
+  function subNav(items, view, label) {
+    var n = el('div', 'subnav'); n.setAttribute('role', 'navigation'); n.setAttribute('aria-label', label);
+    items.forEach(function (v) { var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0]) a.setAttribute('aria-current', 'page'); if (v[2]) a.prepend(v[2]); n.append(a); });
+    return n;
+  }
+  function nowSkips() { try { var o = JSON.parse(sessionStorage.getItem('hq-now-skip') || '{}'); return o.day === data.today && Array.isArray(o.ids) ? o.ids : []; } catch (e) { return []; } }
+  function nowStep() {
+    var open = data.steps.filter(function (s) { return !s.done; }), sk = nowSkips();
+    return open.filter(function (s) { return sk.indexOf(s.id) < 0; })[0] || open[0] || null;
+  }
+  var nowTick = null;
+  function nowCard(box, nx) {
+    box.append(el('small', null, 'Now'));
+    if (!nx) { box.append(el('b', null, 'Every step ticked. Ask Claude for the next list.')); return; }
+    var nid = String(nx.id || '').replace(/-/g, ''), page = /^[0-9a-f]{32}$/.test(nid) ? 'https://www.notion.so/' + nid : '';
+    var act = /^https:\/\//.test(nx.link || '') ? nx.link : page;
+    if (page) { var a = el('a', 'next-link'); a.href = page; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); var q = quickTag(nx); if (q) a.append(q); box.append(a); }
+    else box.append(el('b', null, nx.title));
+    var sp = el('span');
+    if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : ''))); }
+    var st = null; try { st = JSON.parse(sessionStorage.getItem('hq-now-start') || 'null'); } catch (e) { st = null; }
+    if (st && st.id === nx.id && Date.now() - st.t < 36e5) {
+      var tm = el('span', 'now-timer'); tm.setAttribute('role', 'timer');
+      var draw = function () {
+        if (!tm.isConnected && nowTick) { clearInterval(nowTick); nowTick = null; return; }
+        var left = 300 - Math.floor((Date.now() - st.t) / 1000);
+        if (left <= 0) { tm.textContent = 'Five minutes in. Keep going, or tick it.'; if (nowTick) { clearInterval(nowTick); nowTick = null; } }
+        else tm.textContent = 'First 5 minutes: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      };
+      draw(); sp.append(tm); later(function () { if (!nowTick && tm.isConnected) nowTick = setInterval(draw, 1000); });
+    } else if (!nx.when) sp.append(document.createTextNode('First 5 minutes only.'));
+    box.append(sp);
+    var acts = el('div', 'now-acts');
+    if (act) {
+      var go = el('a', 'okc-btn main', 'Start ↗'); go.href = act; go.target = '_blank'; go.rel = 'noopener noreferrer'; go.title = 'Opens it and starts a 5 minute timer';
+      go.addEventListener('click', function () { try { sessionStorage.setItem('hq-now-start', JSON.stringify({ id: nx.id, t: Date.now() })); } catch (e) {} setTimeout(render, 50); });
+      acts.append(go);
+    }
+    var dn = el('button', 'okc-btn line', 'Done ✓'); dn.type = 'button'; dn.title = 'Tick this step (Undo for 7 seconds)'; dn.addEventListener('click', function () { tickStep(nx); }); acts.append(dn); // Alex 14 Dec: "Done" here must tick the step
+    if (data.steps.filter(function (s) { return !s.done; }).length > 1) {
+      var nt = el('button', 'okc-quiet', 'Not today'); nt.type = 'button'; nt.title = 'Show the next step instead. It stays in your plan.';
+      nt.addEventListener('click', function () { var ids = nowSkips(); ids.push(nx.id); try { sessionStorage.setItem('hq-now-skip', JSON.stringify({ day: data.today, ids: ids })); } catch (e) {} render(); toast('Okay. Here is the next one.'); });
+      acts.append(nt);
+    }
+    var pl = el('a', 'all-link', 'Plan →'); pl.href = '#tasks'; acts.append(pl);
+    box.append(acts);
+  }
+  /* Then today: at most three quiet rows under the Now card (gym, people you wait on, one ask, a birthday). */
+  function thenRows() {
+    var rows = [], mn = madridNow(), t = new Date(data.today + 'T12:00:00'), wd = t.getDay(), weekday = wd >= 1 && wd <= 5;
+    function row(label, text, href) {
+      var r = el('div', 'cal extra'); r.append(el('small', null, label)); var it = el('div', 'cal-items');
+      var a = el('a', 'nudge-link'); a.href = href; a.append(el('span', null, text + ' →')); it.append(a); r.append(it); return r;
+    }
+    var gym = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0];
+    var close = weekday ? 15 * 60 : 20 * 60; // never after 20:00 (Alex 13 Dec)
+    if (gym && gym.count < gym.target && !gym.today && mn.mins >= 10 * 60 + 30 && mn.mins < close) {
+      var gt = mn.mins < 11 * 60 ? 'Gym at 11:00. Bag ready? Leave in 20 minutes.' : mn.mins < 12 * 60 ? 'Gym time. Shoes on, 5 minutes.' : (weekday ? 'Gym is open until 15:00. Shoes on, 5 minutes.' : 'Gym is still open today. Shoes on, 5 minutes.');
+      rows.push(row('Gym:', gt + ' (' + gym.count + '/' + gym.target + ' this week)', '#me'));
+    }
+    (data.checkins || []).slice(0, 2).forEach(function (ck) {
+      var r = el('div', 'cal checkin'); r.append(el('small', null, 'Waiting on them:'));
+      var it = el('div', 'cal-items'), sd = stepDate(ck), dd = sd ? Math.round((sd - t) / 864e5) : null;
+      var when = dd === null ? '' : dd <= 0 ? 'Today' : dd === 1 ? 'Tomorrow' : fmtDate(sd.getFullYear() + '-' + String(sd.getMonth() + 1).padStart(2, '0') + '-' + String(sd.getDate()).padStart(2, '0'));
+      var sp = el('span'); if (when) sp.append(el('b', null, when + ' '));
+      if (/^https:\/\//.test(ck.link || '')) { var a = el('a', 'nudge-link'); a.href = ck.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(el('span', null, ck.title + ' ↗')); sp.append(a); } else sp.append(document.createTextNode(ck.title));
+      var ok = el('button', 'bd-btn', '✓'); ok.type = 'button'; ok.setAttribute('data-tip', 'Done'); ok.setAttribute('aria-label', 'Mark done: ' + ck.title);
+      ok.addEventListener('click', function () { var all = data.checkins, i = all.indexOf(ck); if (i < 0) return; all.splice(i, 1); render(); send({ kind: 'step', id: ck.id, done: true }, function () { all.splice(i, 0, ck); }); celebrate(null, function () { if (all.indexOf(ck) < 0) all.splice(Math.min(i, all.length), 0, ck); render(); send({ kind: 'step', id: ck.id, done: false }, function () {}); toast('Undone. Back on your list.'); }); });
+      it.append(sp, ok); r.append(it); rows.push(r);
+    });
+    if (weekday) {
+      var tail = asks ? ' (' + Math.max(0, Number(asks.count) || 0) + '/' + (Number(asks.goal) || 5) + ' this week)' : '';
+      rows.push(row('Ask:', 'Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up.' + tail, '#clients'));
+      if (!asks && !asksTried) { asksTried = true; api(URLS.chat, { auth: true, body: { quick: 'asks' } }).then(function (r) { if (r.status === 200 && r.body && r.body.asks) { asks = r.body.asks; render(); } }).catch(function () {}); }
+    }
+    (data.birthdays || []).filter(function (b) { var n = daysTo(b.date); return n >= 0 && n <= 1; }).slice(0, 1).forEach(function (b) {
+      rows.push(row('Birthday:', b.name + (daysTo(b.date) === 0 ? ' today' : ' tomorrow'), '#people'));
+    });
+    return rows.slice(0, 3);
+  }
+  /* This week: everything that used to sit open on the first screen, folded until asked for. */
+  function weekFold(lanes, wk, closed, done, total) {
+    var d = el('details', 'fold'); var open = false; try { open = localStorage.getItem('pleko-360-week') === '1'; } catch (e) { open = false; }
+    d.open = open;
+    d.addEventListener('toggle', function () { try { localStorage.setItem('pleko-360-week', d.open ? '1' : '0'); } catch (e) {} });
+    var s = el('summary'); s.append(el('b', null, 'This week'), el('span', null, (closed === 3 ? 'All three rings closed' : closed + ' of 3 rings closed') + ' · ' + done + ' of ' + total + ' steps done'));
+    d.append(s);
+    var g = el('div', 'lanes');
+    [['pleko', 'pleko development', '--teal', '#pleko'], ['clients', 'Clients and growth', '--navy', '#clients'], ['personal', 'Personal', '--orange', '#me']].forEach(function (t) {
+      var L = lanes[t[0]];
+      var a = el('a', 'tile'); a.href = t[3]; a.style.setProperty('--c', 'var(' + t[2] + ')');
+      a.append(ring(72, L.total ? L.done / L.total : 0, t[1] + ' progress', t[2]));
+      var x = el('div');
+      x.append(el('h2', null, t[1]), el('p', null, L.done + ' of ' + L.total + (t[0] === 'personal' ? ' this week' : ' done (whole plan)')), el('p', null, L.next ? 'Next: ' + L.next : 'All done'));
+      a.append(x); g.append(a);
+    });
+    d.append(g);
+    var hc = headingCard(); if (hc) d.append(hc);
+    var soon = data.dates.filter(function (x) { return daysTo(x.date) <= 21; }).slice(0, 4);
+    if (soon.length) {
+      var row = el('div', 'chips');
+      soon.forEach(function (x) {
+        var n = daysTo(x.date), ok = /^https:\/\/(app\.notion\.com|www\.notion\.so|docs\.google\.com|drive\.google\.com)\//.test(x.link || '');
+        var c = el('a', 'chip'); if (ok) { c.href = x.link; c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open in Notion'; } else c.href = '#calendar';
+        c.append(el('i'), document.createTextNode(x.title + ', ' + fmtDate(x.date) + (n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : ' (in ' + n + ' days)') + (ok ? ' ↗' : '')));
+        row.append(c);
+      });
+      d.append(row);
+    }
+    d.append(el('p', 'meta-l', 'Parking lot: ' + data.parked + ' ' + (data.parked === 1 ? 'idea' : 'ideas') + ' waiting for Friday.'));
+    return d;
+  }
+  function homeView() {
+    var wrap = el('div', 'focus'); wrap.style.setProperty('--c', 'var(--orange)');
+    var main = el('div', 'focus-cols'), a = el('div', 'col'), b = el('div', 'col');
+    a.append(homeCard());
+    var dc = datesCard('Personal', '--orange'); if (dc) b.append(dc);
+    main.append(a, b); wrap.append(main);
+    return wrap;
+  }
+  function peopleView() {
+    var wrap = el('div', 'focus'); wrap.style.setProperty('--c', 'var(--orange)');
+    var orb = orbitSection();
+    if (orb) wrap.append(orb); else wrap.append(el('p', 'loading', 'Nobody to show yet.'));
+    return wrap;
+  }
+  function moneyView() {
+    var wrap = el('div', 'focus'); wrap.style.setProperty('--c', 'var(--teal)');
+    wrap.append(moneyCard());
+    var hb = billsCard(); if (hb) wrap.append(hb);
+    if (data.payments && !data.payments.error) { var h = el('a', 'all-link', 'Hacienda pot →'); h.href = '#hacienda'; wrap.append(h); }
+    return wrap;
+  }
+
   function render() {
     if (!data) return;
-    var view = (location.hash || '#overview').slice(1);
-    if (VIEWS.concat(['calendar', 'tasks', 'me', 'live', 'hacienda']).indexOf(view) < 0) view = 'overview';
+    var view = currentView(), tab = TAB_OF[view], today = view === 'overview';
+    if (nowTick) { clearInterval(nowTick); nowTick = null; }
 
     var lanes = { pleko: stepLane(LANES[0]), clients: stepLane(LANES[1]), personal: personalLane() };
     var total = data.steps.length, done = data.steps.filter(function (s) { return s.done; }).length;
-
-    var hero = $('hero'); hero.replaceChildren();
     var wk = [['pleko', 'pleko', '--teal'], ['Clients', 'Clients', '--navy']].map(function (l) {
       var ws = weekSteps(l[0]), d = ws.filter(function (s) { return s.done; }).length;
       return { name: l[1], color: l[2], done: d, total: ws.length, frac: ws.length ? d / ws.length : 1 };
@@ -2052,165 +2217,89 @@
     wk.push(gym ? { name: gym.title, color: '--orange', done: Math.min(gym.count, gym.target), total: gym.target, frac: Math.min(gym.count, gym.target) / gym.target }
                 : { name: 'Me', color: '--orange', done: 0, total: 0, frac: 1 });
     var closed = wk.filter(function (w) { return w.frac >= 1; }).length;
-    var rg = demoGesture(rings(140, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', ')));
-    var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg?v=2'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
-    hero.append(rg);
-    var ht = el('div');
-    var h1 = el('h1', null, 'pleko 360'); h1.setAttribute('aria-label', 'pleko 360'); var dg = el('span', 'deg'); dg.setAttribute('aria-hidden', 'true'); h1.append(dg);
-    ht.append(demoGesture(h1, esToggle));
-    ht.append(el('p', 'wk-title', 'This week (' + data.week_label + '): ' + (closed === 3 ? 'all three rings closed. Well played.' : closed + ' of 3 rings closed.')));
-    var leg = el('ul', 'legend');
-    var legHref = { '--teal': '#pleko', '--navy': '#clients', '--orange': '#personal' };
-    wk.forEach(function (w) {
-      var li = el('li'); li.style.setProperty('--c', 'var(' + w.color + ')');
-      var a = el('a'); a.href = legHref[w.color] || '#tasks';
-      a.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + '/' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
-      li.append(a); leg.append(li);
-    });
-    var pl = el('a', null, 'Whole plan: ' + done + ' of ' + total + ' steps done.'); pl.href = '#tasks';
-    var pp = el('p', 'plan'); pp.append(pl);
-    ht.append(leg, pp);
-    hero.append(ht);
 
-    var chips = $('chips'); chips.replaceChildren();
-    var soon = data.dates.filter(function (d) { return daysTo(d.date) <= 21; }).slice(0, 2);
-    soon.forEach(function (d) {
-      var n = daysTo(d.date);
-      var ok = /^https:\/\/(app\.notion\.com|www\.notion\.so|docs\.google\.com|drive\.google\.com)\//.test(d.link || '');
-      var c = el('a', 'chip'); if (ok) { c.href = d.link; c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open in Notion'; } else { c.href = '#calendar'; }
-      c.append(el('i'), document.createTextNode(d.title + ', ' + fmtDate(d.date) + (n === 0 ? ' (today)' : n === 1 ? ' (tomorrow)' : ' (in ' + n + ' days)') + (ok ? ' ↗' : '')));
-      chips.append(c);
-    });
+    /* header band: Today only, and only what is true right now */
+    var top = document.querySelector('.top'); if (top) top.hidden = !today;
+    var hero = $('hero'), chips = $('chips'); hero.replaceChildren(); chips.replaceChildren();
+    if (today) {
+      var rg = demoGesture(rings(96, wk, 'This week: ' + wk.map(function (w) { return w.name + ' ' + w.done + ' of ' + w.total; }).join(', ')));
+      var im = document.createElementNS(SVGNS, 'image'); im.setAttribute('href', 'logo-p.svg?v=2'); im.setAttribute('x', 35.5); im.setAttribute('y', 35.5); im.setAttribute('width', 29); im.setAttribute('height', 29); rg.append(im);
+      hero.append(rg);
+      var ht = el('div');
+      var h1 = el('h1', null, 'pleko 360'); h1.setAttribute('aria-label', 'pleko 360'); var dg = el('span', 'deg'); dg.setAttribute('aria-hidden', 'true'); h1.append(dg);
+      ht.append(demoGesture(h1, esToggle));
+      var now = new Date(data.today + 'T12:00:00');
+      ht.append(el('p', 'wk-title', now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })));
+      var leg = el('ul', 'legend');
+      var legHref = { '--teal': '#pleko', '--navy': '#clients', '--orange': '#me' };
+      wk.forEach(function (w) {
+        var li = el('li'); li.style.setProperty('--c', 'var(' + w.color + ')');
+        var a = el('a'); a.href = legHref[w.color] || '#tasks';
+        a.append(el('i'), document.createTextNode(w.name + ': ' + (w.total ? w.done + '/' + w.total : 'nothing due') + (w.frac >= 1 ? ' ✓' : '')));
+        li.append(a); leg.append(li);
+      });
+      ht.append(leg); hero.append(ht);
 
-    (data.birthdays || []).filter(function (b) { var n = daysTo(b.date); return n >= 0 && n <= 1; }).slice(0, 2).forEach(function (b) {
-      var n = daysTo(b.date), c = el('a', 'chip bday'); c.href = '#personal';
-      c.append(document.createTextNode('🎂 ' + b.name + (n === 0 ? ' today' : ' tomorrow')));
-      chips.append(c);
-    });
-
-    var bad = (data.resources || []).filter(function (r) { return r.status === 'Broken' || r.status === 'Attention'; });
-    if (bad.length) {
-      var broken = bad.filter(function (r) { return r.status === 'Broken'; }).length;
-      var sc = el('a', 'chip svc'); sc.href = '#resources';
-      sc.append(el('i', 'tl ' + (broken ? 'red' : 'amber')), document.createTextNode(broken ? broken + ' broken, ' + (bad.length - broken) + ' need attention' : bad.length + ' services need attention'));
-      chips.append(sc);
+      if (data.demo) chips.append(el('span', 'chip demo-chip', 'Demo data'));
+      var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
+      if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
     }
-    if (data.inbox) { var ic = el('button', 'chip inbox'); ic.type = 'button'; ic.append(el('i', 'tl amber'), document.createTextNode(data.inbox + ' in your inbox')); ic.addEventListener('click', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); }); chips.append(ic); }
-    if (data.demo) { var dc0 = el('span', 'chip demo-chip', 'Demo data'); chips.prepend(dc0); }
-    var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
-    if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
-    var okn = data.approvals ? ((data.approvals.outreach || []).filter(function (o) { return !o.gone; }).length + (data.approvals.questions || []).length + ((data.approvals.decisions || []).some(function (x) { return !x.gone; }) ? 1 : 0)) : 0;
-    if (okn) { var okc = el('a', 'chip'); okc.href = '#oks'; okc.addEventListener('click', function (e) { var t = $('oks'); if (t && !t.hidden) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); okc.append(el('i'), document.createTextNode(okn + ' waiting for your OK')); chips.append(okc); }
-    var pod = (data.payments && data.payments.overdue) || [];
-    if (pod.length) { var pyc = el('a', 'chip'); pyc.href = '#clients'; pyc.append(el('i', 'tl red'), document.createTextNode(plural(pod.length, 'invoice', 'invoices') + ' overdue')); chips.append(pyc); }
     var nav = $('nav'); nav.replaceChildren();
-    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['live', 'Live status']].forEach(function (v) {
-      var a = el('a', null, v[1]); a.href = '#' + v[0]; if (view === v[0] || (view === 'hacienda' && v[0] === 'clients')) a.setAttribute('aria-current', 'page');
-      if (v[0] === 'live') { var lv = liveLevel(); a.classList.add('live-tab'); var li = el('i', 'tl ' + lv); li.setAttribute('aria-hidden', 'true'); a.prepend(li); a.title = lv === 'red' ? 'Something is down' : lv === 'amber' ? 'Something is pending' : lv === 'green' ? 'All systems up' : 'No live data'; }
-      nav.append(a);
+    if (!today) { var br = el('a', 'brand', 'pleko 360'); br.href = '#overview'; br.setAttribute('aria-label', 'pleko 360, back to Today'); var bd = el('span', 'deg'); bd.setAttribute('aria-hidden', 'true'); br.append(bd); nav.append(br); }
+    var tabs = el('span', 'tabs');
+    NAV.forEach(function (v) {
+      var a = el('a', null, v[1]); a.href = '#' + v[0]; if (tab === v[0]) a.setAttribute('aria-current', 'page');
+      if (v[0] === 'more') { var lv = liveLevel(); if (lv === 'red' || lv === 'amber') { var li = el('i', 'tl ' + lv); li.setAttribute('aria-hidden', 'true'); a.prepend(li); a.classList.add('live-tab'); a.title = lv === 'red' ? 'Something is down' : 'Something is pending'; } }
+      tabs.append(a);
     });
+    nav.append(tabs);
     var tools = el('span', 'navtools');
-    var cb = el('button', 'chatbtn', '💬 Chat'); cb.type = 'button'; cb.addEventListener('click', function () { if ($('chat').hidden) chatOpen(true); else chatClose(); });
-    var mail = el('span', 'mailpill');
-    var ml = data.mail || {}, okM = function (u, h) { return /^https:\/\/mail\.google\.com\//.test(u || '') ? u : 'https://mail.google.com/mail/u/0/' + h; };
-    [['Email', okM(ml.inbox, '#inbox'), 'Open Gmail inbox'], ['Drafts', okM(ml.drafts, '#drafts'), 'Open Gmail drafts']].forEach(function (m) {
-      var a = el('a', null, m[0]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = m[2]; mail.append(a);
-    });
-    var sk = el('button', 'kbtn'); sk.type = 'button'; sk.title = 'Quick search (Ctrl K or ⌘ K)'; sk.setAttribute('aria-label', 'Quick search');
-    sk.append(document.createTextNode('Search'), el('kbd', null, /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K')); sk.addEventListener('click', cmdkOpen);
-    tools.append(sk, mail, cb, micButton()); nav.append(tools);
-    renderDock(view);
+    var sk = el('button', 'kbtn'); sk.type = 'button'; sk.title = 'Find anything, or ask pleko (Ctrl K or ⌘ K)'; sk.setAttribute('aria-label', 'Ask or tell pleko');
+    sk.append(document.createTextNode('Ask or tell pleko'), el('kbd', null, /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘K' : 'Ctrl K')); sk.addEventListener('click', cmdkOpen);
+    tools.append(sk, micButton()); nav.append(tools);
+    renderDock(tab);
 
-    var nx = data.steps.filter(function (s) { return !s.done; })[0];
-    var nextEl = $('next'); nextEl.replaceChildren();
-    (function () {
-      var mn = madridNow(); if (mn.mins < 9 * 60 + 17) return;
-      var parts = [], t = new Date(data.today + 'T12:00:00');
-      if (nx) { var sd = stepDate(nx); if (sd && sd <= t) { var tm = /(\d{1,2}:\d{2})/.exec(nx.when || ''); parts.push(sd < new Date(t - 864e5 / 2) ? 'Still open, carried over: ' + nx.title + '.' : 'Today' + (tm ? ' ' + tm[1] : '') + ': ' + nx.title + '.'); } }
-      var gy = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0]; if (gy && gy.count < gy.target && !gy.today && mn.mins < 20 * 60) parts.push('Gym 11:00.'); // Alex 13 Dec: no gym nudges after 20:00, back next morning
-      if (!parts.length) return;
-      var d = el('div', 'cal nudge'); d.append(el('small', null, 'Nudge:')); var it = el('div', 'cal-items'); var txt = parts.join(' ') + ' First 5 minutes only.', nid = nx ? String(nx.id || '').replace(/-/g, '') : '', href = nx && /^https:\/\//.test(nx.link || '') ? nx.link : (/^[0-9a-f]{32}$/.test(nid) ? 'https://www.notion.so/' + nid : '');
-      if (href) { var na = el('a', 'nudge-link'); na.href = href; na.target = '_blank'; na.rel = 'noopener noreferrer'; na.append(el('span', null, txt + ' ↗')); it.append(na); } else it.append(el('span', null, txt)); d.append(it); nextEl.append(d);
-    })();
-    if (nx) nextEl.append(el('small', null, 'Next up:'), (function () { var nid = String(nx.id || '').replace(/-/g, ''); if (!/^[0-9a-f]{32}$/.test(nid)) return el('b', null, nx.title); var a = el('a', 'next-link'); a.href = 'https://www.notion.so/' + nid; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Open in Notion'; a.append(el('b', null, nx.title + ' ↗')); var q = quickTag(nx); if (q) a.append(q); return a; })(), (function () { var sp = el('span'); if (nx.when) { var lt = lateness(nx); sp.append(el('em', lt || null, nx.when + (lt === 'late' ? ' · overdue' : lt === 'due' ? ' · now' : '')), document.createTextNode('. ')); } sp.append(document.createTextNode('First 5 minutes only.')); return sp; })());
-    if (nx && /^https:\/\//.test(nx.link || '')) { var go = el('a', 'next-go', 'Go do it ↗'); go.href = nx.link; go.target = '_blank'; go.rel = 'noopener noreferrer'; nextEl.append(go); }
-    if (nx) { var at = el('a', 'all-link', 'All tasks →'); at.href = '#tasks'; nextEl.append(at); var dl = el('button', 'next-done', 'Mark done ✓'); dl.type = 'button'; dl.title = 'Tick this step (Undo for 7 seconds)'; dl.addEventListener('click', function () { tickStep(nx); }); nextEl.append(dl); } // Alex 14 Dec: "Done" here must tick the step, not open the Done list
-    else nextEl.append(el('small', null, 'Next up:'), el('b', null, 'Every step ticked. Ask Claude for the next list.'));
-    (data.checkins || []).slice(0, 2).forEach(function (ck) {
-      var row = el('div', 'cal checkin'); row.append(el('small', null, 'Check in:'));
-      var it = el('div', 'cal-items'), sd = stepDate(ck), t = new Date(data.today + 'T12:00:00'), dd = sd ? Math.round((sd - t) / 864e5) : null;
-      var when = dd === null ? '' : dd <= 0 ? 'Today' : dd === 1 ? 'Tomorrow' : fmtDate(sd.getFullYear() + '-' + String(sd.getMonth() + 1).padStart(2, '0') + '-' + String(sd.getDate()).padStart(2, '0'));
-      var sp = el('span'); if (when) sp.append(el('b', null, when + ' ')); 
-      if (/^https:\/\//.test(ck.link || '')) { var a = el('a', 'nudge-link'); a.href = ck.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(el('span', null, ck.title + ' ↗')); sp.append(a); } else sp.append(document.createTextNode(ck.title));
-      var ok = el('button', 'bd-btn', '✓'); ok.type = 'button'; ok.setAttribute('data-tip', 'Done'); ok.setAttribute('aria-label', 'Mark done: ' + ck.title);
-      ok.addEventListener('click', function () { var all = data.checkins, i = all.indexOf(ck); if (i < 0) return; all.splice(i, 1); render(); send({ kind: 'step', id: ck.id, done: true }, function () { all.splice(i, 0, ck); }); celebrate(null, function () { if (all.indexOf(ck) < 0) all.splice(Math.min(i, all.length), 0, ck); render(); send({ kind: 'step', id: ck.id, done: false }, function () {}); toast('Undone. Back on your list.'); }); });
-      it.append(sp, ok); row.append(it); nextEl.append(row);
-    });
-    (function () {
-      var mn = madridNow(), t = new Date(data.today + 'T12:00:00'), wd = t.getDay(), weekday = wd >= 1 && wd <= 5;
-      function row(label, text, href) {
-        var r = el('div', 'cal extra'); r.append(el('small', null, label)); var it = el('div', 'cal-items');
-        var a = el('a', 'nudge-link'); a.href = href; a.append(el('span', null, text + ' →')); it.append(a); r.append(it); nextEl.append(r);
-      }
-      var gym = (data.habits || []).filter(function (h) { return /^gym$/i.test(String(h.title || '').trim()); })[0];
-      var close = weekday ? 15 * 60 : 20 * 60; // never after 20:00 (Alex 13 Dec)
-      if (gym && gym.count < gym.target && !gym.today && mn.mins >= 10 * 60 + 30 && mn.mins < close) {
-        var gt = mn.mins < 11 * 60 ? 'Gym at 11:00. Bag ready? Leave in 20 minutes.' : mn.mins < 12 * 60 ? 'Gym time. Shoes on, 5 minutes.' : (weekday ? 'Gym is open until 15:00. Shoes on, 5 minutes.' : 'Gym is still open today. Shoes on, 5 minutes.');
-        row('Gym:', gt + ' (' + gym.count + '/' + gym.target + ' this week)', '#personal');
-      }
-      if (weekday) {
-        var tail = asks ? ' (' + Math.max(0, Number(asks.count) || 0) + '/' + (Number(asks.goal) || 5) + ' this week)' : '';
-        row('Outreach:', 'Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up.' + tail, '#clients');
-        if (!asks && !asksTried) { asksTried = true; api(URLS.chat, { auth: true, body: { quick: 'asks' } }).then(function (r) { if (r.status === 200 && r.body && r.body.asks) { asks = r.body.asks; render(); } }).catch(function () {}); }
-      }
-    })();
-    var cl = calendarLine(); if (cl) nextEl.append(cl);
+    var nextEl = $('next'); nextEl.replaceChildren(); nextEl.hidden = !today;
+    if (today) {
+      nowCard(nextEl, nowStep());
+      var rows = thenRows(), cl = calendarLine();
+      if (rows.length || cl) nextEl.append(el('small', 'then-k', 'Then today'));
+      rows.forEach(function (r) { nextEl.append(r); });
+      if (cl) nextEl.append(cl);
+    }
     outdRender();
     okSection(view);
 
-    var app = $('app'); app.replaceChildren();
-    if (view === 'overview' && WIDE.matches) {
-      [['pleko', lanes.pleko], ['clients', lanes.clients], ['personal', lanes.personal]].forEach(function (t) {
-        var f = el('a', 'focus', 'Focus →'); f.href = '#' + t[0];
-        t[1].el.querySelector('header').append(f);
-        app.append(t[1].el);
-      });
-      app.className = 'lanes wide';
-      var hc = headingCard(); if (hc) app.append(hc);
-    } else if (view === 'overview') {
-      [['pleko', '🏗 pleko development', '--teal'], ['clients', '🤝 Clients and growth', '--navy'], ['personal', '🌱 Personal', '--orange']].forEach(function (t) {
-        var L = lanes[t[0]];
-        var a = el('a', 'tile'); a.href = '#' + t[0]; a.style.setProperty('--c', 'var(' + t[2] + ')');
-        a.append(ring(88, L.total ? L.done / L.total : 0, t[1] + ' progress', t[2]));
-        var d = el('div');
-        d.append(el('h2', null, t[1]), el('p', null, L.done + ' of ' + L.total + (t[0] === 'personal' ? ' this week' : ' done (whole plan)')), el('p', null, L.next ? 'Next: ' + L.next : 'All done'), el('span', 'go', 'Open →'));
-        a.append(d); app.append(a);
-      });
-      app.className = 'lanes';
-      var hc2 = headingCard(); if (hc2) app.append(hc2);
+    var app = $('app'); app.replaceChildren(); app.className = '';
+    if (today) {
+      app.append(weekFold(lanes, wk, closed, done, total));
+    } else if (tab === 'tasks') {
+      app.append(subNav([['tasks', 'All'], ['pleko', 'pleko'], ['home', 'Home']], view, 'Plan'));
+      app.append(view === 'pleko' ? focusSteps(LANES[0]) : view === 'home' ? homeView() : allTasksView());
     } else if (view === 'hacienda') {
-      app.append(haciendaView()); app.className = '';
-    } else if (view === 'live') {
-      app.append(liveView()); app.className = '';
-    } else if (view === 'resources') {
-      app.append(resourcesView()); app.className = '';
-    } else if (view === 'calendar') {
-      app.append(calendarView()); app.className = '';
-    } else if (view === 'tasks') {
-      app.append(allTasksView()); app.className = '';
-    } else if (view === 'personal') {
-      app.append(focusPersonal()); app.className = '';
+      app.append(haciendaView());
+    } else if (view === 'clients') {
+      app.append(focusSteps(LANES[1]));
+    } else if (view === 'people') {
+      app.append(peopleView());
     } else if (view === 'me') {
-      app.append(meView()); app.className = '';
+      app.append(meView());
     } else {
-      app.append(focusSteps(view === 'pleko' ? LANES[0] : LANES[1])); app.className = '';
+      var lv2 = liveLevel(), ld = el('i', 'tl ' + lv2); ld.setAttribute('aria-hidden', 'true');
+      var sn = subNav([['calendar', 'Calendar'], ['resources', 'Tools', ld], ['money', 'Money']], view, 'More');
+      var ml = data.mail || {}, okM = function (u, h) { return /^https:\/\/mail\.google\.com\//.test(u || '') ? u : 'https://mail.google.com/mail/u/0/' + h; };
+      [['Email ↗', okM(ml.inbox, '#inbox'), 'Open Gmail inbox'], ['Drafts ↗', okM(ml.drafts, '#drafts'), 'Open Gmail drafts']].forEach(function (m) {
+        var a = el('a', 'out', m[0]); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = m[2]; sn.append(a);
+      });
+      app.append(sn);
+      if (view === 'resources') { app.append(liveView(), resourcesView()); }
+      else if (view === 'money') app.append(moneyView());
+      else app.append(calendarView());
     }
 
     var foot = $('foot'); foot.replaceChildren();
-    var later = data.dates.filter(function (d) { return daysTo(d.date) > 21; }).slice(0, 3).map(function (d) { return fmtDate(d.date) + ' ' + d.title; }).join(' · ');
-    foot.append(el('span', null, 'Parking lot: ' + data.parked + ' ' + (data.parked === 1 ? 'idea' : 'ideas') + ' waiting for Friday.'));
-    if (later) foot.append(el('span', null, later));
+    foot.append(el('span', null, 'pleko 360'));
     var so = el('button', null, 'Sign out'); so.type = 'button'; so.addEventListener('click', signOutWithToken); foot.append(so);
   }
 
@@ -2232,8 +2321,8 @@
   }
   function cmdkItems() {
     if (!data) return [];
-    var out = [], LV = { pleko: '#pleko', Clients: '#clients', Personal: '#personal' };
-    [['overview', 'Overview'], ['tasks', 'Tasks'], ['pleko', 'pleko'], ['clients', 'Clients'], ['personal', 'Personal'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Resources'], ['live', 'Live status']].forEach(function (v) {
+    var out = [], LV = { pleko: '#pleko', Clients: '#clients', Personal: '#me' };
+    [['overview', 'Today'], ['tasks', 'Plan'], ['pleko', 'Plan: pleko'], ['home', 'Plan: Home'], ['clients', 'Clients'], ['people', 'People'], ['me', 'Me'], ['calendar', 'Calendar'], ['resources', 'Tools and live status'], ['money', 'Money']].forEach(function (v) {
       out.push({ t: v[1], k: 'Page', go: function () { goView('#' + v[0]); } });
     });
     out.push({ t: 'Open chat', k: 'Action', go: function () { chatOpen(true); } });
@@ -2241,13 +2330,13 @@
     data.steps.filter(function (x) { return !x.done; }).forEach(function (x) {
       out.push({ t: x.title, k: 'Task', sub: [x.lane, x.when].filter(Boolean).join(' · '), go: function () { goView(LV[x.lane] || '#tasks', x.title); } });
     });
-    (data.home || []).filter(function (x) { return !x.done; }).forEach(function (x) { out.push({ t: x.title, k: 'Home', go: function () { goView('#personal', x.title); } }); });
+    (data.home || []).filter(function (x) { return !x.done; }).forEach(function (x) { out.push({ t: x.title, k: 'Home', go: function () { goView('#home', x.title); } }); });
     (data.resources || []).concat(data.links || []).forEach(function (r) {
       if (!/^https?:\/\//.test(r.url || '')) return;
       out.push({ t: r.title, k: 'Link', sub: r.group || r.lane || '', go: function () { window.open(r.url, '_blank', 'noopener,noreferrer'); } });
     });
-    ((data.orbit || {}).people || []).forEach(function (p) { out.push({ t: p.name, k: 'Person', go: function () { goView('#personal', '#orbit'); } }); });
-    (data.birthdays || []).forEach(function (b) { out.push({ t: b.name, k: 'Birthday', sub: fmtDate(b.date), go: function () { goView('#personal', b.name); } }); });
+    ((data.orbit || {}).people || []).forEach(function (p) { out.push({ t: p.name, k: 'Person', go: function () { goView('#people', p.name); } }); });
+    (data.birthdays || []).forEach(function (b) { out.push({ t: b.name, k: 'Birthday', sub: fmtDate(b.date), go: function () { goView('#people', b.name); } }); });
     return out;
   }
   function cmdkDraw() {
@@ -2259,7 +2348,10 @@
         .filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }).slice(0, 8).map(function (x) { return x[1]; });
     }
     cmdkList = hits; cmdkSel = Math.min(cmdkSel, Math.max(0, hits.length - 1)); ul.replaceChildren();
-    if (!hits.length) { ul.append(el('li', 'cmdk-none', 'Nothing found. Try another word, or ask in the chat.')); return; }
+    var raw = cmdk.querySelector('input').value.trim().slice(0, 500);
+    if (raw.length > 2) hits = hits.slice(0, 7).concat([{ t: 'Ask pleko: ' + raw, k: 'Chat', go: function () { chatOpen(false); ask({ message: raw }, raw); } }]);
+    cmdkList = hits; cmdkSel = Math.min(cmdkSel, Math.max(0, hits.length - 1));
+    if (!hits.length) { ul.append(el('li', 'cmdk-none', 'Type a word to find it, or a full sentence to ask pleko.')); return; }
     hits.forEach(function (h, i) {
       var li = el('li'); li.id = 'cmdk-o' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cmdkSel ? 'true' : 'false');
       li.append(el('span', 'cmdk-k', h.k), el('b', null, h.t)); if (h.sub) li.append(el('small', null, h.sub));
@@ -2279,7 +2371,7 @@
     if (!cmdk) {
       cmdk = el('div', 'cmdk'); cmdk.hidden = true;
       var box = el('div', 'cmdk-box'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Quick search');
-      var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Jump to a task, person, page or link…'; inp.setAttribute('aria-label', 'Search pleko 360');
+      var inp = el('input'); inp.type = 'text'; inp.placeholder = 'Find a step, person or page. Or ask pleko anything…'; inp.setAttribute('aria-label', 'Search pleko 360');
       inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-controls', 'cmdk-list'); inp.setAttribute('aria-expanded', 'true'); inp.autocomplete = 'off';
       var ul = el('ul'); ul.id = 'cmdk-list'; ul.setAttribute('role', 'listbox');
       var hint = el('p', 'cmdk-hint', '↑ ↓ to move · Enter to open · Esc to close');
