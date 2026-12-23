@@ -629,3 +629,49 @@ button.next-done{margin-left:12px;padding:4px 12px;border:1px solid var(--line);
 .stat .rn span{font-size:inherit;color:inherit}
 .okc-list[hidden]{display:none}
 .okc-list a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+/* v82 (24 Dec 2026): six tabs, header band only on Today, Now card, one Needs you stack */
+nav{align-items:center}
+nav .tabs{display:flex;gap:8px;flex-wrap:wrap}
+nav a.brand{border:0;background:none;padding:8px 8px 8px 0;font-family:var(--display);font-weight:600;font-size:1.125rem;color:var(--ink)}
+.brand .deg{display:inline-block;width:.16em;height:.16em;background:#E8661A;border-radius:50%;vertical-align:.7em;margin-left:.05em}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.subnav a{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:500;font-size:.875rem;display:inline-flex;align-items:center;gap:8px;transition:border-color .2s}
+.subnav a:hover{border-color:var(--teal)}
+.subnav a[aria-current="page"]{background:#E1F5EE;border-color:var(--teal);color:var(--teal)}
+.subnav a.out{border-color:transparent;background:none;color:var(--muted)}
+.subnav a.out:first-of-type{margin-left:auto}
+.subnav a:focus-visible,.need-chip:focus-visible,.fold summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.subnav i.tl{width:8px;height:8px;border-radius:50%;display:inline-block}
+.top .hero h1{font-size:1.75rem}
+.next .now-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.next .now-acts .all-link{margin-left:auto}
+.next .now-timer{display:inline-block;margin-left:8px;color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}
+.next small.then-k{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.next .then-k+.cal{border-top:0;padding-top:4px;margin-top:0}
+.need-rest{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.need-rest small{color:var(--muted);font-size:.75rem}
+.need-chip{font:inherit;font-size:.75rem;font-weight:500;cursor:pointer;transition:border-color .2s}
+.need-chip:hover{border-color:var(--teal)}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:0 16px}
+.fold summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:16px 0;cursor:pointer;list-style:none;border-radius:12px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"Show";margin-left:auto;font-size:.875rem;font-weight:600;color:var(--teal)}
+.fold[open] summary::after{content:"Hide"}
+.fold summary b{font-family:var(--display);font-size:1.125rem;font-weight:600}
+.fold summary span{color:var(--muted);font-size:.875rem}
+.fold>:not(summary){margin:0 0 16px}
+.fold .lanes{grid-template-columns:1fr}
+@media (min-width:900px){.fold .lanes{grid-template-columns:repeat(3,1fr)}}
+.fold a.tile{box-shadow:none;padding:12px}
+.fold .chip{color:var(--ink)}
+@media (max-width:700px){
+  nav{flex-wrap:nowrap}
+  nav .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}
+  nav .tabs::-webkit-scrollbar{display:none}
+  nav .tabs a{flex:none}
+  nav a.brand{display:none}
+  .next .now-acts .okc-btn{flex:1;justify-content:center}
+  .next .now-acts .all-link{flex-basis:100%;margin:4px 0 0}
+}
+.next>small:first-child,.next .now-acts,.next small.then-k{width:100%;flex-basis:100%}
+.next>.next-link b,.next>b{font-size:1.25rem}
