@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 82; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 83; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -221,6 +221,7 @@
       h.count = Math.max(h.count || 0, h.target || 3); h.today = true; h.streak = 4; h.best = 6;
     });
     if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
+    if (Array.isArray(d.app_opens)) d.app_opens = d.app_opens.slice(0, 2).map(function (a, i) { return { app: ['Social app', 'Video app'][i], today: [3, 1][i], week: [17, 9][i], days: (a.days || []).map(function (x, j) { return { label: x.label, count: [2, 4, 1, 3, 2, 2, 3][(j + i) % 7] }; }) }; });
     if (Array.isArray(d.bills)) d.bills = d.bills.map(function (b, i) { return { id: b.id, category: b.category, provider: b.category === 'Water' ? 'City Water' : 'Bright Power', amount: Math.round((b.category === 'Water' ? 38 : 52) + 14 * Math.sin(i * 1.7)) + 0.45, start: b.start, end: b.end, usage: b.usage != null ? 9 + (i % 4) : null, unit: b.unit, issued: b.issued, discount: i % 7 === 3, discountNote: '', note: b.note ? ['Heating on more', 'Away for two weeks', 'New fridge'][i % 3] : '', needs: b.needs }; });
     if (d.orbit) {
       // Orbit demo: made-up people only. Real names, groups, notes and links never show here.
@@ -319,7 +320,7 @@
     [/^(\d+) of (\d+) done in the whole plan\. /, '$1 de $2 hechos en el plan completo. '], [/^(\d+) of (\d+) done \(whole plan\)$/, '$1 de $2 hechos (plan completo)'],
     [/^(\d+) of (\d+) this week$/, '$1 de $2 esta semana'], [/^Next: /, 'Siguiente: '],
     [/^Clients: nothing due ✓$/, 'Clientes: nada pendiente ✓'], [/^(\d+) in your inbox$/, '$1 en tu bandeja'],
-    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'], [/^First 5 minutes: (\d+:\d+)$/, 'Primeros 5 minutos: $1'], [/^Ask pleko: (.+)$/, 'Pregunta a pleko: $1'], [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) of 3 rings closed · (\d+) of (\d+) steps done$/, '$1 de 3 anillos cerrados · $2 de $3 pasos hechos'], [/^(\d+) calls to make$/, '$1 decisiones'], [/^(\d+) notes? to sort$/, '$1 notas por ordenar'], [/^(\d+) thank-yous?$/, '$1 agradecimientos'], [/^(\d+) invoices? overdue$/, '$1 facturas vencidas'],
+    [/^🎂 (.+) today$/, '🎂 Hoy cumple $1'], [/^🎂 (.+) tomorrow$/, '🎂 Mañana cumple $1'], [/^(.+)'s birthday$/, 'Cumpleaños de $1'], [/^(.+): opens, last 7 days$/, '$1: aperturas, últimos 7 días'], [/^(.+): (\d+) opens?$/, '$1: $2 aperturas'], [/^First 5 minutes: (\d+:\d+)$/, 'Primeros 5 minutos: $1'], [/^Ask pleko: (.+)$/, 'Pregunta a pleko: $1'], [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) of 3 rings closed · (\d+) of (\d+) steps done$/, '$1 de 3 anillos cerrados · $2 de $3 pasos hechos'], [/^(\d+) calls to make$/, '$1 decisiones'], [/^(\d+) notes? to sort$/, '$1 notas por ordenar'], [/^(\d+) thank-yous?$/, '$1 agradecimientos'], [/^(\d+) invoices? overdue$/, '$1 facturas vencidas'],
     [/\(in (\d+) days?\)/, '(en $1 días)'], [/^in (\d+) days?$/, 'en $1 días'], [/\(today\)/, '(hoy)'], [/\(tomorrow\)/, '(mañana)'],
     [/^Send 1 ask today: a follow-up, a warm contact or a Christmas catch-up\./, 'Envía 1 petición hoy: un seguimiento, un contacto cercano o una felicitación navideña.'], [/\((\d+)\/(\d+) this week\)/, '($1/$2 esta semana)'],
     [/^Gym (\d+:\d+)\./, 'Gimnasio $1.'], [/^Gym: (\d+) of (\d+)$/, 'Gimnasio: $1 de $2'], [/^Gym (\d)$/, 'Gimnasio $1'],
@@ -1208,6 +1209,13 @@
       st.append(stat(hb.streak, hb.streak === 1 ? 'week in a row' : 'weeks in a row'), stat(hb.best || 0, 'best streak'), stat(hits + '/8', 'weeks on target'));
       c.append(st, bars(hb.history, hb.target, '--orange', function (w) { return 'Week of ' + w.label + ': ' + w.count + ' of ' + hb.target; }));
       c.append(el('p', 'meta-l', 'Full colour = a week on target (' + hb.target + ' or more).'));
+      b.append(c);
+    });
+    /* App opens (24 Dec 2026): counts sent by an iPhone Shortcuts automation each time a chosen app is opened. Names come from n8n, never from this file. */
+    (Array.isArray(data.app_opens) ? data.app_opens : []).forEach(function (ap) {
+      var c = card(ap.app + ': opens, last 7 days', '--navy');
+      var st = el('div', 'stats'); st.append(stat(ap.today, 'today'), stat(ap.week, 'this week')); c.append(st);
+      if (ap.days && ap.days.length) c.append(bars(ap.days, 0, '--navy', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
       b.append(c);
     });
     main.append(a, b); wrap.append(main);
