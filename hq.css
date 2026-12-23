@@ -627,3 +627,5 @@ button.next-done{margin-left:12px;padding:4px 12px;border:1px solid var(--line);
 }
 @media (prefers-reduced-motion:reduce){.chat{transition:none}}
 .stat .rn span{font-size:inherit;color:inherit}
+.okc-list[hidden]{display:none}
+.okc-list a{color:var(--teal);text-decoration:underline;text-underline-offset:2px}

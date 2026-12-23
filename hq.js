@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 80; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 81; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -232,7 +232,7 @@
         thanks: [{ person: 'Emma Lind', occasion: 'Dinner at Emma\'s', date: lastIso(1), done: '', skip: '', draft: '' }] };
     }
     // Waiting for your OK: made-up outreach pick + one client question.
-    d.approvals = { telegram: '', questions: [{ id: 'demo-q1', subject: '¿Cuándo empezamos la segunda fase?', at: new Date(Date.now() - 42 * 60000).toISOString() }],
+    d.approvals = { telegram: '', decisions: [{ id: 'demo-d1', title: 'Newsletter: monthly or every two weeks?', note: 'Draft plan is ready. It only needs your pick.', lane: 'pleko', link: '' }, { id: 'demo-d2', title: 'New proposal template: use it from January?', note: '', lane: 'Clients', link: '' }], questions: [{ id: 'demo-q1', subject: '¿Cuándo empezamos la segunda fase?', at: new Date(Date.now() - 42 * 60000).toISOString() }],
       outreach: [{ id: 0, person: 'Nadia Costa', channel: 'WhatsApp', why: 'You talked in October and she asked about automating her invoices. Nothing since.', draft: '¡Hola Nadia! Me acordé de lo que me contaste de las facturas. ¿Te apetece un café en enero y lo vemos con calma? Un abrazo.', on: '' }] };
     d.mail = null; d.demo = true;
     return d;
@@ -265,7 +265,7 @@
     if (ES) { esStart(); toast('Demo en español.'); } else { esStop(); location.reload(); }
   }
   var ES_EXACT = {
-    'Overview': 'Resumen', 'Waiting for your OK': 'Espera tu OK', 'Copy draft': 'Copiar borrador', 'I sent it ✓': 'Lo envié ✓', 'Not now': 'Ahora no', 'Back in a week': 'Vuelve en una semana', 'Skip 30 days': 'Saltar 30 días', 'Outreach agent': 'Agente de contactos', 'Question desk': 'Mesa de preguntas', 'Review in Telegram ↗': 'Revisar en Telegram ↗', 'Nothing goes to the client until you choose in Telegram.': 'Nada llega al cliente hasta que eliges en Telegram.', 'A client question waits for you': 'Una pregunta de cliente te espera', 'Logged in your asks. Nice.': 'Apuntado en tus contactos. Bien.', 'Okay, back in a week.': 'Vale, vuelve en una semana.', 'Skipped for 30 days.': 'Saltado 30 días.', 'Draft copied. Send it, then tap I sent it.': 'Borrador copiado. Envíalo y toca Lo envié.', 'You talked in October and she asked about automating her invoices. Nothing since.': 'Hablasteis en octubre y preguntó por automatizar sus facturas. Nada desde entonces.', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
+    'Overview': 'Resumen', 'Your call': 'Tú decides', 'Open it ↗': 'Abrir ↗', 'Decided ✓': 'Decidido ✓', 'Not today': 'Hoy no', 'Decided. One less open loop.': 'Decidido. Un tema menos abierto.', 'Newsletter: monthly or every two weeks?': 'Boletín: ¿mensual o cada dos semanas?', 'Draft plan is ready. It only needs your pick.': 'El plan está listo. Solo falta tu elección.', 'New proposal template: use it from January?': 'Nueva plantilla de propuesta: ¿usarla desde enero?', 'Waiting for your OK': 'Espera tu OK', 'Copy draft': 'Copiar borrador', 'I sent it ✓': 'Lo envié ✓', 'Not now': 'Ahora no', 'Back in a week': 'Vuelve en una semana', 'Skip 30 days': 'Saltar 30 días', 'Outreach agent': 'Agente de contactos', 'Question desk': 'Mesa de preguntas', 'Review in Telegram ↗': 'Revisar en Telegram ↗', 'Nothing goes to the client until you choose in Telegram.': 'Nada llega al cliente hasta que eliges en Telegram.', 'A client question waits for you': 'Una pregunta de cliente te espera', 'Logged in your asks. Nice.': 'Apuntado en tus contactos. Bien.', 'Okay, back in a week.': 'Vale, vuelve en una semana.', 'Skipped for 30 days.': 'Saltado 30 días.', 'Draft copied. Send it, then tap I sent it.': 'Borrador copiado. Envíalo y toca Lo envié.', 'You talked in October and she asked about automating her invoices. Nothing since.': 'Hablasteis en octubre y preguntó por automatizar sus facturas. Nada desde entonces.', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
     'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión', '💶 Payments': '💶 Cobros', 'Payments': 'Cobros', 'Overdue': 'Vencidas', 'Coming due': 'Por vencer', 'made this month': 'facturado este mes', 'this quarter': 'este trimestre', 'this year': 'este año', 'still owed': 'pendiente de cobro', 'collected this year': 'cobrado este año', 'Made = invoiced before IVA, by issue date.': 'Facturado = base sin IVA, por fecha de emisión.', 'Hacienda pot →': 'Hucha de Hacienda →', 'Hacienda pot': 'Hucha de Hacienda', 'How much to keep aside for taxes': 'Cuánto apartar para impuestos', '← Clients': '← Clientes', 'Nothing waiting to be paid.': 'Nada pendiente de cobro.', 'no due date': 'sin vencimiento', 'keep aside': 'apartar', 'IVA charged (model 303)': 'IVA repercutido (modelo 303)', 'IRPF set-aside (model 130)': 'IRPF a apartar (modelo 130)', 'No invoice data yet. It appears after the daily Holded sync.': 'Aún no hay facturas. Aparecen tras la sincronización diaria con Holded.', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.': 'Dinero de tus facturas que no es tuyo para gastar: el IVA cobrado y el IRPF a apartar. Estimación antes de gastos, no es asesoría fiscal.', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.': 'Los gastos con IVA bajan el 303 y los gastos también bajan el 130, así que lo real suele ser menos. Revisa las cifras en Holded antes de presentar.', 'Sunny Bakery': 'Panadería Sol', 'Studio North': 'Estudio Norte', 'Green Desk': 'Mesa Verde',
     'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', '🪐 Orbit': '🪐 Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
@@ -338,7 +338,7 @@
     [/Project deadline/, 'Entrega del proyecto'], [/Quarterly taxes/, 'Impuestos trimestrales'], [/Workshop day/, 'Día de taller'], [/Plan review/, 'Repaso del plan'],
     [/Make it safe to take a client/, 'Listo para aceptar clientes'], [/Proof is the real gap/, 'Lo que falta son casos reales'], [/\bGym\./, 'Gimnasio.'],
     [/^(Siguiente|Marcar hecho|Subir|Bajar|Avísame ese día): (.+)$/, function (m, a, x) { return a + ': ' + (ES_EXACT[x] || x); }],
-    [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) waiting for your OK$/, '$1 esperan tu OK'], [/^(\d+) client questions wait for you$/, '$1 preguntas de clientes te esperan'], [/^(\d+) min ago$/, 'hace $1 min'], [/^(\d+) h ago$/, 'hace $1 h'], [/^(\d+) days ago$/, 'hace $1 días'],
+    [/^Message to (.+)$/, 'Mensaje para $1'], [/^(\d+) waiting for your OK$/, '$1 esperan tu OK'], [/^(\d+) more waiting$/, '$1 más esperando'], [/^(\d+) client questions wait for you$/, '$1 preguntas de clientes te esperan'], [/^(\d+) min ago$/, 'hace $1 min'], [/^(\d+) h ago$/, 'hace $1 h'], [/^(\d+) days ago$/, 'hace $1 días'],
     [/quedan 1,/, 'queda 1,'], [/\(1 pendientes\)/, '(1 pendiente)'], [/^1 hechas\./, '1 hecha.'], [/(\d)\.(\d)\b/g, '$1,$2']
   ];
   var ES_WORDS = { Mon: 'lun', Tue: 'mar', Wed: 'mié', Thu: 'jue', Fri: 'vie', Sat: 'sáb', Sun: 'dom', Jan: 'ene', Feb: 'feb', Mar: 'mar', Apr: 'abr', May: 'may', Jun: 'jun', Jul: 'jul', Aug: 'ago', Sep: 'sept', Sept: 'sept', Oct: 'oct', Nov: 'nov', Dec: 'dic' };
@@ -1959,10 +1959,11 @@
     var box = $('oks'); if (!box) return; box.replaceChildren();
     var A = data.approvals || {};
     var outreach = (A.outreach || []).filter(function (o) { return !o.gone; }), questions = (A.questions || []);
-    if (view !== 'overview' || (!outreach.length && !questions.length)) { box.hidden = true; return; }
+    var decisions = (A.decisions || []).filter(function (d) { return !d.gone; });
+    if (view !== 'overview' || (!outreach.length && !questions.length && !decisions.length)) { box.hidden = true; return; }
     box.hidden = false;
     var head = el('div', 'ok-head'); var lab = el('p', 'ok-k'); lab.append(el('i'), document.createTextNode('Waiting for your OK'));
-    head.append(lab, el('span', 'ok-n', String(outreach.length + questions.length))); box.append(head);
+    head.append(lab, el('span', 'ok-n', String(outreach.length + questions.length + (decisions.length ? 1 : 0)))); box.append(head);
     var tg = /^https:\/\/t\.me\/[A-Za-z0-9_]{5,}$/.test(A.telegram || '') ? A.telegram : '';
     outreach.forEach(function (o) {
       var c = el('article', 'okc');
@@ -1997,6 +1998,35 @@
       var qa = el('div', 'okc-acts');
       if (tg) { var go = el('a', 'okc-btn main', 'Review in Telegram ↗'); go.href = tg; go.target = '_blank'; go.rel = 'noopener noreferrer'; qa.append(go); }
       q.append(qa); box.append(q);
+    }
+    /* Decisions waiting on Alex (23 Dec 2026): rows of Kind Decision in Notion "pleko HQ". One at a time, the rest behind a quiet link.
+       "Not today" only moves it to the back for this browser session; "Decided" ticks the row like a step. */
+    if (decisions.length) {
+      var skip = 0; try { skip = parseInt(sessionStorage.getItem('hq-dec-skip') || '0', 10) || 0; } catch (e) { skip = 0; }
+      var d = decisions[skip % decisions.length];
+      var dc = el('article', 'okc');
+      var dt = el('div', 'okc-top'); dt.append(el('b', null, d.title));
+      var dm = el('span', 'okc-meta'); if (d.lane) dm.append(el('span', 'pill', d.lane)); dm.append(el('span', 'pill', 'Your call')); dt.append(dm); dc.append(dt);
+      if (d.note) dc.append(el('p', 'okc-why', d.note));
+      var da = el('div', 'okc-acts');
+      var okUrl = function (u) { return /^https:\/\/(claude\.ai|app\.notion\.com|www\.notion\.so|github\.com|360\.pleko\.es|pleko\.es)\//.test(u || ''); };
+      if (okUrl(d.link)) { var open = el('a', 'okc-btn main', 'Open it ↗'); open.href = d.link; open.target = '_blank'; open.rel = 'noopener noreferrer'; da.append(open); }
+      var dec = el('button', 'okc-btn line', 'Decided ✓'); dec.type = 'button';
+      dec.addEventListener('click', function () {
+        d.gone = true; render(); celebrate('Decided. One less open loop.');
+        send({ kind: 'step', id: d.id, done: true }, function () { d.gone = false; });
+      });
+      da.append(dec);
+      if (decisions.length > 1) {
+        var nt = el('button', 'okc-btn line', 'Not today'); nt.type = 'button'; nt.title = 'Show another one';
+        nt.addEventListener('click', function () { try { sessionStorage.setItem('hq-dec-skip', String(skip + 1)); } catch (e) {} render(); });
+        var more = el('button', 'okc-quiet', (decisions.length - 1) + ' more waiting'); more.type = 'button';
+        var ul2 = el('ul', 'okc-list'); ul2.hidden = true;
+        decisions.forEach(function (x) { if (x === d) return; var li = el('li'); if (okUrl(x.link)) { var a = el('a', null, x.title); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); } else li.append(el('span', null, x.title)); if (x.lane) li.append(el('small', null, x.lane)); ul2.append(li); });
+        more.addEventListener('click', function () { ul2.hidden = !ul2.hidden; });
+        da.append(nt, more); dc.append(da, ul2);
+      } else dc.append(da);
+      box.append(dc);
     }
   }
   function agoText(iso) {
@@ -2070,7 +2100,7 @@
     var late = data.steps.filter(function (s) { return lateness(s) === 'late'; }).length;
     if (late) { var lc = el('a', 'chip'); lc.href = '#tasks'; lc.append(el('i', 'tl red'), document.createTextNode(late + (late === 1 ? ' step' : ' steps') + ' overdue')); chips.append(lc); }
 
-    var okn = data.approvals ? ((data.approvals.outreach || []).filter(function (o) { return !o.gone; }).length + (data.approvals.questions || []).length) : 0;
+    var okn = data.approvals ? ((data.approvals.outreach || []).filter(function (o) { return !o.gone; }).length + (data.approvals.questions || []).length + ((data.approvals.decisions || []).some(function (x) { return !x.gone; }) ? 1 : 0)) : 0;
     if (okn) { var okc = el('a', 'chip'); okc.href = '#oks'; okc.addEventListener('click', function (e) { var t = $('oks'); if (t && !t.hidden) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }); okc.append(el('i'), document.createTextNode(okn + ' waiting for your OK')); chips.append(okc); }
     var pod = (data.payments && data.payments.overdue) || [];
     if (pod.length) { var pyc = el('a', 'chip'); pyc.href = '#clients'; pyc.append(el('i', 'tl red'), document.createTextNode(plural(pod.length, 'invoice', 'invoices') + ' overdue')); chips.append(pyc); }
