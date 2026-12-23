@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 83; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 84; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -65,15 +65,72 @@
   var CHEERS = ['That was hard to start. You did it.', 'Done. Future you says thanks.', 'One more off your plate. Nice work.'];
   function celebrate(line, undo) {
     toast(line || CHEERS[Math.floor(Math.random() * CHEERS.length)], undo);
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var box = el('div', 'cheer'); box.setAttribute('aria-hidden', 'true');
-    var cols = ['#4FD1B0', '#F5A524', '#8ff6d0', '#CC5500', '#7AA7E8'];
-    for (var i = 0; i < 18; i++) {
-      var p = el('i'); var a = (i / 18) * 2 * Math.PI, d = 60 + Math.random() * 70;
-      p.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px'); p.style.setProperty('--y', Math.round(Math.sin(a) * d - 30) + 'px');
+    fxBurst();
+  }
+
+  /* ---------- v84 (24 Dec 2026): motion that rewards. Every effect is off under "reduce motion". ---------- */
+  var fxPt = null, fxLast = 0, fxSwap = '', fxView = null, fxInk = null, fxInT = null;
+  function fxCalm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  document.addEventListener('pointerdown', function (e) { fxPt = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+  // Burst: dots and short threads fly out from where you tapped, with one ring ripple.
+  function fxBurst(big) {
+    if (fxCalm() || Date.now() - fxLast < 700) return; fxLast = Date.now();
+    var near = fxPt && Date.now() - fxPt.t < 1500;
+    var x = near ? fxPt.x : window.innerWidth / 2, y = near ? fxPt.y : window.innerHeight - 120;
+    var box = el('div', 'cheer'); box.setAttribute('aria-hidden', 'true'); box.style.left = x + 'px'; box.style.top = y + 'px';
+    var cols = ['#006565', '#4FD1B0', '#8ff6d0', '#E8661A', '#7AA7E8', '#F5A524'], n = big ? 34 : 22;
+    box.append(el('b', 'cheer-ring'));
+    for (var i = 0; i < n; i++) {
+      var p = el('i', i % 3 === 0 ? 'th' : ''), a = (i / n) * 2 * Math.PI + Math.random() * .4, d = (big ? 90 : 56) + Math.random() * (big ? 130 : 84);
+      p.style.setProperty('--x', Math.round(Math.cos(a) * d) + 'px'); p.style.setProperty('--y', Math.round(Math.sin(a) * d - 36) + 'px');
+      p.style.setProperty('--r', Math.round(Math.random() * 540 - 270) + 'deg'); p.style.animationDelay = Math.round(Math.random() * 60) + 'ms';
       p.style.background = cols[i % cols.length]; box.append(p);
     }
-    document.body.append(box); setTimeout(function () { box.remove(); }, 1000);
+    document.body.append(box); setTimeout(function () { box.remove(); }, 1400);
+    try { if (navigator.vibrate) navigator.vibrate(big ? [12, 40, 18] : 12); } catch (e) {}
+  }
+  // A ticked row: the box pops, the tick draws, the words strike through, then the row leaves.
+  function fxTick(b, s) {
+    if (s.done || fxCalm()) { tickStep(s); return; }
+    if (b._fx) return; b._fx = 1; b.classList.add('on', 'fx-tick'); fxBurst();
+    setTimeout(function () { var li = b.closest('li') || b; li.classList.add('fx-leave'); }, 380);
+    setTimeout(function () { tickStep(s); }, 640);
+  }
+  // Done on the Now card: the button fills, the card lifts away, the next step slides in.
+  function fxDone(btn, s) {
+    if (fxCalm()) { tickStep(s); return; }
+    if (btn._fx) return; btn._fx = 1; btn.classList.add('fx-ok'); fxBurst(true);
+    var card = btn.closest('.next'); if (card) setTimeout(function () { card.classList.add('fx-out'); }, 260);
+    setTimeout(function () { fxSwap = 'next'; tickStep(s); }, 560);
+  }
+  // Split a title into words that rise one after another.
+  function fxWords(node) {
+    if (!node || node.children.length) return; var words = node.textContent.split(' '); node.setAttribute('aria-label', node.textContent); node.textContent = '';
+    words.forEach(function (w, i) { var sp = el('span', 'fx-w', w); sp.setAttribute('aria-hidden', 'true'); sp.style.animationDelay = (120 + i * 45) + 'ms'; node.append(sp, document.createTextNode(' ')); });
+  }
+  // After each draw: page entrance on a tab change, the sliding tab pill, and card swaps.
+  function fxAfter(view) {
+    if (fxCalm()) return;
+    var main = $('board'), changed = fxView !== view; fxView = view;
+    var nx0 = $('next'); if (nx0) nx0.classList.remove('fx-out');
+    if (changed && main) {
+      main.classList.remove('fx-in'); void main.offsetWidth; main.classList.add('fx-in');
+      clearTimeout(fxInT); fxInT = setTimeout(function () { main.classList.remove('fx-in'); }, 1100);
+    }
+    var tabs = document.querySelector('nav .tabs'), cur = tabs && tabs.querySelector('a[aria-current="page"]');
+    if (tabs && cur) {
+      var ink = el('i', 'tab-ink'); ink.setAttribute('aria-hidden', 'true'); tabs.classList.add('fx'); tabs.prepend(ink);
+      var to = { x: cur.offsetLeft, y: cur.offsetTop, w: cur.offsetWidth, h: cur.offsetHeight }, from = fxInk && fxInk.y === to.y ? fxInk : to;
+      var put = function (r) { ink.style.transform = 'translate(' + r.x + 'px,' + r.y + 'px)'; ink.style.width = r.w + 'px'; ink.style.height = r.h + 'px'; };
+      put(from); fxInk = to;
+      if (from !== to) { void ink.offsetWidth; ink.classList.add('go'); put(to); }
+    }
+    if (fxSwap) {
+      var box = $(fxSwap === 'need' ? 'oks' : 'next');
+      if (box) { box.classList.remove('fx-swap'); void box.offsetWidth; box.classList.add('fx-swap'); setTimeout(function () { box.classList.remove('fx-swap'); }, 900); }
+      if (fxSwap === 'next' && box) fxWords(box.querySelector('.next-link b') || box.querySelector(':scope > b'));
+      fxSwap = '';
+    }
   }
 
   function api(url, opts) {
@@ -414,7 +471,10 @@
   // Ring arcs and their % slide from the last value seen (same 0.4 s as the digits).
   function slideRing(key, frac, circle, c, text) {
     var was = PREV[key]; PREV[key] = frac;
-    if (was == null || was === frac || calm()) return;
+    if (calm()) return;
+    if (was == null) { was = 0; circle.classList.add('fx-sweep'); }
+    if (was === frac) return;
+    if (frac >= 1 && was < 1) circle.classList.add('fx-full');
     circle.setAttribute('stroke-dashoffset', c * (1 - was));
     later(function () { circle.setAttribute('stroke-dashoffset', c * (1 - frac)); });
     if (!text) return;
@@ -560,7 +620,7 @@
       var box = el('span', 'box'); box.append(tick());
       var lab = labelFor(s);
       b.append(box, lab);
-      b.addEventListener('click', function () { tickStep(s); });
+      b.addEventListener('click', function () { fxTick(b, s); });
       li.append(b); ul.append(li);
     });
     sec.append(ul, el('div', 'done-note', 'Lane complete. Go and stretch.'));
@@ -613,7 +673,7 @@
     var box = el('span', 'box'); box.append(tick());
     var lab = labelFor(s);
     b.append(box, lab);
-    b.addEventListener('click', function () { tickStep(s); });
+    b.addEventListener('click', function () { fxTick(b, s); });
     return b;
   }
   // Reorder: up/down swaps with the neighbour; n8n decides when to ask "why?" and never blocks.
@@ -2055,7 +2115,7 @@
       items.forEach(function (it, i) {
         if (i === at) return;
         var b = el('button', 'chip need-chip', it[0]); b.type = 'button';
-        b.addEventListener('click', function () { try { sessionStorage.setItem('hq-need-i', String(i)); } catch (e) {} render(); });
+        b.addEventListener('click', function () { try { sessionStorage.setItem('hq-need-i', String(i)); } catch (e) {} fxSwap = 'need'; render(); });
         rest.append(b);
       });
       box.append(rest);
@@ -2114,10 +2174,10 @@
       go.addEventListener('click', function () { try { sessionStorage.setItem('hq-now-start', JSON.stringify({ id: nx.id, t: Date.now() })); } catch (e) {} setTimeout(render, 50); });
       acts.append(go);
     }
-    var dn = el('button', 'okc-btn line', 'Done ✓'); dn.type = 'button'; dn.title = 'Tick this step (Undo for 7 seconds)'; dn.addEventListener('click', function () { tickStep(nx); }); acts.append(dn); // Alex 14 Dec: "Done" here must tick the step
+    var dn = el('button', 'okc-btn line', 'Done ✓'); dn.type = 'button'; dn.title = 'Tick this step (Undo for 7 seconds)'; dn.addEventListener('click', function () { fxDone(dn, nx); }); acts.append(dn); // Alex 14 Dec: "Done" here must tick the step
     if (data.steps.filter(function (s) { return !s.done; }).length > 1) {
       var nt = el('button', 'okc-quiet', 'Not today'); nt.type = 'button'; nt.title = 'Show the next step instead. It stays in your plan.';
-      nt.addEventListener('click', function () { var ids = nowSkips(); ids.push(nx.id); try { sessionStorage.setItem('hq-now-skip', JSON.stringify({ day: data.today, ids: ids })); } catch (e) {} render(); toast('Okay. Here is the next one.'); });
+      nt.addEventListener('click', function () { var ids = nowSkips(); ids.push(nx.id); try { sessionStorage.setItem('hq-now-skip', JSON.stringify({ day: data.today, ids: ids })); } catch (e) {} fxSwap = 'next'; render(); toast('Okay. Here is the next one.'); });
       acts.append(nt);
     }
     var pl = el('a', 'all-link', 'Plan →'); pl.href = '#tasks'; acts.append(pl);
@@ -2309,6 +2369,7 @@
     var foot = $('foot'); foot.replaceChildren();
     foot.append(el('span', null, 'pleko 360'));
     var so = el('button', null, 'Sign out'); so.type = 'button'; so.addEventListener('click', signOutWithToken); foot.append(so);
+    fxAfter(view);
   }
 
   /* ---------- ⌘K quick search (19 Dec): jump to a view, task, person or resource. Hidden until called. ---------- */
