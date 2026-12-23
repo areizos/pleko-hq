@@ -13,7 +13,7 @@
     if (/[?&]theme=dark\b/.test(location.search)) dark = true;
     if (/[?&]theme=light\b/.test(location.search)) dark = false;
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    var bg = dark ? '#0C2625' : '#FAF8F5';
+    var bg = dark ? '#0C3344' : '#FAF8F5';
     try { if (tg && tg.setHeaderColor) tg.setHeaderColor(bg); if (tg && tg.setBackgroundColor) tg.setBackgroundColor(bg); } catch (e) {}
   }
   function buzz(kind) { try { if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
@@ -103,19 +103,46 @@
     c.appendChild(row);
     return c;
   }
+  /* Pocket Today (24 Dec 2026): the same Now step as pleko 360, first on the screen. One step, two buttons. */
+  function nowCard(n, open) {
+    var box = $('now'); box.textContent = '';
+    if (!n) { show('now', false); return; }
+    var c = el('article', 'card now');
+    c.appendChild(el('p', 'k', 'Now'));
+    c.appendChild(el('h3', '', n.title || 'Next step'));
+    c.appendChild(el('p', 'act', n.when ? n.when : 'First 5 minutes only.'));
+    var row = el('div', 'row');
+    if (/^https:\/\//.test(n.link || '')) {
+      var go = el('button', 'primary', 'Start'); go.type = 'button';
+      go.addEventListener('click', function () { if (tg && tg.openLink && initData) tg.openLink(n.link); else window.open(n.link, '_blank', 'noopener'); });
+      row.appendChild(go);
+    }
+    var done = el('button', row.children.length ? 'ghost' : 'primary', '✓ Done'); done.type = 'button';
+    done.addEventListener('click', function () {
+      if (busy) return; busy = true; done.disabled = true;
+      call({ kind: 'step_done', id: n.id }).then(function (res) {
+        if (!res || res.ok !== true) throw new Error('server');
+        buzz('success'); toast('Done. Next one coming.'); busy = false; load();
+      }).catch(function (e) { busy = false; done.disabled = false; buzz('error'); toast(e.message === 'auth' ? 'Session expired. Close and reopen from the bot.' : 'That did not save. Try again.'); });
+    });
+    row.appendChild(done); c.appendChild(row);
+    if (open > 1) c.appendChild(el('p', 'muted small', (open - 1) + ' more in your plan. One at a time.'));
+    box.appendChild(c); show('now', true);
+  }
   function recount() {
     var e = $('emailList').children.length, t = $('thanksList').children.length;
     $('emailCount').textContent = e ? String(e) : ''; $('thanksCount').textContent = t ? String(t) : '';
-    show('emails', e > 0); show('thanks', t > 0); show('clear', e + t === 0);
+    show('emails', e > 0); show('thanks', t > 0); show('clear', e + t === 0 && $('now').hidden);
   }
   function render(data) {
     var el1 = $('emailList'), tl = $('thanksList'); el1.textContent = ''; tl.textContent = '';
     (data.emails || []).forEach(function (m) { el1.appendChild(emailCard(m)); });
     (data.thanks || []).forEach(function (t) { tl.appendChild(thanksCard(t)); });
+    nowCard(data.now, data.open || 0);
     state('', false); recount();
   }
   function load() {
-    show('emails', false); show('thanks', false); show('clear', false);
+    show('now', false); show('emails', false); show('thanks', false); show('clear', false);
     state(DEMO ? 'Loading…' : "Checking it's you…", true);
     call({ kind: 'today' }).then(render).catch(function (e) {
       state(e.message === 'auth' ? 'This only opens for Alex, from the pleko bot in Telegram.' : 'Could not load right now. Tap Refresh in a moment.', false);
@@ -127,7 +154,7 @@
       setTimeout(function () {
         if (body.kind !== 'today') return resolve({ ok: true });
         var today = madridDay(new Date());
-        resolve({ ok: true, emails: [
+        resolve({ ok: true, now: { id: 'n1', title: 'Send the proposal to Acme Studio', when: 'Today, 9:30', link: 'https://example.com/' }, open: 6, emails: [
           { id: 'd1', from: 'Sample Client', subject: 'Proposal: can we start in January?', summary: 'They are happy with the scope and ask for a start date and the first invoice.', action: 'Reply with a start date', due: today, link: '' },
           { id: 'd2', from: 'Example Accounting', subject: 'Missing receipt for November', summary: 'One receipt is missing before they can close the month.', action: 'Send the receipt', due: '2020-01-01', link: '' },
           { id: 'd3', from: 'Demo Supplier', subject: 'Renewal reminder', summary: 'The yearly plan renews next week. No action if you want to keep it.', action: '', due: '', link: '' }

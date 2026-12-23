@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#FAF8F5">
 <link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="../fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="tg.css?v=2">
+<link rel="stylesheet" href="tg.css?v=3">
 </head>
 <body>
 <!-- Telegram Mini App for the pleko bot. Nothing personal is in this file: the list arrives only after n8n has checked Telegram's signature. -->
@@ -37,19 +37,21 @@
     <p class="muted">Nothing needs you right now.</p>
   </section>
 
+  <section id="now" hidden></section>
+
   <section id="emails" hidden>
-    <div class="sec"><h2>Emails that need you</h2><span id="emailCount" class="count"></span></div>
+    <div class="sec"><h2>Needs you: emails</h2><span id="emailCount" class="count"></span></div>
     <div id="emailList" class="list"></div>
   </section>
 
   <section id="thanks" hidden>
-    <div class="sec"><h2>Thank-yous to send</h2><span id="thanksCount" class="count"></span></div>
+    <div class="sec"><h2>Needs you: thank-yous</h2><span id="thanksCount" class="count"></span></div>
     <div id="thanksList" class="list"></div>
   </section>
 
   <p id="toast" class="toast" role="status" hidden></p>
 </main>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="tg.js?v=2"></script>
+<script src="tg.js?v=3"></script>
 </body>
 </html>
