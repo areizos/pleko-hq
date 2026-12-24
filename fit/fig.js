@@ -501,12 +501,31 @@ var FIG = (function () {
       front: function (q) { return dot([q.c - q.hx, q.hy], 4, C.kit) + dot([q.c + q.hx, q.hy], 4, C.kit); } },
     32: { hot: { thigh: 1 }, a: { fx: 28, hip: 186, sh: 130, hx: 6, hy: 124, as: 0.4, ls: 0.62 }, b: { fx: 28, hip: 190, sh: 134, hx: 6, hy: 124, as: 0.4, ls: 0.62 },
       front: function (q) { return ln([q.c, 40], [q.c, q.hy - 8], 7, C.kitSoft) + ln([q.c, q.hy + 8], [q.c, 228], 7, C.kitSoft); } },
+    36: { hot: {}, a: withBase(PU, { sh: 196, hx: 22, as: 0.5, hd: 4 }), b: withBase(PU, { sh: 200, hx: 22, as: 0.5, hd: 4 }),
+      back: function (q) { return mat() + ln([q.c - 14, q.sh - 22], [q.c - 74, 218], 20, C.hot) + ln([q.c + 14, q.sh - 22], [q.c + 74, 218], 20, C.hot) + '<ellipse cx="' + q.c + '" cy="' + n1(q.sh - 24) + '" rx="26" ry="15" fill="' + C.far + '"/>'; } },
+    34: { hot: {}, a: withBase(PU, { sh: 206, hx: 14, hy: 226, as: 0.32, hd: 8, sw: 22 }), b: withBase(PU, { sh: 208, hx: 14, hy: 226, as: 0.32, hd: 8, sw: 22 }),
+      back: function (q) { return mat() + ln([q.c - 14, q.sh - 16], [q.c - 54, 218], 20, C.far) + ln([q.c + 14, q.sh - 16], [q.c + 54, 218], 20, C.far) + '<ellipse cx="' + q.c + '" cy="' + n1(q.sh - 20) + '" rx="26" ry="15" fill="' + C.hot + '"/>'; } },
+    33: { hot: { thigh: 1 }, back: mat, a: { sh: 202, sw: 20, hip: 206, hx: 44, hy: 146, as: 0.9, fx: 44, fy: 142, ls: 0.75, hd: -4, torso: 0 }, b: { sh: 202, sw: 20, hip: 206, hx: 52, hy: 150, as: 0.9, fx: 52, fy: 146, ls: 0.75, hd: -4, torso: 0 } },
+    14: { view: 'Above', hot: { chest: 1, upper: 1 }, back: function (q) { return box(q.c - 24, 22, 48, 150, 10, C.kitSoft); }, front: fBells,
+      a: { fx: 24, fy: 214, ls: 0.86, hx: 50, hy: 70, as: 0.8 }, b: { fx: 24, fy: 214, ls: 0.86, hx: 28, hy: 58, as: 0.3 } },
+    60: { view: 'Above', hot: { chest: 1, upper: 1 }, back: function (q) { return box(q.c - 24, 22, 48, 150, 10, C.kitSoft); }, front: function (q) { return fBar(q, q.hy, 86, 18); },
+      a: { fx: 24, fy: 214, ls: 0.86, hx: 46, hy: 70, as: 0.8 }, b: { fx: 24, fy: 214, ls: 0.86, hx: 42, hy: 60, as: 0.4 } },
+    62: { hot: { chest: 1, upper: 1 }, back: function () { return box(134, 84, 52, 110, 8, C.kitSoft) + box(128, 192, 64, 12, 6, C.kitSoft); },
+      front: function (q) { return ln([q.c - q.hx, q.hy - 10], [q.c - q.hx, q.hy + 10], 5, C.kit) + ln([q.c + q.hx, q.hy - 10], [q.c + q.hx, q.hy + 10], 5, C.kit); },
+      a: { sh: 120, hip: 182, fx: 24, ls: 0.5, hx: 46, hy: 128, as: 0.8 }, b: { sh: 120, hip: 182, fx: 24, ls: 0.5, hx: 30, hy: 124, as: 0.35 } },
+    66: { hot: { chest: 1 }, back: function () { return box(134, 60, 52, 134, 8, C.kitSoft) + box(128, 192, 64, 12, 6, C.kitSoft); },
+      front: function (q) { return ln([q.c - q.hx, q.hy - 18], [q.c - q.hx, q.hy + 14], 9, C.kit) + ln([q.c + q.hx, q.hy - 18], [q.c + q.hx, q.hy + 14], 9, C.kit); },
+      a: { sh: 120, hip: 182, fx: 24, ls: 0.5, hx: 70, hy: 112, as: 0.8 }, b: { sh: 120, hip: 182, fx: 24, ls: 0.5, hx: 8, hy: 118, as: 0.45 } },
+    69: { hot: { chest: 1 }, back: function (q) { return ln([60, 16], [60, 228], 8, C.kitSoft) + ln([260, 16], [260, 228], 8, C.kitSoft) + cable([60, 30], [q.c - q.hx, q.hy]) + cable([260, 30], [q.c + q.hx, q.hy]); },
+      a: { fx: 16, hx: 72, hy: 66, as: 0.8 }, b: { fx: 16, hx: 6, hy: 98, as: 0.5 } },
+    58: { hot: { upper: 1 }, front: function (q) { return fBar(q, q.hy + 2, 80, 20); },
+      a: { fx: 18, hip: 134, sh: 110, hx: 32, hy: 180, ls: 0.87 }, b: { fx: 18, hip: 134, sh: 110, hx: 32, hy: 140, ls: 0.87 } },
     5: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 42, hy: 50 }, b: { hx: 28, hy: -10 }, front: fBells },
     57: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 36, hy: 52 }, b: { hx: 34, hy: -10 }, front: function (q) { return fBar(q, q.hy - 2, 78, 20); } }
   };
 
-  function svg(inner, label) {
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '"><line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/>' + inner + '</svg>';
+  function svg(inner, label, bare) {
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">' + (bare ? '' : '<line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/>') + inner + '</svg>';
   }
   return {
     has: function (id) { return !!EX[id]; },
@@ -517,8 +536,9 @@ var FIG = (function () {
       var fx = FR[id], A = {}, k; for (k in F0) A[k] = F0[k]; for (k in fx.a) A[k] = fx.a[k];
       var g = frontFigure(mix(A, fx.b, t), fx);
       if (fx.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + fx.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
-      return svg(g, label || '');
+      return svg(g, label || '', fx.view === 'Above');
     },
+    frontLabel: function (id) { return (FR[id] && FR[id].view) || 'Front'; },
     frame: function (id, t, label) {
       var ex = EX[id], g = figure(mix(ex.a, ex.b, t), ex);
       if (ex.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + ex.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
