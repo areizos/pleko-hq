@@ -379,7 +379,20 @@
       else if (goal) st.append(there ? stat(String(goal), 'kg goal reached') : stat(fmt(gap), 'kg to your goal of ' + goal));
       st.append(stat((w.week || 0) + '/' + (w.want || 2), 'weigh-ins this week'));
       c.append(st);
-      if (pts.length > 1) c.append(weightChart(pts, goal, band, ideal));
+      /* Range buttons: 1, 6 or 12 months. The choice is remembered on this device (no numbers, only the choice). */
+      var rng = 6; try { rng = Number(localStorage.getItem('pleko-360-wrange')) || 6; } catch (e) { rng = 6; } if ([1, 6, 12].indexOf(rng) < 0) rng = 6;
+      var holder = el('div', 'health-chart'), seg = el('div', 'seg health-seg');
+      var draw = function () {
+        var cut = new Date(Date.now() - rng * 30.5 * 864e5).toISOString().slice(0, 10), shown = pts.filter(function (p) { return p.day >= cut; });
+        holder.replaceChildren(shown.length > 1 ? weightChart(shown, goal, band, ideal) : el('p', 'meta-l', shown.length ? 'One weigh-in in this period so far. The line starts with the second.' : 'No weigh-ins in this period yet.'));
+        Array.prototype.forEach.call(seg.children, function (bt) { bt.className = Number(bt.getAttribute('data-m')) === rng ? 'on' : ''; });
+      };
+      [[1, '1 month'], [6, '6 months'], [12, '12 months']].forEach(function (r) {
+        var bt = el('button', null, r[1]); bt.type = 'button'; bt.setAttribute('data-m', String(r[0]));
+        bt.addEventListener('click', function () { rng = r[0]; try { localStorage.setItem('pleko-360-wrange', String(rng)); } catch (e) {} draw(); });
+        seg.append(bt);
+      });
+      c.append(seg, holder); draw();
     }
     c.append(el('p', 'meta-l', 'Compare like with like: first thing in the morning, before breakfast.'));
     var ws = Array.isArray(h.workouts) ? h.workouts : [];
@@ -417,7 +430,8 @@
       var it = svgEl('text', { x: W - R, y: y(ideal) - 4, 'text-anchor': 'end', class: 'health-ax' }); it.textContent = 'Ideal ' + ideal; svg.append(it);
     }
     svg.append(svgEl('polyline', { points: pts.map(function (p) { return x(p.day).toFixed(1) + ',' + y(p.kg).toFixed(1); }).join(' '), class: 'health-line' }));
-    pts.forEach(function (p, i) { var d = svgEl('circle', { cx: x(p.day).toFixed(1), cy: y(p.kg).toFixed(1), r: i === pts.length - 1 ? 3.5 : 2, class: 'health-dot' + (i === pts.length - 1 ? ' now' : '') }); var ti = svgEl('title'); ti.textContent = p.label + ': ' + p.kg + ' kg'; d.append(ti); svg.append(d); });
+    var small = pts.length > 40 ? 1 : 2;
+    pts.forEach(function (p, i) { var d = svgEl('circle', { cx: x(p.day).toFixed(1), cy: y(p.kg).toFixed(1), r: i === pts.length - 1 ? 3.5 : small, class: 'health-dot' + (i === pts.length - 1 ? ' now' : '') }); var ti = svgEl('title'); ti.textContent = p.label + ': ' + p.kg + ' kg'; d.append(ti); svg.append(d); });
     var a = svgEl('text', { x: L, y: H - 5, class: 'health-ax' }); a.textContent = pts[0].label; var z = svgEl('text', { x: W - R, y: H - 5, 'text-anchor': 'end', class: 'health-ax' }); z.textContent = pts[pts.length - 1].label; svg.append(a, z);
     return svg;
   }
