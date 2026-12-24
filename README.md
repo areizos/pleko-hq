@@ -35,5 +35,13 @@ footer). No code change needed.
 
 ## Change the page
 
-Plain HTML, CSS and JS, no build step. Bump `?v=N` on `hq.css` and `hq.js` in
-`index.html` after a change (GitHub Pages caches for about 10 minutes).
+Plain HTML, CSS and JS. The script is written as 11 parts in `/src` (core,
+sign-in, Spanish, data, plan, people, money, chat, day cards, today, search)
+and joined into `hq.js`, the one file the page loads:
+
+    python3 _build/build.py          # write hq.js from the parts
+    python3 _build/build.py --check  # confirm hq.js matches the parts
+
+Edit the parts, never `hq.js` itself. After a change, bump `BUILD` in
+`src/01-core.js`, `version.json` and `?v=N` on `hq.css` and `hq.js` in
+`index.html` together (GitHub Pages caches for about 10 minutes).
