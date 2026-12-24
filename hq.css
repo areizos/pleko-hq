@@ -183,7 +183,6 @@ ul.dates em{font-style:normal;color:var(--muted);font-size:.75rem}
 .next em{font-style:normal}
 .note{display:block;font-size:.75rem;color:var(--muted);line-height:1.3;margin-top:2px}
 .res a.has-note{flex-wrap:wrap}.res a.has-note .note{flex-basis:100%;margin-top:0}
-a.chip.svc{text-decoration:none}a.chip.svc:hover{border-color:var(--teal)}
 .chip i.tl{margin:0;width:8px;height:8px}
 .chip i.tl.green{background:#30A46C}.chip i.tl.amber{background:#F5A524}.chip i.tl.red{background:#FF0000}
 
@@ -281,7 +280,6 @@ li.busy{opacity:.5}
 .why button.go{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (max-width:600px){.why{margin:4px 0 10px 0}}
 
-.chip.bday{text-decoration:none;color:inherit}
 .bdays{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .bdays li{display:grid;grid-template-columns:92px 1fr auto;gap:10px;font-size:1rem;align-items:center}
 .bd-acts{display:flex;gap:6px;justify-content:flex-end}
@@ -328,20 +326,17 @@ li.busy{opacity:.5}
 .outd .eve-chips{margin-top:4px}
 .outd .eve-f{margin:8px 0}
 .outd .eve-go{margin-top:8px}
-.hq-title{display:flex;align-items:center;gap:10px}
-.hq-logo{width:46px;height:46px;flex:none;border-radius:50%}
 .login-logo{display:block;width:88px;height:88px;margin:0 auto;border-radius:50%}
 a.chip{text-decoration:none}a.chip:hover{border-color:var(--teal)}
 a.next-link{color:inherit;text-decoration:none}a.next-link:hover b{text-decoration:underline;text-decoration-color:var(--teal);text-underline-offset:3px}
-a.next-go{display:inline-block;margin-left:10px;padding:4px 12px;border:1px solid var(--teal);border-radius:999px;color:var(--teal);font-weight:600;font-size:.875rem;text-decoration:none}a.next-go:hover{background:var(--teal);color:#fff}
 .mic-ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .bd-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .bd-btn.wide{width:62px;border-radius:999px;display:inline-flex;gap:4px;justify-content:center;align-items:center;font-size:.75rem;color:var(--teal);border-color:var(--teal);font-weight:600}
 .cal-items{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
 .bd-btn[data-tip]{position:relative}
 .bd-btn[data-tip]:hover::after,.bd-btn[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);right:0;white-space:nowrap;background:var(--ink);color:#fff;font-size:.75rem;font-weight:500;padding:4px 8px;border-radius:6px;pointer-events:none;z-index:5}
-.navtools .chatbtn,.navtools .mic{transition:border-color .2s,color .2s}
-.navtools .chatbtn:hover,.navtools .mic:not(.on):hover{border-color:var(--teal);color:var(--ink)}
+.navtools .mic{transition:border-color .2s,color .2s}
+.navtools .mic:not(.on):hover{border-color:var(--teal);color:var(--ink)}
 .next .cal.nudge{border-top:0;margin:0 0 4px;padding:0 0 8px;border-bottom:1px solid var(--line)}.next .cal.nudge span{color:var(--teal);font-weight:600}
 a.nudge-link{text-decoration:none}a.nudge-link:hover span{text-decoration:underline;text-underline-offset:3px}
 .next .cal.checkin .cal-items{align-items:center}.next .cal.checkin+.cal.checkin{border-top:0;padding-top:0}
@@ -448,10 +443,6 @@ li.drop-before{box-shadow:0 -3px 0 0 var(--teal)}
 li.drop-after{box-shadow:0 3px 0 0 var(--teal)}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none}
 /* v59: split Email | Drafts pill next to Chat */
-.mailpill{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden;box-shadow:0 1px 2px rgba(20,48,47,.05)}
-nav .mailpill a{border:0!important;border-radius:0!important;box-shadow:none!important;background:none;padding:8px 14px}
-nav .mailpill a+a{border-left:1px solid var(--line)!important}
-nav .mailpill a:hover{background:color-mix(in srgb,var(--track) 55%,transparent)}
 /* v62: live status from Uptime Kuma */
 .live-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 36px}
 .live-list li{display:flex;align-items:center;gap:8px}
@@ -545,7 +536,6 @@ nav a{font-family:var(--display);font-weight:500;font-style:normal}
 /* v73 name: pleko 360 with one small orange dot where a degree sign sits (Alex, option C) */
 h1 .deg{display:inline-block;width:.16em;height:.16em;background:#E8661A;border-radius:50%;vertical-align:.7em;margin-left:.05em}
 .done-link{display:inline-block;margin:4px 0 0 4px;color:var(--muted)}.card .done-link{margin-left:0}
-button.next-done{margin-left:12px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--teal);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer;transition:background .2s,color .2s}button.next-done:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
 .login-logo{border-radius:20px}
 /* payments (v77) */
 .chip i.tl.orange,.pay-list i.tl.orange{background:#E8661A}.pay-list i.tl.grey{background:#9AA5A3}
