@@ -737,6 +737,7 @@ nav a.brand{border:0;background:none;padding:8px 8px 8px 0;font-family:var(--dis
 .health-dot{fill:var(--teal)}
 .health-dot.now{fill:#CC5500}
 .health-goal{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.health-band{fill:var(--teal);opacity:.1}
 .health-ax{font-size:9px;fill:var(--muted);font-family:inherit}
 .health-h{margin:14px 0 6px;font-size:.875rem;font-weight:600}
 .health-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.875rem}

@@ -42,7 +42,7 @@
     'pleko 360 sections': 'Secciones de pleko 360', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'pleko 360 chat': 'Chat de pleko 360', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
-    [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'],
+    [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'], [/^Ideal (\d+)$/, 'Ideal $1'], [/^Good range (\d+) to (\d+)$/, 'Buen rango $1 a $2'], [/^in your good range, (\d+) to (\d+)$/, 'en tu buen rango, $1 a $2'], [/^kg to your ideal of (\d+)$/, 'kg hasta tu ideal de $1'],
     [/^(\d+) steps have an old date\. Sort them in a minute →$/, '$1 pasos tienen una fecha antigua. Ordénalos en un minuto →'],
     [/^Next up when you are back: (.+)$/, 'Lo siguiente cuando vuelvas: $1'],
     [/^(\d+) invoices? waiting to be paid(?:, (\d+) overdue)?\.(?: From Holded, synced (.+)\.)?$/, function (m, n, o, d) { return n + (n === '1' ? ' factura pendiente de cobro' : ' facturas pendientes de cobro') + (o ? ', ' + o + (o === '1' ? ' vencida.' : ' vencidas.') : '.') + (d ? ' Desde Holded, sincronizado ' + d + '.' : ''); }],
