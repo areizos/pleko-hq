@@ -18,3 +18,11 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - New on-screen words need a Spanish entry in `ES_EXACT` or `ES_RX` (`src/03-spanish.js`).
 - Every animation sits inside `prefers-reduced-motion: no-preference`.
 - Always light theme. Overdue is bright red `#E60000`, due today is orange.
+
+## pleko Fit (/fit/)
+
+- `/fit/` is a separate little app (workout screen, own Home Screen icon), not part of pleko 360 and not built from `/src`. Edit its files directly.
+- Its engine is the n8n flow "Workout app" plus a Google Sheet. The app fetches everything once (action `data`), works out sessions itself and saves entries in the background.
+- On every change bump together: `BUILD` in `fit/fit.js`, `fit/version.json` and the three `?v=N` in `fit/index.html`. The app reloads itself when `version.json` is newer.
+- Exercise drawings live in `fit/fig.js`, keyed by the exercise ID from the Sheet: two poses per exercise, knees and elbows are worked out automatically. Style B: teal figure, orange working muscle, grey equipment. An exercise without a drawing falls back to its old picture link.
+- The personal key never goes in the repository: it arrives in the link (`?k=`) and stays on the phone.
