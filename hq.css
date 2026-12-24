@@ -733,6 +733,7 @@ nav a.brand{border:0;background:none;padding:8px 8px 8px 0;font-family:var(--dis
 
 /* v90 health card: weight line towards the goal, workout heart rate list */
 .health-svg{margin:10px 0 6px}
+.health-seg{margin-top:12px}
 .health-line{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .health-dot{fill:var(--teal)}
 .health-dot.now{fill:#CC5500}
