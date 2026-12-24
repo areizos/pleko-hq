@@ -1,8 +1,9 @@
 /* pleko HQ. This file holds no personal data: everything shown comes from n8n after sign-in. */
+/* BUILT FILE. The source is in /src (11 parts, in order). Edit the parts, then run: python3 _build/build.py */
 (function () {
   'use strict';
 
-  var BUILD = 88; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 89; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
