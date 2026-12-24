@@ -253,6 +253,25 @@
     if (data.inbox) items.push([plural(data.inbox, 'note', 'notes') + ' to sort', simple(plural(data.inbox, 'note', 'notes') + ' in your inbox', 'Inbox', 'Voice notes and ideas that have no home yet.', null, 'Sort them in chat', '', function () { chatOpen(false); ask({ quick: 'attention' }, 'What needs me?'); })]);
     var ty = ((data.orbit || {}).thanks || []).filter(function (x) { return !x.gone; });
     if (ty.length) items.push([plural(ty.length, 'thank-you', 'thank-yous'), simple(plural(ty.length, 'thank-you', 'thank-yous') + ' to send', 'People', null, ty.map(function (x) { return [x.person, x.occasion || '']; }), 'Open People →', '#people')]);
+    /* Suggestions (24 Dec 2026): ideas an assistant left in Notion "pleko HQ" (Kind Suggestion). One chip, one card at a time, last in the stack.
+       Only Alex's tap promotes one: Keep turns the row into a normal step, Bin ticks it done. Nothing piles up and nothing is counted against anyone. */
+    var sugs = (Array.isArray(data.suggestions) ? data.suggestions : []).filter(function (x) { return !x.gone; });
+    if (sugs.length) {
+      var sk = 0; try { sk = parseInt(sessionStorage.getItem('hq-sug-skip') || '0', 10) || 0; } catch (e) { sk = 0; }
+      var sg = sugs[sk % sugs.length], sc = el('article', 'okc');
+      var stp = el('div', 'okc-top'); stp.append(el('b', null, sg.title));
+      var sm = el('span', 'okc-meta'); if (sg.source) sm.append(el('span', 'pill', 'From ' + sg.source)); sm.append(el('span', 'pill', 'Suggestion')); stp.append(sm); sc.append(stp);
+      if (sg.note) sc.append(el('p', 'okc-why', sg.note));
+      var sa = el('div', 'okc-acts');
+      var keep = el('button', 'okc-btn main', 'Keep as a step'); keep.type = 'button';
+      keep.addEventListener('click', function () { sg.gone = true; render(); toast('Kept. It is on your plan now.'); send({ kind: 'suggest_keep', id: sg.id }, function () { sg.gone = false; }); });
+      var bin = el('button', 'okc-btn line', 'Bin it'); bin.type = 'button';
+      bin.addEventListener('click', function () { sg.gone = true; render(); toast('Binned. Nothing else to do.'); send({ kind: 'step', id: sg.id, done: true }, function () { sg.gone = false; }); });
+      sa.append(keep, bin);
+      if (sugs.length > 1) { var sl = el('button', 'okc-quiet', 'Show another'); sl.type = 'button'; sl.addEventListener('click', function () { try { sessionStorage.setItem('hq-sug-skip', String(sk + 1)); } catch (e) {} render(); }); sa.append(sl); }
+      sc.append(sa);
+      items.push([plural(sugs.length, 'suggestion', 'suggestions'), sc]);
+    }
     if (!items.length) { box.hidden = true; return; }
     box.hidden = false;
     var at = 0; try { at = parseInt(sessionStorage.getItem('hq-need-i') || '0', 10) || 0; } catch (e) { at = 0; }
