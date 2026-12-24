@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 90; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 91; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -286,8 +286,8 @@
     if (d.usage) d.usage = { days: ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'].map(function (l, i) { return { label: l, count: [4, 1, 0, 6, 5, 7, 3][i] }; }), week: 26, active: 6, tabs: { overview: 26, tasks: 9, me: 5, people: 3 } };
     if (Array.isArray(d.app_opens)) d.app_opens = d.app_opens.slice(0, 2).map(function (a, i) { return { app: ['Social app', 'Video app'][i], today: [3, 1][i], week: [17, 9][i], days: (a.days || []).map(function (x, j) { return { label: x.label, count: [2, 4, 1, 3, 2, 2, 3][(j + i) % 7] }; }) }; });
     if (d.health) {
-      var hp = [81.9, 81.6, 81.7, 81.2, 80.9, 81.0, 80.6, 80.3], hd = new Date(d.today + 'T12:00:00Z');
-      d.health = { weight: { goal: 79, want: 2, week: 2, since: 1, due: false, today: false, points: hp.map(function (k, i) { var x = new Date(hd.getTime() - (hp.length - 1 - i) * 4 * 864e5 - 864e5); return { day: x.toISOString().slice(0, 10), label: x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()], kg: k }; }) },
+      var hp = [70.8, 71.1, 71.0, 71.6, 71.9, 71.8, 72.3, 72.6], hd = new Date(d.today + 'T12:00:00Z');
+      d.health = { weight: { goal: 74, band: [74, 76], ideal: 77, dir: 'up', want: 2, week: 2, since: 1, due: false, today: false, points: hp.map(function (k, i) { var x = new Date(hd.getTime() - (hp.length - 1 - i) * 4 * 864e5 - 864e5); return { day: x.toISOString().slice(0, 10), label: x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()], kg: k }; }) },
         workouts: [[1, 48, 128, 156], [3, 52, 131, 162], [6, 45, 124, 151]].map(function (r) { var x = new Date(hd.getTime() - r[0] * 864e5); return { day: x.toISOString().slice(0, 10), label: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + x.getUTCDate(), minutes: r[1], hr_avg: r[2], hr_max: r[3], kind: 'Strength' }; }) };
       var hl = d.health.weight.points[hp.length - 1]; d.health.weight.last = { day: hl.day, label: hl.label, kg: hl.kg };
     }
@@ -371,7 +371,7 @@
     'pleko 360 sections': 'Secciones de pleko 360', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'pleko 360 chat': 'Chat de pleko 360', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
-    [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'],
+    [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'], [/^Ideal (\d+)$/, 'Ideal $1'], [/^Good range (\d+) to (\d+)$/, 'Buen rango $1 a $2'], [/^in your good range, (\d+) to (\d+)$/, 'en tu buen rango, $1 a $2'], [/^kg to your ideal of (\d+)$/, 'kg hasta tu ideal de $1'],
     [/^(\d+) steps have an old date\. Sort them in a minute →$/, '$1 pasos tienen una fecha antigua. Ordénalos en un minuto →'],
     [/^Next up when you are back: (.+)$/, 'Lo siguiente cuando vuelvas: $1'],
     [/^(\d+) invoices? waiting to be paid(?:, (\d+) overdue)?\.(?: From Holded, synced (.+)\.)?$/, function (m, n, o, d) { return n + (n === '1' ? ' factura pendiente de cobro' : ' facturas pendientes de cobro') + (o ? ', ' + o + (o === '1' ? ' vencida.' : ' vencidas.') : '.') + (d ? ' Desde Holded, sincronizado ' + d + '.' : ''); }],
@@ -1335,12 +1335,15 @@
       c.append(el('p', 'meta-l', 'No weigh-ins yet. Step on the scale first thing tomorrow, before breakfast.'));
     } else {
       var st = el('div', 'stats'), gap = goal ? Math.abs(last.kg - goal) : 0;
-      var down = pts.length && goal ? pts[0].kg > goal : last.kg > goal, there = goal && (down ? last.kg <= goal : last.kg >= goal);
+      var down = w.dir ? w.dir === 'down' : (pts.length && goal ? pts[0].kg > goal : last.kg > goal), there = goal && (down ? last.kg <= goal : last.kg >= goal);
+      var band = Array.isArray(w.band) && w.band.length === 2 ? w.band : null, ideal = Number(w.ideal) || 0;
       st.append(stat(fmt(last.kg), 'kg, ' + last.label));
-      if (goal) st.append(there ? stat(String(goal), 'kg goal reached') : stat(fmt(gap), 'kg to your goal of ' + goal));
+      if (band && last.kg >= band[0] && last.kg <= band[1]) st.append(stat('✓', 'in your good range, ' + band[0] + ' to ' + band[1]));
+      else if (goal && there && ideal && (down ? last.kg > ideal : last.kg < ideal)) st.append(stat(fmt(Math.abs(last.kg - ideal)), 'kg to your ideal of ' + ideal));
+      else if (goal) st.append(there ? stat(String(goal), 'kg goal reached') : stat(fmt(gap), 'kg to your goal of ' + goal));
       st.append(stat((w.week || 0) + '/' + (w.want || 2), 'weigh-ins this week'));
       c.append(st);
-      if (pts.length > 1) c.append(weightChart(pts, goal));
+      if (pts.length > 1) c.append(weightChart(pts, goal, band, ideal));
     }
     c.append(el('p', 'meta-l', 'Compare like with like: first thing in the morning, before breakfast.'));
     var ws = Array.isArray(h.workouts) ? h.workouts : [];
@@ -1358,17 +1361,24 @@
     }
     return c;
   }
-  function weightChart(pts, goal) {
+  function weightChart(pts, goal, band, ideal) {
     var W = 320, H = 120, L = 30, R = 8, T = 10, B = 20;
-    var ks = pts.map(function (p) { return p.kg; }); if (goal) ks.push(goal);
+    var ks = pts.map(function (p) { return p.kg; }); if (goal) ks.push(goal); if (band) ks.push(band[0], band[1]); if (ideal) ks.push(ideal);
     var lo = Math.floor(Math.min.apply(null, ks) - 0.5), hi = Math.ceil(Math.max.apply(null, ks) + 0.5); if (hi - lo < 2) hi = lo + 2;
     var t0 = Date.parse(pts[0].day + 'T12:00:00Z'), t1 = Date.parse(pts[pts.length - 1].day + 'T12:00:00Z'), span = Math.max(t1 - t0, 864e5);
     var x = function (d) { return L + (Date.parse(d + 'T12:00:00Z') - t0) / span * (W - L - R); }, y = function (k) { return T + (hi - k) / (hi - lo) * (H - T - B); };
     var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'trend-svg health-svg', role: 'img', 'aria-label': 'Weight over time' });
     [lo, hi].forEach(function (k) { var tx = svgEl('text', { x: L - 6, y: y(k) + 3, 'text-anchor': 'end', class: 'health-ax' }); tx.textContent = String(k); svg.append(tx); });
-    if (goal) {
+    if (band) {
+      svg.append(svgEl('rect', { x: L, width: W - L - R, y: y(band[1]), height: y(band[0]) - y(band[1]), class: 'health-band' }));
+      var bt = svgEl('text', { x: L + 4, y: y(band[1]) + 10, class: 'health-ax' }); bt.textContent = 'Good range ' + band[0] + ' to ' + band[1]; svg.append(bt);
+    } else if (goal) {
       svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(goal), y2: y(goal), class: 'health-goal' }));
       var gt = svgEl('text', { x: W - R, y: y(goal) - 4, 'text-anchor': 'end', class: 'health-ax' }); gt.textContent = 'Goal ' + goal; svg.append(gt);
+    }
+    if (ideal) {
+      svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(ideal), y2: y(ideal), class: 'health-goal' }));
+      var it = svgEl('text', { x: W - R, y: y(ideal) - 4, 'text-anchor': 'end', class: 'health-ax' }); it.textContent = 'Ideal ' + ideal; svg.append(it);
     }
     svg.append(svgEl('polyline', { points: pts.map(function (p) { return x(p.day).toFixed(1) + ',' + y(p.kg).toFixed(1); }).join(' '), class: 'health-line' }));
     pts.forEach(function (p, i) { var d = svgEl('circle', { cx: x(p.day).toFixed(1), cy: y(p.kg).toFixed(1), r: i === pts.length - 1 ? 3.5 : 2, class: 'health-dot' + (i === pts.length - 1 ? ' now' : '') }); var ti = svgEl('title'); ti.textContent = p.label + ': ' + p.kg + ' kg'; d.append(ti); svg.append(d); });
