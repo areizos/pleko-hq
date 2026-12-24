@@ -428,12 +428,78 @@ var FIG = (function () {
         return ln([118, 222], [262, 105], 6, C.kitSoft) + ln([52, 112], [98, 208], 14, C.kitSoft) + ln([98, 214], [136, 214], 14, C.kitSoft) + ln([c[0] - q[0] * 30, c[1] - q[1] * 30], [c[0] + q[0] * 30, c[1] + q[1] * 30], 9, C.kit) + ln(c, [c[0] + u[0] * 26, c[1] + u[1] * 26], 6, C.kit); } }
   };
 
+  /* Front view (camera in front of the person). Symmetric: one side is given, the other is mirrored.
+     Numbers: sh / hip = heights, sw / hw = half widths, hx hy = hand, fx fy = foot,
+     as / ls = how much of the arm / leg length is visible (limbs pointing at the camera look shorter). */
+  function out(a, b, l1, l2, sgn) { var p = ik(a, b, l1, l2, 1), q = ik(a, b, l1, l2, -1), d = (p[0] - q[0]) * sgn; return Math.abs(d) < 0.5 ? (p[1] > q[1] ? p : q) : (d > 0 ? p : q); }
+  var F0 = { c: 160, sh: 58, hip: 120, sw: 22, hw: 12, hx: 28, hy: 128, fx: 16, fy: 224, as: 1, ls: 1, hd: -27, torso: 1, legs: 1 };
+  function frontFigure(q0, fx) {
+    var q = {}, k; for (k in F0) q[k] = F0[k]; for (k in q0) q[k] = q0[k];
+    var hot = fx.hot || {}, s = '', arms = '', sg, S, Hn, E, Hp, Ft, K;
+    if (fx.back) s += fx.back(q);
+    for (sg = -1; sg <= 1; sg += 2) {
+      S = [q.c + sg * q.sw, q.sh]; Hn = [q.c + sg * q.hx, q.hy]; E = out(S, Hn, L.upper * q.as, L.fore * q.as, sg);
+      arms += ln(S, E, 15, hot.upper ? C.hot : C.body) + ln(E, Hn, 12, hot.fore ? C.hot : C.body) + dot(Hn, 7, C.body) + (hot.shoulder ? dot(S, 10, C.hot) : '');
+      if (q.legs) { Hp = [q.c + sg * q.hw, q.hip]; Ft = [q.c + sg * q.fx, q.fy]; K = out(Hp, Ft, L.thigh * q.ls, L.shin * q.ls, sg);
+        s += ln(Hp, K, 22, hot.thigh ? C.hot : C.body) + ln(K, Ft, 16, hot.calf ? C.hot : C.body) + ln([Ft[0] - 3, Ft[1] + 4], [Ft[0] + sg * 7, Ft[1] + 4], 10, C.body); }
+    }
+    if (q.torso) {
+      s += '<path d="M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Z" fill="' + C.body + '" stroke="' + C.body + '" stroke-width="20" stroke-linejoin="round"/>';
+      if (hot.lats) s += ln([q.c - q.sw + 1, q.sh + 14], [q.c - q.hw - 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot) + ln([q.c + q.sw - 1, q.sh + 14], [q.c + q.hw + 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot);
+      if (hot.core) s += ln([q.c, lerp(q.sh, q.hip, 0.45)], [q.c, lerp(q.sh, q.hip, 0.95)], 16, C.hot);
+    } else s += ln([q.c - q.sw, q.sh], [q.c + q.sw, q.sh], 24, C.body);
+    if (hot.chest) s += ln([q.c - q.sw + 6, q.sh + 8], [q.c + q.sw - 6, q.sh + 8], 13, C.hot);
+    s += '<circle cx="' + q.c + '" cy="' + n1(q.sh + q.hd) + '" r="' + L.head + '" fill="' + C.body + '"' + (q.torso ? '' : ' stroke="#fff" stroke-width="2"') + '/>';
+    if (fx.mid) s += fx.mid(q);
+    s += arms;
+    if (fx.front) s += fx.front(q);
+    return s;
+  }
+  function fBar(q, y, half, r) { return ln([q.c - half, y], [q.c + half, y], 5, C.kit) + (r ? box(n1(q.c - half - 4), n1(y - r), 8, 2 * r, 3, C.kit) + box(n1(q.c + half - 4), n1(y - r), 8, 2 * r, 3, C.kit) : ''); }
+  function fBells(q) { return box(n1(q.c - q.hx - 9), n1(q.hy - 8), 18, 16, 3, C.kit) + box(n1(q.c + q.hx - 9), n1(q.hy - 8), 18, 16, 3, C.kit); }
+  function fBody(dy, w) { return function (q) { return '<ellipse cx="' + q.c + '" cy="' + n1(q.sh + dy) + '" rx="' + (w || 24) + '" ry="15" fill="' + C.far + '"/>' + dot([q.c - 13, 226], 6, C.far) + dot([q.c + 13, 226], 6, C.far); }; }
+  function fStraps(q) { return ln([70, 12], [250, 12], 6, C.kitSoft) + cable([q.c - q.hx, 12], [q.c - q.hx, q.hy]) + cable([q.c + q.hx, 12], [q.c + q.hx, q.hy]); }
+  var PU = { sw: 24, hx: 36, hy: 224, hd: 5, torso: 0, legs: 0 };
+  function withBase(base, o) { var r = {}, k; for (k in base) r[k] = base[k]; for (k in o) r[k] = o[k]; return r; }
+  var FR = {
+    2: { hot: { chest: 1, upper: 1 }, back: function (q) { return mat() + fBody(-12)(q); }, a: withBase(PU, { sh: 156 }), b: withBase(PU, { sh: 202, as: 0.85 }) },
+    25: { hot: { chest: 1, upper: 1 }, back: function (q) { return fStraps(q) + fBody(-12)(q); }, front: function (q) { return grip([q.c - q.hx, q.hy]) + grip([q.c + q.hx, q.hy]); },
+      a: withBase(PU, { sh: 140, hy: 206 }), b: withBase(PU, { sh: 186, hy: 206, as: 0.85 }) },
+    51: { hot: { chest: 1, upper: 1 }, back: function (q) { return fStraps(q) + fBody(-12)(q); }, front: function (q) { return ring([q.c - q.hx, q.hy]) + ring([q.c + q.hx, q.hy]); },
+      a: withBase(PU, { sh: 140, hy: 206 }), b: withBase(PU, { sh: 186, hy: 206, as: 0.85 }) },
+    30: { hot: { shoulder: 1, upper: 1 }, back: function (q) { return mat() + fBody(-44, 22)(q); }, a: withBase(PU, { sh: 160, hd: 14 }), b: withBase(PU, { sh: 192, hd: 14, as: 0.85 }) },
+    1: { hot: { thigh: 1 }, a: { fx: 24, hx: 8, hy: 76, as: 0.6 }, b: { fx: 24, hip: 174, sh: 122, hx: 8, hy: 140, as: 0.6, ls: 0.72 },
+      front: function (q) { return kettlebell([q.c, q.hy + 6]); } },
+    11: { hot: { thigh: 1 }, a: { fx: 24, hx: 16, hy: 68, as: 0.4 }, b: { fx: 24, hip: 174, sh: 122, hx: 16, hy: 132, as: 0.4, ls: 0.72 } },
+    56: { hot: { thigh: 1 }, a: { fx: 26, hx: 40, hy: 54, as: 0.75 }, b: { fx: 26, hip: 172, sh: 124, hx: 40, hy: 120, as: 0.75, ls: 0.72 },
+      mid: function (q) { return fBar(q, q.sh - 4, 76, 20); } },
+    48: { hot: { thigh: 1 }, a: { fx: 28, hip: 186, sh: 130, hx: 5, hy: 156, as: 0.7, ls: 0.62 }, b: { fx: 28, hip: 190, sh: 134, hx: 5, hy: 160, as: 0.7, ls: 0.62 } },
+    21: { hot: { thigh: 1, fore: 1 }, a: { fx: 16, hip: 152, sh: 126, hx: 28, hy: 186, ls: 0.86, as: 0.86 }, b: { fx: 16, hx: 28, hy: 128, as: 1 },
+      front: function (q) { return fBar(q, q.hy + 2, 80, 26); } },
+    24: { hot: { lats: 1, upper: 1 }, back: pullBar, a: { sh: 92, hip: 154, hx: 42, hy: 24, fx: 10, fy: 222, ls: 0.65 }, b: { sh: 54, hip: 116, hx: 42, hy: 24, fx: 10, fy: 184, ls: 0.65 } },
+    68: { hot: { lats: 1, upper: 1 }, back: pullBar, a: { sh: 92, hip: 154, hx: 42, hy: 24, fx: 10, fy: 212, ls: 0.56 }, b: { sh: 54, hip: 116, hx: 42, hy: 24, fx: 10, fy: 174, ls: 0.56 },
+      front: function (q) { return box(q.c - 34, n1(q.fy + 8), 68, 9, 4, C.kit) + ln([q.c, q.fy + 17], [q.c, 228], 8, C.kitSoft); } },
+    6: { hot: { lats: 1, upper: 1 }, a: { sh: 118, hip: 180, hx: 46, hy: 50, fx: 24, ls: 0.5 }, b: { sh: 118, hip: 180, hx: 46, hy: 106, fx: 24, ls: 0.5 },
+      back: function (q) { return cable([q.c, 12], [q.c, q.hy - 4]) + ln([110, 12], [210, 12], 8, C.kitSoft) + box(128, 190, 64, 12, 6, C.kitSoft); },
+      front: function (q) { return fBar(q, q.hy - 2, 64, 0); } },
+    5: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 42, hy: 50 }, b: { hx: 28, hy: -10 }, front: fBells },
+    57: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 36, hy: 52 }, b: { hx: 34, hy: -10 }, front: function (q) { return fBar(q, q.hy - 2, 78, 20); } }
+  };
+
   function svg(inner, label) {
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '"><line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/>' + inner + '</svg>';
   }
   return {
     has: function (id) { return !!EX[id]; },
     ids: function () { return Object.keys(EX); },
+    hasFront: function (id) { return !!FR[id]; },
+    frontIds: function () { return Object.keys(FR); },
+    front: function (id, t, label) {
+      var fx = FR[id], A = {}, k; for (k in F0) A[k] = F0[k]; for (k in fx.a) A[k] = fx.a[k];
+      var g = frontFigure(mix(A, fx.b, t), fx);
+      if (fx.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + fx.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
+      return svg(g, label || '');
+    },
     frame: function (id, t, label) {
       var ex = EX[id], g = figure(mix(ex.a, ex.b, t), ex);
       if (ex.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + ex.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
