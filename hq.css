@@ -736,3 +736,7 @@ nav a.brand{border:0;background:none;padding:8px 8px 8px 0;font-family:var(--dis
   .all-link,.nudge-link span{display:inline-block;transition:transform .2s}
   .all-link:hover,.nudge-link:hover span{transform:translateX(3px)}
 }
+
+/* v86: fresh start sweep and day-closed card reuse the Now card; only two small helpers */
+.next .now-acts .fresh-stop{margin-left:auto}
+.next .fresh-go{padding:0;text-align:left;color:var(--teal)}

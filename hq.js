@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 85; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 86; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -325,6 +325,7 @@
   }
   var ES_EXACT = {
     'Overview': 'Resumen', 'Your call': 'Tú decides', 'Open it ↗': 'Abrir ↗', 'Decided ✓': 'Decidido ✓', 'Not today': 'Hoy no', 'Decided. One less open loop.': 'Decidido. Un tema menos abierto.', 'Newsletter: monthly or every two weeks?': 'Boletín: ¿mensual o cada dos semanas?', 'Draft plan is ready. It only needs your pick.': 'El plan está listo. Solo falta tu elección.', 'New proposal template: use it from January?': 'Nueva plantilla de propuesta: ¿usarla desde enero?', 'Waiting for your OK': 'Espera tu OK', 'Copy draft': 'Copiar borrador', 'I sent it ✓': 'Lo envié ✓', 'Not now': 'Ahora no', 'Back in a week': 'Vuelve en una semana', 'Skip 30 days': 'Saltar 30 días', 'Outreach agent': 'Agente de contactos', 'Question desk': 'Mesa de preguntas', 'Review in Telegram ↗': 'Revisar en Telegram ↗', 'Nothing goes to the client until you choose in Telegram.': 'Nada llega al cliente hasta que eliges en Telegram.', 'A client question waits for you': 'Una pregunta de cliente te espera', 'Logged in your asks. Nice.': 'Apuntado en tus contactos. Bien.', 'Okay, back in a week.': 'Vale, vuelve en una semana.', 'Skipped for 30 days.': 'Saltado 30 días.', 'Draft copied. Send it, then tap I sent it.': 'Borrador copiado. Envíalo y toca Lo envié.', 'You talked in October and she asked about automating her invoices. Nothing since.': 'Hablasteis en octubre y preguntó por automatizar sus facturas. Nada desde entonces.', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
+    'Day closed': 'Día cerrado', 'Enough for today.': 'Suficiente por hoy.', 'Evening check-in': 'Repaso de la noche', 'Show it now': 'Verlo ahora', 'Fresh start': 'Empezar de cero', 'Fresh start:': 'Empezar de cero:', 'Tomorrow': 'Mañana', 'Done already': 'Ya está hecho', 'Off my list': 'Fuera de mi lista', 'Keep': 'Dejar igual', 'Stop': 'Parar', 'Okay. Nothing changed.': 'Vale. No ha cambiado nada.', 'Fresh start done. An old date now means one late thing again.': 'Listo. Una fecha antigua vuelve a significar una sola cosa atrasada.',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
     'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión', 'Payments': 'Cobros', 'Payments': 'Cobros', 'Overdue': 'Vencidas', 'Coming due': 'Por vencer', 'made this month': 'facturado este mes', 'this quarter': 'este trimestre', 'this year': 'este año', 'still owed': 'pendiente de cobro', 'collected this year': 'cobrado este año', 'Made = invoiced before IVA, by issue date.': 'Facturado = base sin IVA, por fecha de emisión.', 'Hacienda pot →': 'Hucha de Hacienda →', 'Hacienda pot': 'Hucha de Hacienda', 'How much to keep aside for taxes': 'Cuánto apartar para impuestos', '← Clients': '← Clientes', 'Nothing waiting to be paid.': 'Nada pendiente de cobro.', 'no due date': 'sin vencimiento', 'keep aside': 'apartar', 'IVA charged (model 303)': 'IVA repercutido (modelo 303)', 'IRPF set-aside (model 130)': 'IRPF a apartar (modelo 130)', 'No invoice data yet. It appears after the daily Holded sync.': 'Aún no hay facturas. Aparecen tras la sincronización diaria con Holded.', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.': 'Dinero de tus facturas que no es tuyo para gastar: el IVA cobrado y el IRPF a apartar. Estimación antes de gastos, no es asesoría fiscal.', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.': 'Los gastos con IVA bajan el 303 y los gastos también bajan el 130, así que lo real suele ser menos. Revisa las cifras en Holded antes de presentar.', 'Sunny Bakery': 'Panadería Sol', 'Studio North': 'Estudio Norte', 'Green Desk': 'Mesa Verde',
     'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', 'Orbit': 'Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
@@ -357,6 +358,8 @@
     'pleko 360 sections': 'Secciones de pleko 360', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'pleko 360 chat': 'Chat de pleko 360', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
+    [/^(\d+) steps have an old date\. Sort them in a minute →$/, '$1 pasos tienen una fecha antigua. Ordénalos en un minuto →'],
+    [/^Next up when you are back: (.+)$/, 'Lo siguiente cuando vuelvas: $1'],
     [/^(\d+) invoices? waiting to be paid(?:, (\d+) overdue)?\.(?: From Holded, synced (.+)\.)?$/, function (m, n, o, d) { return n + (n === '1' ? ' factura pendiente de cobro' : ' facturas pendientes de cobro') + (o ? ', ' + o + (o === '1' ? ' vencida.' : ' vencidas.') : '.') + (d ? ' Desde Holded, sincronizado ' + d + '.' : ''); }],
     [/^Nothing waiting to be paid\. From Holded, synced (.+)\.$/, 'Nada pendiente de cobro. Desde Holded, sincronizado $1.'],
     [/^(\d+) invoices? overdue$/, function (m, n) { return n + (n === '1' ? ' factura vencida' : ' facturas vencidas'); }],
@@ -2167,6 +2170,7 @@
   }
   var nowTick = null;
   function nowCard(box, nx) {
+    if (nx && nightNow()) { closedCard(box, nx); return; }
     box.append(el('small', null, 'Now'));
     if (!nx) { box.append(el('b', null, 'Every step ticked. Ask Claude for the next list.')); return; }
     var nid = String(nx.id || '').replace(/-/g, ''), page = /^[0-9a-f]{32}$/.test(nid) ? 'https://www.notion.so/' + nid : '';
@@ -2200,6 +2204,57 @@
       acts.append(nt);
     }
     var pl = el('a', 'all-link', 'Plan →'); pl.href = '#tasks'; acts.append(pl);
+    box.append(acts);
+  }
+  /* v86 (24 Dec 2026): the Now card follows the clock. From 20:30 to 05:00 (Madrid) it stops offering work: "Day closed", what comes next, and the check-in.
+     "Show it now" brings the step back for this visit (sessionStorage hq-now-night, 6 hours). Same wording as the Telegram "Day closed" message. */
+  function nightNow() {
+    var m = madridNow().mins; if (!(m >= 20 * 60 + 30 || m < 5 * 60)) return false;
+    var t = 0; try { t = +sessionStorage.getItem('hq-now-night') || 0; } catch (e) { t = 0; }
+    return Date.now() - t > 6 * 36e5;
+  }
+  function closedCard(box, nx) {
+    box.append(el('small', null, 'Day closed'));
+    box.append(el('b', null, 'Enough for today.'));
+    var sp = el('span'); sp.append(document.createTextNode('Next up when you are back: ' + nx.title)); box.append(sp);
+    var acts = el('div', 'now-acts'), mn = madridNow();
+    if (!eveSkipped(mn.day) && mn.mins >= 20 * 60 + 30) {
+      var ci = el('button', 'okc-btn main', 'Evening check-in'); ci.type = 'button'; ci.title = 'One minute, then you are done';
+      ci.addEventListener('click', function () { maybeEvening(true); var e = $('eve'); if (e && e.scrollIntoView) later(function () { e.scrollIntoView({ block: 'start', behavior: fxCalm() ? 'auto' : 'smooth' }); }); });
+      acts.append(ci);
+    }
+    var sh = el('button', 'okc-quiet', 'Show it now'); sh.type = 'button'; sh.title = 'Bring the step back for this visit';
+    sh.addEventListener('click', function () { try { sessionStorage.setItem('hq-now-night', String(Date.now())); } catch (e) {} fxSwap = 'next'; render(); });
+    acts.append(sh);
+    var pl = el('a', 'all-link', 'Plan →'); pl.href = '#tasks'; acts.append(pl);
+    box.append(acts);
+  }
+  /* v86: fresh start. When five or more steps carry an old date, one quiet line offers a sweep: one step at a time, three answers.
+     Uses actions the chat flow already has (step_tomorrow, step_hide) plus the normal tick, so nothing new runs in n8n. */
+  var fresh = null;
+  function lateSteps() { return data.steps.filter(function (s) { return !s.done && lateness(s) === 'late'; }); }
+  function freshLine() {
+    var n = lateSteps().length; if (n < 5 || nightNow()) return null;
+    var r = el('div', 'cal extra'); r.append(el('small', null, 'Fresh start:'));
+    var it = el('div', 'cal-items'), b = el('button', 'okc-quiet fresh-go', n + ' steps have an old date. Sort them in a minute →'); b.type = 'button';
+    b.addEventListener('click', function () { fresh = { ids: lateSteps().map(function (s) { return s.id; }), i: 0, moved: 0 }; fxSwap = 'next'; render(); });
+    it.append(b); r.append(it); return r;
+  }
+  function freshCard(box) {
+    var s = null;
+    while (fresh.i < fresh.ids.length) { s = data.steps.filter(function (x) { return x.id === fresh.ids[fresh.i] && !x.done; })[0]; if (s) break; fresh.i++; }
+    if (!s) { var mv = fresh.moved; fresh = null; nowCard(box, nowStep()); later(function () { if (mv) celebrate('Fresh start done. An old date now means one late thing again.'); else toast('Okay. Nothing changed.'); if (!DEMO) load(); }); return; }
+    box.append(el('small', null, 'Fresh start'));
+    box.append(el('b', null, s.title));
+    var sp = el('span'); sp.append(el('em', null, (s.when || 'No date') + ' · ' + (fresh.i + 1) + ' of ' + fresh.ids.length)); box.append(sp);
+    var acts = el('div', 'now-acts');
+    function step(label, cls, tip, fn) { var b = el('button', cls, label); b.type = 'button'; b.title = tip; b.addEventListener('click', function () { fn(); fresh.i++; fxSwap = 'next'; render(); }); acts.append(b); }
+    function act(what) { if (DEMO) { if (!send.told) { toast('Demo mode: changes are not saved.'); send.told = true; } return; } api(URLS.chat, { auth: true, body: { action: { item: s.id, do: what } } }).then(function (r) { if (r.status === 401) { setToken(''); showLogin('Please sign in again.'); } else if (r.status !== 200) toast('Not saved. Try again.'); }).catch(function () { toast('Not saved: no connection.'); }); }
+    step('Tomorrow', 'okc-btn main', 'New date: tomorrow, 9:30', function () { var t = new Date(data.today + 'T12:00:00'); t.setDate(t.getDate() + 1); s.when = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][t.getDay()] + ' ' + t.getDate() + ' ' + MONTHS[t.getMonth()] + ', 9:30'; fresh.moved++; act('step_tomorrow'); });
+    step('Done already', 'okc-btn line', 'Tick it', function () { s.done = true; fresh.moved++; send({ kind: 'step', id: s.id, done: true }, function () { s.done = false; }); });
+    step('Off my list', 'okc-quiet', 'Hide it here. It stays in Notion.', function () { var i = data.steps.indexOf(s); if (i >= 0) data.steps.splice(i, 1); fresh.moved++; act('step_hide'); });
+    step('Keep', 'okc-quiet', 'Leave it as it is', function () {});
+    var st = el('button', 'okc-quiet fresh-stop', 'Stop'); st.type = 'button'; st.addEventListener('click', function () { fresh.i = fresh.ids.length; fxSwap = 'next'; render(); }); acts.append(st);
     box.append(acts);
   }
   /* Then today: at most three quiet rows under the Now card (gym, people you wait on, one ask, a birthday). */
@@ -2350,11 +2405,14 @@
 
     var nextEl = $('next'); nextEl.replaceChildren(); nextEl.hidden = !today;
     if (today) {
-      nowCard(nextEl, nowStep());
-      var rows = thenRows(), cl = calendarLine();
-      if (rows.length || cl) nextEl.append(el('small', 'then-k', 'Then today'));
-      rows.forEach(function (r) { nextEl.append(r); });
-      if (cl) nextEl.append(cl);
+      if (fresh) freshCard(nextEl); else nowCard(nextEl, nowStep());
+      if (!fresh) {
+        var rows = thenRows(), cl = calendarLine(), fl = freshLine();
+        if (rows.length || cl || fl) nextEl.append(el('small', 'then-k', 'Then today'));
+        rows.forEach(function (r) { nextEl.append(r); });
+        if (cl) nextEl.append(cl);
+        if (fl) nextEl.append(fl);
+      }
     }
     outdRender();
     okSection(view);

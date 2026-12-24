@@ -61,3 +61,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offse
 .card.now .row button{flex:1}
 .small{font-size:.75rem;margin:0}
 #now{margin-bottom:16px}
+
+/* Done burst (24 Dec 2026) */
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:50}
+@media (prefers-reduced-motion:no-preference){.card.gone{transition:transform .4s cubic-bezier(.3,0,.2,1),opacity .4s;transform:translateX(24px) scale(.98);opacity:0}}
