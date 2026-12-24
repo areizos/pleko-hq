@@ -103,6 +103,18 @@
     c.appendChild(row);
     return c;
   }
+  /* Done burst (24 Dec 2026): dots fly out from the button, same idea as pleko 360. Off under "reduce motion". */
+  function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function burst(from) {
+    if (calm() || !from || !from.animate) return;
+    var r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, cols = ['var(--teal)', 'var(--mint)', 'var(--teal)', 'var(--orange)'];
+    for (var i = 0; i < 12; i++) (function (i) {
+      var d = el('i', 'spark'), a = (i / 12) * Math.PI * 2 + Math.random() * .4, far = 46 + Math.random() * 44;
+      d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.background = i === 3 ? cols[3] : cols[i % 3];
+      document.body.appendChild(d);
+      d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(calc(-50% + ' + Math.cos(a) * far + 'px), calc(-50% + ' + Math.sin(a) * far + 'px)) scale(.2)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { d.remove(); };
+    })(i);
+  }
   /* Pocket Today (24 Dec 2026): the same Now step as pleko 360, first on the screen. One step, two buttons. */
   function nowCard(n, open) {
     var box = $('now'); box.textContent = '';
@@ -122,7 +134,7 @@
       if (busy) return; busy = true; done.disabled = true;
       call({ kind: 'step_done', id: n.id }).then(function (res) {
         if (!res || res.ok !== true) throw new Error('server');
-        buzz('success'); toast('Done. Next one coming.'); busy = false; load();
+        buzz('success'); toast('Done. Next one coming.'); burst(done); c.classList.add('gone'); setTimeout(function () { busy = false; load(); }, calm() ? 0 : 420);
       }).catch(function (e) { busy = false; done.disabled = false; buzz('error'); toast(e.message === 'auth' ? 'Session expired. Close and reopen from the bot.' : 'That did not save. Try again.'); });
     });
     row.appendChild(done); c.appendChild(row);
