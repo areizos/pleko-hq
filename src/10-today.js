@@ -146,6 +146,9 @@
       var gt = mn.mins < 11 * 60 ? 'Gym at 11:00. Bag ready? Leave in 20 minutes.' : mn.mins < 12 * 60 ? 'Gym time. Shoes on, 5 minutes.' : (weekday ? 'Gym is open until 15:00. Shoes on, 5 minutes.' : 'Gym is still open today. Shoes on, 5 minutes.');
       rows.push(row('Gym:', gt + ' (' + gym.count + '/' + gym.target + ' this week)', '#me'));
     }
+    /* Weigh-in (24 Dec 2026): mornings only, because a later reading does not compare. n8n decides if one is due. */
+    var hw = data.health && data.health.weight;
+    if (hw && hw.due && !hw.today && mn.mins >= 5 * 60 && mn.mins < 11 * 60) rows.unshift(row('Weigh-in:', 'Scale first, before breakfast. (' + (hw.week || 0) + '/' + (hw.want || 2) + ' this week)', '#me'));
     (data.checkins || []).slice(0, 2).forEach(function (ck) {
       var r = el('div', 'cal checkin'); r.append(el('small', null, 'Waiting on them:'));
       var it = el('div', 'cal-items'), sd = stepDate(ck), dd = sd ? Math.round((sd - t) / 864e5) : null;

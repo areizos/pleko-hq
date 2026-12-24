@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 89; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 90; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -285,6 +285,12 @@
     if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
     if (d.usage) d.usage = { days: ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'].map(function (l, i) { return { label: l, count: [4, 1, 0, 6, 5, 7, 3][i] }; }), week: 26, active: 6, tabs: { overview: 26, tasks: 9, me: 5, people: 3 } };
     if (Array.isArray(d.app_opens)) d.app_opens = d.app_opens.slice(0, 2).map(function (a, i) { return { app: ['Social app', 'Video app'][i], today: [3, 1][i], week: [17, 9][i], days: (a.days || []).map(function (x, j) { return { label: x.label, count: [2, 4, 1, 3, 2, 2, 3][(j + i) % 7] }; }) }; });
+    if (d.health) {
+      var hp = [81.9, 81.6, 81.7, 81.2, 80.9, 81.0, 80.6, 80.3], hd = new Date(d.today + 'T12:00:00Z');
+      d.health = { weight: { goal: 79, want: 2, week: 2, since: 1, due: false, today: false, points: hp.map(function (k, i) { var x = new Date(hd.getTime() - (hp.length - 1 - i) * 4 * 864e5 - 864e5); return { day: x.toISOString().slice(0, 10), label: x.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()], kg: k }; }) },
+        workouts: [[1, 48, 128, 156], [3, 52, 131, 162], [6, 45, 124, 151]].map(function (r) { var x = new Date(hd.getTime() - r[0] * 864e5); return { day: x.toISOString().slice(0, 10), label: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + x.getUTCDate(), minutes: r[1], hr_avg: r[2], hr_max: r[3], kind: 'Strength' }; }) };
+      var hl = d.health.weight.points[hp.length - 1]; d.health.weight.last = { day: hl.day, label: hl.label, kg: hl.kg };
+    }
     if (Array.isArray(d.bills)) d.bills = d.bills.map(function (b, i) { return { id: b.id, category: b.category, provider: b.category === 'Water' ? 'City Water' : 'Bright Power', amount: Math.round((b.category === 'Water' ? 38 : 52) + 14 * Math.sin(i * 1.7)) + 0.45, start: b.start, end: b.end, usage: b.usage != null ? 9 + (i % 4) : null, unit: b.unit, issued: b.issued, discount: i % 7 === 3, discountNote: '', note: b.note ? ['Heating on more', 'Away for two weeks', 'New fridge'][i % 3] : '', needs: b.needs }; });
     if (d.orbit) {
       // Orbit demo: made-up people only. Real names, groups, notes and links never show here.
@@ -332,6 +338,7 @@
     'Overview': 'Resumen', 'Your call': 'Tú decides', 'Open it ↗': 'Abrir ↗', 'Decided ✓': 'Decidido ✓', 'Not today': 'Hoy no', 'Decided. One less open loop.': 'Decidido. Un tema menos abierto.', 'Newsletter: monthly or every two weeks?': 'Boletín: ¿mensual o cada dos semanas?', 'Draft plan is ready. It only needs your pick.': 'El plan está listo. Solo falta tu elección.', 'New proposal template: use it from January?': 'Nueva plantilla de propuesta: ¿usarla desde enero?', 'Waiting for your OK': 'Espera tu OK', 'Copy draft': 'Copiar borrador', 'I sent it ✓': 'Lo envié ✓', 'Not now': 'Ahora no', 'Back in a week': 'Vuelve en una semana', 'Skip 30 days': 'Saltar 30 días', 'Outreach agent': 'Agente de contactos', 'Question desk': 'Mesa de preguntas', 'Review in Telegram ↗': 'Revisar en Telegram ↗', 'Nothing goes to the client until you choose in Telegram.': 'Nada llega al cliente hasta que eliges en Telegram.', 'A client question waits for you': 'Una pregunta de cliente te espera', 'Logged in your asks. Nice.': 'Apuntado en tus contactos. Bien.', 'Okay, back in a week.': 'Vale, vuelve en una semana.', 'Skipped for 30 days.': 'Saltado 30 días.', 'Draft copied. Send it, then tap I sent it.': 'Borrador copiado. Envíalo y toca Lo envié.', 'You talked in October and she asked about automating her invoices. Nothing since.': 'Hablasteis en octubre y preguntó por automatizar sus facturas. Nada desde entonces.', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Day closed': 'Día cerrado', 'Enough for today.': 'Suficiente por hoy.', 'Evening check-in': 'Repaso de la noche', 'Show it now': 'Verlo ahora', 'Fresh start': 'Empezar de cero', 'Fresh start:': 'Empezar de cero:', 'Done already': 'Ya está hecho', 'Off my list': 'Fuera de mi lista', 'Keep': 'Dejar igual', 'Stop': 'Parar', 'Okay. Nothing changed.': 'Vale. No ha cambiado nada.', 'Fresh start done. An old date now means one late thing again.': 'Listo. Una fecha antigua vuelve a significar una sola cosa atrasada.',
     'Friday review': 'Repaso del viernes', 'Afternoon ask': 'Contacto de la tarde', 'Look back at the week, then pick from the parking lot.': 'Repasa la semana y luego elige de las ideas aparcadas.', 'Send one ask before you close the day.': 'Envía un contacto antes de cerrar el día.', 'Open the parking lot ↗': 'Abrir ideas aparcadas ↗', 'Open the plan': 'Abrir el plan', 'Reviewed ✓': 'Repasado ✓', 'Sent ✓': 'Enviado ✓', 'Pick who →': 'Elegir a quién →', 'Show my step': 'Ver mi paso', 'Week reviewed. Enjoy the weekend.': 'Semana repasada. Buen fin de semana.', 'Sent. That counts, whatever they say.': 'Enviado. Cuenta, digan lo que digan.',
+    'Weight and workouts': 'Peso y entrenos', 'Workout heart rate': 'Pulso en los entrenos', 'weigh-ins this week': 'pesajes esta semana', 'kg goal reached': 'kg, objetivo alcanzado', 'No weigh-ins yet. Step on the scale first thing tomorrow, before breakfast.': 'Aún no hay pesajes. Súbete a la báscula mañana al levantarte, antes de desayunar.', 'Compare like with like: first thing in the morning, before breakfast.': 'Para comparar bien: al levantarte, antes de desayunar.', 'Weigh-in:': 'Pesaje:', 'average': 'de media', 'top': 'máximo', 'no heart rate': 'sin pulso', 'Strength': 'Fuerza',
     'Nudge:': 'Empujón:', 'Next up:': 'Ahora:', 'Check in:': 'Seguimiento:', 'Outreach:': 'Contactos:', 'Calendar:': 'Agenda:',
     'First 5 minutes only.': 'Solo los primeros 5 minutos.', 'All tasks →': 'Todas las tareas →', 'Done ✓': 'Hechas ✓', 'See done ↓': 'Ver hechas ↓', 'Undo': 'Deshacer', 'Email': 'Correo', 'Drafts': 'Borradores', 'Live status': 'Estado en vivo', 'Household bills': 'Facturas de casa', 'Electricity': 'Luz', 'Water': 'Agua', 'Monthly cost': 'Coste mensual', '12 months': '12 meses', '24 months': '24 meses', '36 months': '36 meses', 'All bills': 'Todas las facturas', 'Discount': 'Descuento', 'Add a comment': 'Añadir comentario', 'Add a comment ✎': 'Añadir comentario ✎', 'Edit comment': 'Editar comentario', 'has a comment': 'con comentario', 'Comment saved.': 'Comentario guardado.', 'Save': 'Guardar', 'One line: why it went up or down?': 'Una línea: ¿por qué subió o bajó?', 'Comment on this bill': 'Comentario de esta factura', 'Water comes every 2 months, so each bill is spread over the months it covers. Hover a bar for the total and comments.': 'El agua llega cada 2 meses, así que cada factura se reparte entre los meses que cubre. Pasa el ratón por una barra para ver el total y los comentarios.', 'Heating on more': 'Más calefacción', 'Away for two weeks': 'Fuera dos semanas', 'New fridge': 'Nevera nueva', 'City Water': 'Agua Ciudad', 'Bright Power': 'Luz Brillante', 'pleko systems': 'Sistemas de pleko', 'Other websites': 'Otras webs', 'Open Uptime Kuma ↗': 'Abrir Uptime Kuma ↗', 'No live data right now. Uptime Kuma could not be reached.': 'Sin datos en vivo ahora. No se pudo conectar con Uptime Kuma.', 'All systems up': 'Todo en marcha', 'Something is down': 'Algo está caído', 'Something is pending': 'Algo está pendiente', 'No live data': 'Sin datos en vivo', 'up': 'en marcha', 'down': 'caído', 'pending': 'pendiente', 'maintenance': 'mantenimiento', 'Website': 'Web', 'Website EN': 'Web EN', 'Dashboard': 'Panel', 'Client app': 'App de clientes', 'Automations': 'Automatizaciones', 'Database': 'Base de datos', 'Chat bridge': 'Puente de chat', 'Personal site': 'Web personal', 'Undone. Back on your list.': 'Deshecho. Vuelve a tu lista.', 'All done here. Nice.': 'Todo hecho aquí. Bien.', 'Mark done ✓': 'Marcar hecha ✓', 'Demo data': 'Datos de demo', 'Sign out': 'Cerrar sesión', 'Payments': 'Cobros', 'Overdue': 'Vencidas', 'Coming due': 'Por vencer', 'made this month': 'facturado este mes', 'this quarter': 'este trimestre', 'this year': 'este año', 'still owed': 'pendiente de cobro', 'collected this year': 'cobrado este año', 'Made = invoiced before IVA, by issue date.': 'Facturado = base sin IVA, por fecha de emisión.', 'Hacienda pot →': 'Hucha de Hacienda →', 'Hacienda pot': 'Hucha de Hacienda', 'How much to keep aside for taxes': 'Cuánto apartar para impuestos', '← Clients': '← Clientes', 'Nothing waiting to be paid.': 'Nada pendiente de cobro.', 'no due date': 'sin vencimiento', 'keep aside': 'apartar', 'IVA charged (model 303)': 'IVA repercutido (modelo 303)', 'IRPF set-aside (model 130)': 'IRPF a apartar (modelo 130)', 'No invoice data yet. It appears after the daily Holded sync.': 'Aún no hay facturas. Aparecen tras la sincronización diaria con Holded.', 'Money from your invoices that is not yours to spend: IVA you charged, plus income tax (IRPF) to set aside. Estimate before expenses, not tax advice.': 'Dinero de tus facturas que no es tuyo para gastar: el IVA cobrado y el IRPF a apartar. Estimación antes de gastos, no es asesoría fiscal.', 'Expenses with IVA lower the 303, and expenses lower the 130 too, so the real bill is usually smaller. Check the numbers in Holded before you file.': 'Los gastos con IVA bajan el 303 y los gastos también bajan el 130, así que lo real suele ser menos. Revisa las cifras en Holded antes de presentar.', 'Sunny Bakery': 'Panadería Sol', 'Studio North': 'Estudio Norte', 'Green Desk': 'Mesa Verde',
     'Evening check-in opens at 20:30.': 'El repaso de la noche se abre a las 20:30.', 'Who\'s who': 'Quién es quién', 'Flashcards': 'Tarjetas', 'Quiz me': 'Ponme a prueba', 'Tap to see what you know': 'Toca para ver lo que sabes', 'Partner': 'Pareja', 'Memory hook': 'Para recordar', 'Sure': 'Seguro', 'Think so (confirm)': 'Creo que sí (confirmar)', 'Ask next time': 'Preguntar la próxima vez', 'How I know them': 'De qué lo conozco', 'Nothing noted yet. Add a memory hook in Notion.': 'Aún no hay nada. Añade algo para recordar en Notion.', 'Open in Notion ↗': 'Abrir en Notion ↗', 'Who is this?': '¿Quién es?', 'Next question': 'Siguiente pregunta', 'Add a memory hook to at least 2 people in Notion and the quiz switches on.': 'Añade algo para recordar a al menos 2 personas en Notion y se activa el test.', 'Keep in touch': 'Mantener el contacto', 'A quick message is enough. Tap "We talked" after.': 'Basta un mensaje rápido. Luego toca «Hablamos».', 'Everyone is up to date. Nice.': 'Al día con todos. Bien.', 'We talked': 'Hablamos', 'Monthly': 'Cada mes', 'Every 3 months': 'Cada 3 meses', 'Show fewer': 'Ver menos', 'Thank-yous to send': 'Agradecimientos por enviar', '✍ Drafts': '✍ Borradores', 'Write it with help': 'Escribirlo con ayuda', 'Done, I sent it': 'Hecho, lo envié', 'No need': 'No hace falta', 'Lovely. Marked as sent.': 'Genial. Marcado como enviado.', 'Okay, no reminder for this one.': 'Vale, sin recordatorio para este.', '🔎 Detective': '🔎 Detective', 'People you can\'t place yet. Clues so far, and what to ask.': 'Gente que aún no ubicas. Pistas hasta ahora y qué preguntar.', 'Orbit': 'Órbita', 'Your people: names, staying in touch, thank-yous.': 'Tu gente: nombres, mantener el contacto, agradecimientos.', 'Open in Mesh': 'Abrir en Mesh', 'Know well': 'Lo conozco bien', 'Know a bit': 'Lo conozco un poco', 'Detective case': 'Caso detective', 'Want to know': 'Quiero conocerle', 'Show the name side': 'Ver el nombre', 'Previous person': 'Persona anterior', 'Next person': 'Persona siguiente', 'Runs a bakery in Gràcia': 'Tiene una panadería en Gràcia', 'Just back from Japan': 'Acaba de volver de Japón', 'Plays padel every Sunday': 'Juega a pádel cada domingo', 'Cousin of the host': 'Primo del anfitrión', 'Works in film production': 'Trabaja en producción de cine', 'Training for a marathon': 'Entrena para un maratón', 'Moved to Girona last year': 'Se mudó a Girona el año pasado', 'Welcomed to the group with Laura. Maybe her partner?': 'Entró al grupo con Laura. ¿Quizá su pareja?', 'Dinner at Emma\'s': 'Cena en casa de Emma', 'New Year lunch': 'Comida de Año Nuevo',
@@ -364,6 +371,7 @@
     'pleko 360 sections': 'Secciones de pleko 360', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'pleko 360 chat': 'Chat de pleko 360', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
+    [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'],
     [/^(\d+) steps have an old date\. Sort them in a minute →$/, '$1 pasos tienen una fecha antigua. Ordénalos en un minuto →'],
     [/^Next up when you are back: (.+)$/, 'Lo siguiente cuando vuelvas: $1'],
     [/^(\d+) invoices? waiting to be paid(?:, (\d+) overdue)?\.(?: From Holded, synced (.+)\.)?$/, function (m, n, o, d) { return n + (n === '1' ? ' factura pendiente de cobro' : ' facturas pendientes de cobro') + (o ? ', ' + o + (o === '1' ? ' vencida.' : ' vencidas.') : '.') + (d ? ' Desde Holded, sincronizado ' + d + '.' : ''); }],
@@ -1302,6 +1310,7 @@
       if (ap.days && ap.days.length) c.append(bars(ap.days, 0, '--navy', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
       b.append(c);
     });
+    if (data.health && data.health.weight) b.append(healthCard(data.health));
     /* Usage (24 Dec 2026): how often pleko 360 itself was opened, and which tabs. Plain counts, no targets. */
     var us = data.usage;
     if (us && Array.isArray(us.days) && us.days.length) {
@@ -1315,6 +1324,56 @@
     main.append(a, b); wrap.append(main);
     var box = el('div', 'me-grid'); wrap.append(box); trendsInto(box, trendsRange);
     return wrap;
+  }
+  /* Health (24 Dec 2026): weight and workout heart rate, sent by the iPhone from Apple Health or typed to the bot.
+     Every number, the goal included, comes from n8n after sign-in. Plain numbers, no judgement words. */
+  function healthCard(h) {
+    var w = h.weight || {}, pts = Array.isArray(w.points) ? w.points : [], goal = Number(w.goal) || 0, last = w.last;
+    var c = card('Weight and workouts', '--teal', 'health');
+    var fmt = function (n) { return (Math.round(n * 10) / 10).toFixed(1); };
+    if (!last) {
+      c.append(el('p', 'meta-l', 'No weigh-ins yet. Step on the scale first thing tomorrow, before breakfast.'));
+    } else {
+      var st = el('div', 'stats'), gap = goal ? Math.abs(last.kg - goal) : 0;
+      var down = pts.length && goal ? pts[0].kg > goal : last.kg > goal, there = goal && (down ? last.kg <= goal : last.kg >= goal);
+      st.append(stat(fmt(last.kg), 'kg, ' + last.label));
+      if (goal) st.append(there ? stat(String(goal), 'kg goal reached') : stat(fmt(gap), 'kg to your goal of ' + goal));
+      st.append(stat((w.week || 0) + '/' + (w.want || 2), 'weigh-ins this week'));
+      c.append(st);
+      if (pts.length > 1) c.append(weightChart(pts, goal));
+    }
+    c.append(el('p', 'meta-l', 'Compare like with like: first thing in the morning, before breakfast.'));
+    var ws = Array.isArray(h.workouts) ? h.workouts : [];
+    if (ws.length) {
+      c.append(el('h4', 'health-h', 'Workout heart rate'));
+      var ul = el('ul', 'health-list');
+      ws.slice(0, 5).forEach(function (k) {
+        var li = el('li'); li.append(el('span', null, k.label + (k.kind ? ' · ' + k.kind : '') + (k.minutes ? ' · ' + k.minutes + ' min' : '')));
+        var r = el('span', 'health-hr');
+        if (k.hr_avg) { r.append(el('b', null, String(k.hr_avg)), document.createTextNode(' average')); if (k.hr_max) r.append(document.createTextNode(' · '), el('b', null, String(k.hr_max)), document.createTextNode(' top')); }
+        else r.append(document.createTextNode('no heart rate'));
+        li.append(r); ul.append(li);
+      });
+      c.append(ul);
+    }
+    return c;
+  }
+  function weightChart(pts, goal) {
+    var W = 320, H = 120, L = 30, R = 8, T = 10, B = 20;
+    var ks = pts.map(function (p) { return p.kg; }); if (goal) ks.push(goal);
+    var lo = Math.floor(Math.min.apply(null, ks) - 0.5), hi = Math.ceil(Math.max.apply(null, ks) + 0.5); if (hi - lo < 2) hi = lo + 2;
+    var t0 = Date.parse(pts[0].day + 'T12:00:00Z'), t1 = Date.parse(pts[pts.length - 1].day + 'T12:00:00Z'), span = Math.max(t1 - t0, 864e5);
+    var x = function (d) { return L + (Date.parse(d + 'T12:00:00Z') - t0) / span * (W - L - R); }, y = function (k) { return T + (hi - k) / (hi - lo) * (H - T - B); };
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'trend-svg health-svg', role: 'img', 'aria-label': 'Weight over time' });
+    [lo, hi].forEach(function (k) { var tx = svgEl('text', { x: L - 6, y: y(k) + 3, 'text-anchor': 'end', class: 'health-ax' }); tx.textContent = String(k); svg.append(tx); });
+    if (goal) {
+      svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(goal), y2: y(goal), class: 'health-goal' }));
+      var gt = svgEl('text', { x: W - R, y: y(goal) - 4, 'text-anchor': 'end', class: 'health-ax' }); gt.textContent = 'Goal ' + goal; svg.append(gt);
+    }
+    svg.append(svgEl('polyline', { points: pts.map(function (p) { return x(p.day).toFixed(1) + ',' + y(p.kg).toFixed(1); }).join(' '), class: 'health-line' }));
+    pts.forEach(function (p, i) { var d = svgEl('circle', { cx: x(p.day).toFixed(1), cy: y(p.kg).toFixed(1), r: i === pts.length - 1 ? 3.5 : 2, class: 'health-dot' + (i === pts.length - 1 ? ' now' : '') }); var ti = svgEl('title'); ti.textContent = p.label + ': ' + p.kg + ' kg'; d.append(ti); svg.append(d); });
+    var a = svgEl('text', { x: L, y: H - 5, class: 'health-ax' }); a.textContent = pts[0].label; var z = svgEl('text', { x: W - R, y: H - 5, 'text-anchor': 'end', class: 'health-ax' }); z.textContent = pts[pts.length - 1].label; svg.append(a, z);
+    return svg;
   }
   function meCards(ch) {
     var out = [];
@@ -2309,6 +2368,9 @@
       var gt = mn.mins < 11 * 60 ? 'Gym at 11:00. Bag ready? Leave in 20 minutes.' : mn.mins < 12 * 60 ? 'Gym time. Shoes on, 5 minutes.' : (weekday ? 'Gym is open until 15:00. Shoes on, 5 minutes.' : 'Gym is still open today. Shoes on, 5 minutes.');
       rows.push(row('Gym:', gt + ' (' + gym.count + '/' + gym.target + ' this week)', '#me'));
     }
+    /* Weigh-in (24 Dec 2026): mornings only, because a later reading does not compare. n8n decides if one is due. */
+    var hw = data.health && data.health.weight;
+    if (hw && hw.due && !hw.today && mn.mins >= 5 * 60 && mn.mins < 11 * 60) rows.unshift(row('Weigh-in:', 'Scale first, before breakfast. (' + (hw.week || 0) + '/' + (hw.want || 2) + ' this week)', '#me'));
     (data.checkins || []).slice(0, 2).forEach(function (ck) {
       var r = el('div', 'cal checkin'); r.append(el('small', null, 'Waiting on them:'));
       var it = el('div', 'cal-items'), sd = stepDate(ck), dd = sd ? Math.round((sd - t) / 864e5) : null;
