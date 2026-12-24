@@ -3,7 +3,7 @@
    so taps never wait for the server. Entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 4;
+  var BUILD = 5;
   var API = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/workout-api';
   var NEEDS = 'Needs (; = all, | = any of)';
   var app = document.getElementById('app');
