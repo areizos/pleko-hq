@@ -3,7 +3,7 @@
    so taps never wait for the server. Entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 1;
+  var BUILD = 2;
   var API = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/workout-api';
   var NEEDS = 'Needs (; = all, | = any of)';
   var app = document.getElementById('app');
@@ -13,7 +13,8 @@
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   var KEY = new URLSearchParams(location.search).get('k');
-  if (KEY) LS.set('fit-k', KEY); else KEY = LS.get('fit-k');
+  if (KEY) KEY = KEY.replace(/\s+/g, '');
+  if (KEY) LS.set('fit-k', KEY); else KEY = (LS.get('fit-k') || '').replace(/\s+/g, '');
   var D = LS.get('fit-data'), Q = LS.get('fit-q') || [], st = {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
