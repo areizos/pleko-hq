@@ -346,6 +346,7 @@
       if (ap.days && ap.days.length) c.append(bars(ap.days, 0, '--navy', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
       b.append(c);
     });
+    if (data.health && data.health.weight) b.append(healthCard(data.health));
     /* Usage (24 Dec 2026): how often pleko 360 itself was opened, and which tabs. Plain counts, no targets. */
     var us = data.usage;
     if (us && Array.isArray(us.days) && us.days.length) {
@@ -359,6 +360,56 @@
     main.append(a, b); wrap.append(main);
     var box = el('div', 'me-grid'); wrap.append(box); trendsInto(box, trendsRange);
     return wrap;
+  }
+  /* Health (24 Dec 2026): weight and workout heart rate, sent by the iPhone from Apple Health or typed to the bot.
+     Every number, the goal included, comes from n8n after sign-in. Plain numbers, no judgement words. */
+  function healthCard(h) {
+    var w = h.weight || {}, pts = Array.isArray(w.points) ? w.points : [], goal = Number(w.goal) || 0, last = w.last;
+    var c = card('Weight and workouts', '--teal', 'health');
+    var fmt = function (n) { return (Math.round(n * 10) / 10).toFixed(1); };
+    if (!last) {
+      c.append(el('p', 'meta-l', 'No weigh-ins yet. Step on the scale first thing tomorrow, before breakfast.'));
+    } else {
+      var st = el('div', 'stats'), gap = goal ? Math.abs(last.kg - goal) : 0;
+      var down = pts.length && goal ? pts[0].kg > goal : last.kg > goal, there = goal && (down ? last.kg <= goal : last.kg >= goal);
+      st.append(stat(fmt(last.kg), 'kg, ' + last.label));
+      if (goal) st.append(there ? stat(String(goal), 'kg goal reached') : stat(fmt(gap), 'kg to your goal of ' + goal));
+      st.append(stat((w.week || 0) + '/' + (w.want || 2), 'weigh-ins this week'));
+      c.append(st);
+      if (pts.length > 1) c.append(weightChart(pts, goal));
+    }
+    c.append(el('p', 'meta-l', 'Compare like with like: first thing in the morning, before breakfast.'));
+    var ws = Array.isArray(h.workouts) ? h.workouts : [];
+    if (ws.length) {
+      c.append(el('h4', 'health-h', 'Workout heart rate'));
+      var ul = el('ul', 'health-list');
+      ws.slice(0, 5).forEach(function (k) {
+        var li = el('li'); li.append(el('span', null, k.label + (k.kind ? ' · ' + k.kind : '') + (k.minutes ? ' · ' + k.minutes + ' min' : '')));
+        var r = el('span', 'health-hr');
+        if (k.hr_avg) { r.append(el('b', null, String(k.hr_avg)), document.createTextNode(' average')); if (k.hr_max) r.append(document.createTextNode(' · '), el('b', null, String(k.hr_max)), document.createTextNode(' top')); }
+        else r.append(document.createTextNode('no heart rate'));
+        li.append(r); ul.append(li);
+      });
+      c.append(ul);
+    }
+    return c;
+  }
+  function weightChart(pts, goal) {
+    var W = 320, H = 120, L = 30, R = 8, T = 10, B = 20;
+    var ks = pts.map(function (p) { return p.kg; }); if (goal) ks.push(goal);
+    var lo = Math.floor(Math.min.apply(null, ks) - 0.5), hi = Math.ceil(Math.max.apply(null, ks) + 0.5); if (hi - lo < 2) hi = lo + 2;
+    var t0 = Date.parse(pts[0].day + 'T12:00:00Z'), t1 = Date.parse(pts[pts.length - 1].day + 'T12:00:00Z'), span = Math.max(t1 - t0, 864e5);
+    var x = function (d) { return L + (Date.parse(d + 'T12:00:00Z') - t0) / span * (W - L - R); }, y = function (k) { return T + (hi - k) / (hi - lo) * (H - T - B); };
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, class: 'trend-svg health-svg', role: 'img', 'aria-label': 'Weight over time' });
+    [lo, hi].forEach(function (k) { var tx = svgEl('text', { x: L - 6, y: y(k) + 3, 'text-anchor': 'end', class: 'health-ax' }); tx.textContent = String(k); svg.append(tx); });
+    if (goal) {
+      svg.append(svgEl('line', { x1: L, x2: W - R, y1: y(goal), y2: y(goal), class: 'health-goal' }));
+      var gt = svgEl('text', { x: W - R, y: y(goal) - 4, 'text-anchor': 'end', class: 'health-ax' }); gt.textContent = 'Goal ' + goal; svg.append(gt);
+    }
+    svg.append(svgEl('polyline', { points: pts.map(function (p) { return x(p.day).toFixed(1) + ',' + y(p.kg).toFixed(1); }).join(' '), class: 'health-line' }));
+    pts.forEach(function (p, i) { var d = svgEl('circle', { cx: x(p.day).toFixed(1), cy: y(p.kg).toFixed(1), r: i === pts.length - 1 ? 3.5 : 2, class: 'health-dot' + (i === pts.length - 1 ? ' now' : '') }); var ti = svgEl('title'); ti.textContent = p.label + ': ' + p.kg + ' kg'; d.append(ti); svg.append(d); });
+    var a = svgEl('text', { x: L, y: H - 5, class: 'health-ax' }); a.textContent = pts[0].label; var z = svgEl('text', { x: W - R, y: H - 5, 'text-anchor': 'end', class: 'health-ax' }); z.textContent = pts[pts.length - 1].label; svg.append(a, z);
+    return svg;
   }
   function meCards(ch) {
     var out = [];

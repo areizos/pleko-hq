@@ -730,3 +730,18 @@ nav a.brand{border:0;background:none;padding:8px 8px 8px 0;font-family:var(--dis
 /* v86: fresh start sweep and day-closed card reuse the Now card; only two small helpers */
 .next .now-acts .fresh-stop{margin-left:auto}
 .next .fresh-go{padding:0;text-align:left;color:var(--teal)}
+
+/* v90 health card: weight line towards the goal, workout heart rate list */
+.health-svg{margin:10px 0 6px}
+.health-line{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.health-dot{fill:var(--teal)}
+.health-dot.now{fill:#CC5500}
+.health-goal{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.health-ax{font-size:9px;fill:var(--muted);font-family:inherit}
+.health-h{margin:14px 0 6px;font-size:.875rem;font-weight:600}
+.health-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.875rem}
+.health-list li{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.health-hr{color:var(--muted)}
+.health-hr b{color:var(--ink);font-weight:600}
+.health .stat b{font-size:1.5rem}
+@media (prefers-reduced-motion:no-preference){.health-line{stroke-dasharray:1200;stroke-dashoffset:1200;animation:health-draw 1.2s ease-out forwards}@keyframes health-draw{to{stroke-dashoffset:0}}}
