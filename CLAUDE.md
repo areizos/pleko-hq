@@ -29,3 +29,11 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - `/fit/all/` is a hidden overview page (noindex, not linked): every exercise on one long screen, one row each, with all its drawings. Its names and cues are a copy of the Sheet in `fit/all/exercises.js`; refresh that file when the Sheet's exercises change. It needs no key and shows no logs.
 - `/fit/lab/` is a hidden compare page for drawing styles. Its `fig-lab.js` is BUILT from `fit/fig.js` by `python3 _build/fit_lab.py` (never edit it by hand); the test styles live in that script. Nothing in the app uses it.
 - The personal key never goes in the repository: it arrives in the link (`?k=`) and stays on the phone.
+
+### /fit/beta/ (pleko Fit with sign-in)
+
+- `/fit/beta/` is the version for invited friends, hidden (noindex, unlinked) until Alex approves the wording. It uses `../fig.js` and `../fit.css`; its own files are `app.js`, `app.css`, `index.html`, `version.json`. On every change bump together: `BUILD` in `app.js`, `version.json` and the `?v=N` of `app.css` and `app.js`.
+- Its server is four n8n flows in the folder "pleko Fit": send a code, check the code, the door, nightly clean-up. The pass (session token) lives on the phone only and travels in the `Authorization` header, never in a link.
+- Who is asking is decided by the server from the pass. The app never sends a person ID. Which stretch tiles a person sees also comes from the server.
+- This page shares its web address with pleko 360, so escape every value with `esc()` and never loosen the page's Content-Security-Policy.
+- Never store or ask for the reason somebody hides an exercise (it could be health data).
