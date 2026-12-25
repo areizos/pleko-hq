@@ -1,0 +1,35 @@
+/* Mock-up of the Progress screen. Sizes from the pleko ruler. */
+.top{justify-content:space-between}
+.sample{background:var(--teal-soft);border-radius:12px;padding:8px 16px;font-size:14px;margin:0 0 16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.box h2{padding:0}
+.big{font:500 44px/1.1 var(--display);margin:8px 0 0}
+.big small{font:400 16px/1.5 var(--body);color:var(--mute);margin-left:8px}
+.box svg{display:block;width:100%;height:auto;margin-top:16px;overflow:visible}
+.box text{font:12px var(--body);fill:var(--mute)}
+.box text.v{fill:var(--ink);font-weight:600;font-size:14px}
+.dot{fill:var(--teal)}.none{fill:var(--line)}
+.base{stroke:var(--line);stroke-width:1}
+.bar{fill:#9CCBCA}.hit:focus{outline:none}.hit.on .bar{fill:var(--teal)}.hit:focus-visible .bar{stroke:var(--ink);stroke-width:2}
+.hit{cursor:pointer}.hit rect.area{fill:transparent}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 16px;font-size:14px;min-height:36px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.two b{display:block;font:500 20px/1.25 var(--display)}
+.two span{font-size:14px;color:var(--mute)}
+.ex{padding:16px 0;border-bottom:1px solid var(--line)}
+.ex:last-child{border-bottom:0;padding-bottom:0}
+.ex b{display:block;font-weight:600}
+.ln{display:grid;grid-template-columns:64px 1fr 64px;gap:12px;align-items:center;margin-top:4px}
+.ln svg{margin:0}
+.ln div{font-size:14px;line-height:1.25}
+.ln div small{display:block;font-size:12px;color:var(--mute)}
+.ln div:last-child{text-align:right;font-weight:600}
+.ln div:last-child small{font-weight:400}
+.line{fill:none;stroke:var(--teal);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.first{fill:var(--card);stroke:var(--teal);stroke-width:2}
+.latest{fill:var(--orange);stroke:var(--card);stroke-width:2}
+details{font-size:14px;margin-top:12px}summary{cursor:pointer;color:var(--mute);min-height:24px}
+table{border-collapse:collapse;width:100%;margin-top:8px}td,th{text-align:right;padding:4px 0;border-bottom:1px solid var(--line);font-weight:400}td:first-child,th:first-child{text-align:left}th{color:var(--mute)}

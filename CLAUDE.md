@@ -37,3 +37,4 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - Who is asking is decided by the server from the pass. The app never sends a person ID. Which stretch tiles a person sees also comes from the server.
 - This page shares its web address with pleko 360, so escape every value with `esc()` and never loosen the page's Content-Security-Policy.
 - Never store or ask for the reason somebody hides an exercise (it could be health data).
+- `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
