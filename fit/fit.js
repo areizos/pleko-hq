@@ -3,7 +3,8 @@
    so taps never wait for the server. Entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 10;
+  var BUILD = 11;
+  var WHO = 'athletic'; // the figure every drawing uses (Alex's pick, 26 Dec 2026)
   var API = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/workout-api';
   var NEEDS = 'Needs (; = all, | = any of)';
   var app = document.getElementById('app');
@@ -197,7 +198,7 @@
     cancelAnimationFrame(RAF);
     var two = FIG.hasFront(id);
     function ang(l, svg) { return '<div class="ang" data-l="' + l + '">' + svg + '</div>'; }
-    function draw(t, n) { return two ? ang('Side', FIG.frame(id, t, n + ', from the side')) + ang(FIG.frontLabel(id), FIG.front(id, t, n + ', from ' + (FIG.frontLabel(id) === 'Above' ? 'above' : 'the front'))) : FIG.frame(id, t, n); }
+    function draw(t, n) { return two ? ang('Side', FIG.frame(id, t, n + ', from the side', WHO)) + ang(FIG.frontLabel(id), FIG.front(id, t, n + ', from ' + (FIG.frontLabel(id) === 'Above' ? 'above' : 'the front'), WHO)) : FIG.frame(id, t, n, WHO); }
     if (two) el.classList.add('two');
     if (reduce) { el.classList.add('stills'); el.innerHTML = draw(0, name + ', start') + draw(1, name + ', end'); return; }
     var last = 0;

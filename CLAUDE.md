@@ -30,6 +30,7 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - `/fit/all/` is a hidden overview page (noindex, not linked): every exercise on one long screen, one row each, with all its drawings. Its names and cues are a copy of the Sheet in `fit/all/exercises.js`; refresh that file when the Sheet's exercises change. It needs no key and shows no logs.
 - Drawing style since v9 (Alex chose "C · Outlined", 26 Dec 2026): body parts are tapered capsules with a dark outline and a light streak (`ln` and `dot` in `fit/fig.js`); equipment and thin lines stay flat (`lnFlat`, `dotFlat`). `fit/fig.js` is also loaded by `/fit/beta/` and copied into the phone apps, so bump its `?v=` there too.
 - Jumps (IDs 73 to 79, since v10): an exercise with `arc: N` in `fit/fig.js` is lifted by up to N units halfway between its two poses, so the figure leaves the ground. Rows with "Friends only" = yes in the Sheet are left out of this app and, for the owner only, of `/fit/beta/` (`mine()` in both) (`mine()` in `fit/fit.js`), because Alex does not want jumps in their own sessions; the friends' version shows them.
+- Since v11 this app draws every exercise as the athletic man (`WHO` in `fit/fit.js`, passed to `FIG.frame` and `FIG.front`). No question here: it is one person's app.
 - The personal key never goes in the repository: it arrives in the link (`?k=`) and stays on the phone.
 
 ### /fit/beta/ (pleko Fit with sign-in)
