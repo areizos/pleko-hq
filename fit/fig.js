@@ -22,8 +22,27 @@ var FIG = (function () {
     return o;
   }
   function n1(v) { return v.toFixed(1); }
-  function ln(p, q, w, c) { return '<line x1="' + n1(p[0]) + '" y1="' + n1(p[1]) + '" x2="' + n1(q[0]) + '" y2="' + n1(q[1]) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
-  function dot(p, r, c) { return '<circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="' + r + '" fill="' + c + '"/>'; }
+  function lnFlat(p, q, w, c) { return '<line x1="' + n1(p[0]) + '" y1="' + n1(p[1]) + '" x2="' + n1(q[0]) + '" y2="' + n1(q[1]) + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round"/>'; }
+  function dotFlat(p, r, c) { return '<circle cx="' + n1(p[0]) + '" cy="' + n1(p[1]) + '" r="' + r + '" fill="' + c + '"/>'; }
+
+  /* Outlined style (Alex's pick, 26 Dec 2026): body parts are tapered, with a dark outline and a light streak,
+     so overlapping limbs stay readable. Equipment and thin lines stay flat. */
+  function tone(hex, k) { var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, t = k < 0 ? 0 : 255, a = Math.abs(k);
+    return '#' + [r, g, b].map(function (v) { return ('0' + Math.round(v + (t - v) * a).toString(16)).slice(-2); }).join(''); }
+  function isBody(c) { return c === C.body || c === C.hot || c === C.far; }
+  function cap(p, q, w, k, c) { // tapered capsule from p (width w) to q (width w * k)
+    var dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1, nx = -dy / n, ny = dx / n, a = w / 2, b = w * k / 2;
+    return '<path d="M' + n1(p[0] + nx * a) + ' ' + n1(p[1] + ny * a) + 'L' + n1(q[0] + nx * b) + ' ' + n1(q[1] + ny * b) + 'A' + n1(b) + ' ' + n1(b) + ' 0 0 0 ' + n1(q[0] - nx * b) + ' ' + n1(q[1] - ny * b) + 'L' + n1(p[0] - nx * a) + ' ' + n1(p[1] - ny * a) + 'A' + n1(a) + ' ' + n1(a) + ' 0 0 0 ' + n1(p[0] + nx * a) + ' ' + n1(p[1] + ny * a) + 'Z" fill="' + c + '"/>'; }
+  function shift(p, d) { return [p[0] - d * 0.6, p[1] - d * 0.8]; }
+  function ln(p, q, w, c) {
+    if (w < 9 || !isBody(c)) return lnFlat(p, q, w, c);
+    var k = w >= 20 ? 0.74 : 0.8;
+    return cap(p, q, w + 4, k, tone(c, -0.38)) + cap(p, q, w, k, c) + lnFlat(shift(p, w * 0.18), shift(q, w * 0.14), w * 0.22, tone(c, 0.28));
+  }
+  function dot(p, r, c) {
+    if (r < 6 || !isBody(c)) return dotFlat(p, r, c);
+    return dotFlat(p, r + 2, tone(c, -0.38)) + dotFlat(p, r, c) + dotFlat(shift(p, r * 0.4), r * 0.32, tone(c, 0.3));
+  }
   function box(x, y, w, h, r, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + c + '"/>'; }
   function along(p, q, t) { return [lerp(p[0], q[0], t), lerp(p[1], q[1], t)]; }
   function off(p, q, d) { var dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1; return [-dy / n * d, dx / n * d]; }
@@ -444,7 +463,8 @@ var FIG = (function () {
         s += ln(Hp, K, 22, hot.thigh ? C.hot : C.body) + ln(K, Ft, 16, hot.calf ? C.hot : C.body) + ln([Ft[0] - 3, Ft[1] + 4], [Ft[0] + sg * 7, Ft[1] + 4], 10, C.body); }
     }
     if (q.torso) {
-      s += '<path d="M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Z" fill="' + C.body + '" stroke="' + C.body + '" stroke-width="20" stroke-linejoin="round"/>';
+      var tp = 'M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Z';
+      s += '<path d="' + tp + '" fill="none" stroke="' + tone(C.body, -0.38) + '" stroke-width="24" stroke-linejoin="round"/><path d="' + tp + '" fill="' + C.body + '" stroke="' + C.body + '" stroke-width="20" stroke-linejoin="round"/>' + lnFlat([q.c - q.sw + 2, q.sh - 3], [q.c - 2, q.sh - 3], 3.5, tone(C.body, 0.28));
       if (hot.lats) s += ln([q.c - q.sw + 1, q.sh + 14], [q.c - q.hw - 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot) + ln([q.c + q.sw - 1, q.sh + 14], [q.c + q.hw + 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot);
       if (hot.core) s += ln([q.c, lerp(q.sh, q.hip, 0.45)], [q.c, lerp(q.sh, q.hip, 0.95)], 16, C.hot);
     } else s += ln([q.c - q.sw, q.sh], [q.c + q.sw, q.sh], 24, C.body);
@@ -525,7 +545,7 @@ var FIG = (function () {
   };
 
   function svg(inner, label, bare) {
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">' + (bare ? '' : '<line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/>') + inner + '</svg>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">' + (bare ? '' : '<line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="160" cy="' + (GROUND + 3) + '" rx="78" ry="5" fill="#14302F" opacity="0.09"/>') + inner + '</svg>';
   }
   return {
     has: function (id) { return !!EX[id]; },
