@@ -3,7 +3,7 @@ var EXROWS = [[1,"Goblet squat","Thighs and glutes","A","Kettlebell","Hold the k
 var MEMORY = (function () { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; } }; })();
 var PRETEND = (function () {
   'use strict';
-  var K = ['ID', 'Exercise', 'Muscle group', 'Grade', 'Needs (; = all, | = any of)', 'Instruction 1', 'Instruction 2', 'Instruction 3'], logs = [], n = 0;
+  var K = ['ID', 'Exercise', 'Muscle group', 'Grade', 'Needs (; = all, | = any of)', 'Instruction 1', 'Instruction 2', 'Instruction 3'], logs = [], n = 0, seen = false;
   var ex = EXROWS.map(function (r) { var o = {}; K.forEach(function (k, i) { o[k] = r[i]; }); return o; }), kit = {};
   ex.forEach(function (e) { String(e[K[4]]).split(/[;|]/).forEach(function (x) { x = x.trim(); if (x) kit[x] = 1; }); });
   function day(back) { var d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); }
@@ -20,6 +20,8 @@ var PRETEND = (function () {
   MEMORY.setItem('fit2-pass', '"try-out"');
   return function (path, body) {
     if (body.action === 'profile') me.profile = body.profile;
-    return Promise.resolve({ s: 200, b: body.action === 'data' ? { ok: true, me: me, stretch: [{ label: 'Stretching', set: '' }], exercises: ex, logs: logs.slice() } : { ok: true } });
+    // The first answer takes two seconds here, so the loading screen can be seen.
+    var wait = body.action === 'data' && !seen ? 2000 : 0; seen = true;
+    return new Promise(function (r) { setTimeout(r, wait); }).then(function () { return { s: 200, b: body.action === 'data' ? { ok: true, me: me, stretch: [{ label: 'Stretching', set: '' }], exercises: ex, logs: logs.slice() } : { ok: true } }; });
   };
 })();
