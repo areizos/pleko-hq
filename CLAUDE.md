@@ -43,6 +43,12 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - Never store or ask for the reason somebody hides an exercise (it could be health data).
 - Usage (Settings, owner only) shows totals about friends. The server counts them and refuses everybody else; it never sends names, emails or IDs, so don't add per-person rows without Alex's OK and a line in the privacy note.
 - `/fit/lab/weight/` is a mock-up of the first-time questions (age, height, weight, how much you train) and the healthy weight range, waiting for Alex's OK on the wording. Alex chose "worked out on the phone, never sent" (26 Dec 2026): these answers must never reach the server. No sex question (the range is the same), no range under 18, no labels such as "overweight". Its class names start with `w-` because `fit.css` already uses `.card`, `.row`, `.err`.
+- Since v7: rest timer, "How did that feel?", Adapt today, and three set-up questions (goal, areas, machines or free weights).
+  - A log is `[day, exercise, kg, sets, reps, entry, felt]`. Sending the same `entry` again replaces the row (table `felt`, Sheet columns "Felt" and "Entry"), so never reuse an entry for another exercise.
+  - `aimOf()` has three step sizes (same, small, bigger). How it felt picks one, Adapt today moves it by one. `RANGE` holds the rep range per goal.
+  - Adapt today (`AD`) lives on the phone for one session. Never send it, never ask why. "Quiet" uses the "Noisy" column in the Sheet and only shows where it would leave something out. Mark new loud exercises there and in `fit/all/exercises.js`.
+  - `areasIn()` and `allAreas()` guess the body areas from the exercise's words. Check a new exercise in both.
+  - Goal, areas and kind are checked against fixed lists in the n8n door too. A new option needs both.
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
 
 ## Feedback kit (/kit/feedback/)
