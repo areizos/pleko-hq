@@ -83,4 +83,5 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - Eight figures: man or woman, each slim, medium, athletic or full. A build is only a row of widths in `BUILDS`, the drawing is stretched on the phone. No heights (Alex, 26 Dec 2026). Women wear a bob (`BOB`, Alex's pick).
 - The look is chosen by the person from pictures, stays on the phone and is never sent or worked out from weight.
 - Mock-up with made-up weeks: `/fit/lab/muscles/`.
+- `/fit/lab/human/` (hidden mock-up, 26 Dec 2026): the same figure bent at shoulders, elbows, hips and knees to do an exercise (`human.js`), next to today's drawing. Front and back only: there is no side drawing. Waits for Alex's verdict; delete it if the answer is no.
 - `fit/body3d.js` is the earlier 3D try that Alex rejected (not anatomical). Nothing loads it. A spinning 3D version of this look is a possible later round; ask Alex before deleting the file.
