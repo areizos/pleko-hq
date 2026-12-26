@@ -1,6 +1,6 @@
 /* Mock-up: body types for the simple front figure. Sizes follow the 4/8/12/16/24/32 ladder. */
 .bd-mock{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-left:auto}
-.bd-line{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:16px}
+.bd-line{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:16px}
 .bd-pick{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 0 8px;font:600 12px/1.25 var(--body);color:var(--ink);overflow:hidden}
 .bd-pick[aria-pressed=true]{border-color:var(--teal);background:var(--teal-soft)}
 .bd-crop{display:block;overflow:hidden;aspect-ratio:2/5}

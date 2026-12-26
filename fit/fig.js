@@ -497,11 +497,18 @@ var FIG = (function () {
      as / ls = how much of the arm / leg length is visible (limbs pointing at the camera look shorter). */
   function out(a, b, l1, l2, sgn) { var p = ik(a, b, l1, l2, 1), q = ik(a, b, l1, l2, -1), d = (p[0] - q[0]) * sgn; return Math.abs(d) < 0.5 ? (p[1] > q[1] ? p : q) : (d > 0 ? p : q); }
   var F0 = { c: 160, sh: 58, hip: 120, sw: 22, hw: 12, hx: 28, hy: 128, fx: 16, fy: 224, as: 1, ls: 1, hd: -27, torso: 1, legs: 1 };
-  /* Body types for the front view (try-out, 26 Dec 2026): [arms, legs, trunk] as a share of today's widths, then shoulders and hips wider (+) or narrower (-). */
-  var BUILDS = { now: [1, 1, 1, 0, 0], slimmer: [0.86, 0.86, 0.8, -1, -1], slim: [0.76, 0.76, 0.62, -2, -2], athletic: [0.86, 0.84, 0.7, 1, -3], fuller: [1.06, 1.06, 1.2, 0, 3] };
+  /* Body types for the front view (try-out, 26 Dec 2026): [arms, legs, trunk] as a share of today's widths, then shoulders and hips wider (+) or narrower (-). A 1 at the end = woman: a waist and a bob. */
+  var BUILDS = { now: [1, 1, 1, 0, 0], slimmer: [0.86, 0.86, 0.8, -1, -1], slim: [0.76, 0.76, 0.62, -2, -2], athletic: [0.86, 0.84, 0.7, 1, -3], athleticw: [0.76, 0.8, 0.56, -2.5, 0.5, 1], fuller: [1.06, 1.06, 1.2, 0, 3] };
+  /* The bob, drawn around the middle of the head (radius 13): behind the head, over the forehead, and seen from behind. */
+  var BOB = {
+    under: 'M-13 15C-19 10 -20 -16 0 -18C20 -16 19 10 13 15C10 17 7 15 7 12L-7 12C-7 15 -10 17 -13 15Z',
+    over: 'M-14 3C-19 -12 -10 -18 0 -18C10 -18 19 -12 14 3C13 -4 10 -8 5 -10C0 -6 -7 -4 -11 -5C-13 -3 -14 0 -14 3Z',
+    back: 'M-14 14C-20 6 -19 -17 0 -18C19 -17 20 6 14 14C7 18 -7 18 -14 14Z'
+  };
   function frontFigure(q0, fx) {
     var q = {}, k; for (k in F0) q[k] = F0[k]; for (k in q0) q[k] = q0[k];
-    var B = BUILDS[q.build] || BUILDS.now, wa = B[0], wl = B[1], wt = B[2]; q.sw += B[3]; q.hw += B[4];
+    var B = BUILDS[q.build] || BUILDS.now, wa = B[0], wl = B[1], wt = B[2], woman = B[5]; q.sw += B[3]; q.hw += B[4];
+    function hair(d) { return '<path d="' + d + '" transform="translate(' + q.c + ' ' + n1(q.sh + q.hd) + ')" fill="' + tone(C.body, -0.55) + '"/>'; }
     var hot = fx.hot || {}, s = '', arms = '', sg, S, Hn, E, Hp, Ft, K;
     if (fx.back) s += fx.back(q);
     for (sg = -1; sg <= 1; sg += 2) {
@@ -511,13 +518,15 @@ var FIG = (function () {
         s += ln(Hp, K, 22 * wl, hot.thigh ? C.hot : C.body) + ln(K, Ft, 16 * wl, hot.calf ? C.hot : C.body) + ln([Ft[0] - 3, Ft[1] + 4], [Ft[0] + sg * 7, Ft[1] + 4], Math.max(9.2, 10 * wl), C.body); }
     }
     if (q.torso) {
-      var tp = 'M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Z';
+      var wy = n1(lerp(q.sh, q.hip, 0.58)), wx = q.hw - 4, tp = woman ? 'M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'Q' + n1(q.c + q.sw - 5) + ' ' + n1(lerp(q.sh, q.hip, 0.36)) + ' ' + n1(q.c + wx) + ' ' + wy + 'Q' + n1(q.c + q.hw) + ' ' + n1(lerp(q.sh, q.hip, 0.78)) + ' ' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Q' + n1(q.c - q.hw) + ' ' + n1(lerp(q.sh, q.hip, 0.78)) + ' ' + n1(q.c - wx) + ' ' + wy + 'Q' + n1(q.c - q.sw + 5) + ' ' + n1(lerp(q.sh, q.hip, 0.36)) + ' ' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'Z' : 'M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Z';
       s += '<path d="' + tp + '" fill="none" stroke="' + tone(C.body, -0.38) + '" stroke-width="' + n1(20 * wt + 4) + '" stroke-linejoin="round"/><path d="' + tp + '" fill="' + C.body + '" stroke="' + C.body + '" stroke-width="' + n1(20 * wt) + '" stroke-linejoin="round"/>' + lnFlat([q.c - q.sw + 2, q.sh - 3], [q.c - 2, q.sh - 3], 3.5, tone(C.body, 0.28));
       if (hot.lats) s += ln([q.c - q.sw + 1, q.sh + 14], [q.c - q.hw - 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot) + ln([q.c + q.sw - 1, q.sh + 14], [q.c + q.hw + 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot);
       if (hot.core) s += ln([q.c, lerp(q.sh, q.hip, 0.45)], [q.c, lerp(q.sh, q.hip, 0.95)], 16, C.hot);
     } else s += ln([q.c - q.sw, q.sh], [q.c + q.sw, q.sh], 24, C.body);
     if (hot.chest) s += ln([q.c - q.sw + 6, q.sh + 8], [q.c + q.sw - 6, q.sh + 8], 13, C.hot);
+    if (woman && !hot.lats) s += hair(BOB.under);
     s += '<circle cx="' + q.c + '" cy="' + n1(q.sh + q.hd) + '" r="' + L.head + '" fill="' + C.body + '"' + (q.torso ? '' : ' stroke="#fff" stroke-width="2"') + '/>';
+    if (woman) s += hair(hot.lats ? BOB.back : BOB.over);
     if (fx.mid) s += fx.mid(q);
     s += arms;
     if (fx.front) s += fx.front(q);
