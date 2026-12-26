@@ -51,7 +51,12 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
   - Adapt today (`AD`) lives on the phone for one session. Never send it, never ask why. "Quiet" uses the "Noisy" column in the Sheet and only shows where it would leave something out. Mark new loud exercises there and in `fit/all/exercises.js`.
   - `areasIn()` and `allAreas()` guess the body areas from the exercise's words. Check a new exercise in both.
   - Goal, areas and kind are checked against fixed lists in the n8n door too. A new option needs both.
-- `/fit/lab/next/` is a try-out of the coming version with made-up workouts, built by `python3 _build/fit_preview.py` from `fit/beta/` and `fit/fig.js`. Never edit its files by hand (only `sample.js` is written by hand). It swaps the phone's memory for a stand-in and never calls the server. Delete it once that version is live.
+- Since v10: Progress (`progress.js`, `window.PlekoProgress`), warm-up and cool-down, "Made by pleko · Free for friends forever".
+  - Progress has three tabs: Muscles (last 7 days), Bests, Months. Everything is worked out on the phone from the logs; nothing new is sent. No streaks, no missed days, a lower month is only a number.
+  - Muscles: sets per muscle, a helper muscle counts half, full colour needs at least 6 sets (`FULL`). `musclesOf()` reads the Sheet's "Muscle group" and "Feel it in" words: check a new exercise there. It shows the 3D body (`../muscle3d.js`), else the flat figure, else only the list. Man or Woman is the person's pick, kept in `fit2-look`, wiped on sign-out, never sent.
+  - A best is more kilos, or more reps with the same kilos (`beats()`); the same rule counts "new best" when a session ends.
+  - Warm-up (`WARM`, `warmMoves`, setting `fit2-warm`) and cool-down (`coolMoves`) are never logged or sent. Their two drawings are `EX.march` and `EX.arms` in `fit/fig.js`.
+  - The "made by" line (`made()`) links to `https://pleko.es/v/en/fit/`. Slogan wording is Alex's: "free for friends forever".
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
 
 ## Feedback kit (/kit/feedback/)

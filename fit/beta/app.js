@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 9;
+  var BUILD = 10;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
   var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
@@ -12,7 +12,7 @@
     get: function (k) { try { return JSON.parse(localStorage.getItem('fit2-' + k)); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem('fit2-' + k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem('fit2-' + k); } catch (e) {} },
-    wipe: function () { ['pass', 'data', 'q', 's', 'rest', 'body', 'who', 'draft', 'inv'].forEach(LS.del); }
+    wipe: function () { ['pass', 'data', 'q', 's', 'rest', 'body', 'look', 'warm', 'who', 'draft', 'inv'].forEach(LS.del); }
   };
   var INVITE = (/^[a-f0-9]{16}$/.exec(String(new URLSearchParams(location.search).get('i') || '').trim().toLowerCase()) || [''])[0];
   // Android's saved app opens without the invite in its link but shares this memory, so the invite waits here until it is used.
@@ -266,9 +266,10 @@
   function compare(c, w, s, r) {
     if (c.grade === 'S') return { cmp: 'stretch' };
     var prev = logsOf(c.id); if (!prev.length) return { cmp: 'first' };
+    var own = st.res && st.res[st.i] && st.res[st.i].entry;
     var l = lastOf(c.id), lt = totalOf(l.w, l.s, l.r), nt = totalOf(w, s, r);
-    var totals = prev.map(function (x) { return totalOf(x[2] || 0, x[3], x[4]); });
-    return { cmp: nt > lt ? 'up' : nt < lt ? 'down' : 'same', pct: Math.round((nt - lt) / lt * 100), best: nt > Math.max.apply(null, totals) };
+    // A best is the same thing here and on the Progress screen: more kilos, or more reps with the same kilos.
+    return { cmp: nt > lt ? 'up' : nt < lt ? 'down' : 'same', pct: Math.round((nt - lt) / lt * 100), best: prev.filter(function (x) { return !own || x[5] !== own; }).every(function (x) { return PlekoProgress.beats(Number(w) || 0, r, { w: Number(x[2]) || 0, r: Number(x[4]) || 0 }); }) };
   }
 
   /* ---------- saving in the background ---------- */
@@ -340,6 +341,8 @@
 
   /* ---------- screens: signing in ---------- */
   var BRAND = '<span class="brand">pleko <em>Fit</em></span>';
+  // The link goes through pleko.es/v/, so visits from the app can be counted there. Nothing about the person travels with it.
+  function made(link) { return '<p class="made">' + (link ? '<a href="https://pleko.es/v/en/fit/" target="_blank" rel="noopener">Made by pleko</a>' : 'Made by pleko') + ' · Free for friends forever</p>'; }
   function shell(html) { cancelAnimationFrame(RAF); app.innerHTML = html + '<p class="sync" id="sync" role="status"></p>'; syncNote(); window.scrollTo(0, 0); }
   function form(id, fn) { document.getElementById(id).addEventListener('submit', function (ev) { ev.preventDefault(); fn(); }); }
   function say(t) { var e = document.getElementById('err'); if (e) e.textContent = t; }
@@ -356,8 +359,8 @@
     '<p>Questions: <a href="mailto:hello@pleko.es">hello@pleko.es</a>. Full policy: <a href="https://pleko.es/en/privacy/" target="_blank" rel="noopener">pleko.es/en/privacy</a>.</p>';
   var GLOGO = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="20" viewBox="0 0 24 24" width="20"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/><path d="M1 1h22v22H1z" fill="none"/></svg>';
   function hello(notice) {
-    return INVITE && !notice ? '<h1>Thank you for <em>coming along</em></h1><p class="lead">This is a free app by pleko, invite only. Tell it where you are and how long you have, and it picks your exercises.</p>'
-      : '<h1>Welcome <em>back</em></h1><p class="lead">' + esc(notice || 'This is a free app by pleko, invite only.') + '</p>';
+    return INVITE && !notice ? '<h1>Thank you for <em>coming along</em></h1><p class="lead">pleko Fit is free for friends forever. Tell it where you are and how long you have, and it picks your exercises.</p>'
+      : '<h1>Welcome <em>back</em></h1><p class="lead">' + esc(notice || 'Free for friends forever, by invite.') + '</p>';
   }
   function saveFirst(notice) {
     var steps = IOS ? ['Tap <b>Share</b>, the square with an arrow. If you can\'t see it, tap the three dots first.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'If you see <b>Open as Web App</b>, leave it on. Tap <b>Add</b>.', 'Open <b>pleko Fit</b> from your Home Screen and sign in there.']
@@ -600,12 +603,14 @@
     for (var k = 0; k < Math.max(tg, n); k++) pips += '<i class="' + (k < n ? 'on' : '') + '"></i>';
     if (p.home) places.push('Home'); if (p.gym) places.push('Gym'); if (!places.length) places.push('Anywhere');
     shell('<header class="top">' + BRAND + '<button class="link" id="settings">Settings</button></header>' +
-      '<section class="week" aria-label="This week"><div class="pips">' + pips + '</div><div class="mute">' + (n >= tg ? 'Week done: ' + n + ' of ' + tg + ' sessions' : n + ' of ' + tg + ' sessions this week') + '</div></section>' +
+      '<section class="week" aria-label="This week"><div class="pips">' + pips + '</div><div class="mute">' + (n >= tg ? 'Week done: ' + n + ' of ' + tg + ' sessions' : n + ' of ' + tg + ' sessions this week') + '</div><button class="link" id="prog">See your progress ›</button></section>' +
       '<h1>Where are you <em>training</em>?</h1><div class="grid">' +
       places.map(function (x) { return '<button class="tile" data-p="' + x + '">' + x + (x === 'Anywhere' ? '<small>no equipment</small>' : '') + '</button>'; }).join('') +
-      (D.stretch || []).map(function (x) { var a = x.label.split(': '); return '<button class="tile soft" data-p="' + esc(x.label) + '">' + esc(a[0]) + (a[1] ? '<small>' + esc(a[1]) + '</small>' : '') + '</button>'; }).join('') + '</div>');
-    on('[data-p]', function (b) { time(b.dataset.p); }); on('#settings', settings);
+      (D.stretch || []).map(function (x) { var a = x.label.split(': '); return '<button class="tile soft" data-p="' + esc(x.label) + '">' + esc(a[0]) + (a[1] ? '<small>' + esc(a[1]) + '</small>' : '') + '</button>'; }).join('') + '</div>' + made(true));
+    on('[data-p]', function (b) { time(b.dataset.p); }); on('#settings', settings); on('#prog', function () { progress(); });
   }
+  function isSecs(e) { return /seconds/.test(String(e['Starting suggestion'] || '')) || /plank/i.test(e.Exercise); }
+  function progress() { PlekoProgress.open({ shell: shell, on: on, esc: esc, back: home, bars: bars, secs: isSecs, logs: logs(), exercises: D.exercises, today: today(), minEx: MIN_EX, look: LS.get('look'), saveLook: function (l) { LS.set('look', l); } }); }
   function time(p) {
     // Quiet only shows where it would leave something out.
     var stretch = !!stretchOf(p), loud = !stretch && visible().filter(eligibleAt(p)).some(noisy), LV = [[-1, 'Easier'], [0, 'As usual'], [1, 'Harder']];
@@ -631,7 +636,8 @@
         shell('<h1>Nothing fits <em>' + (changed ? 'today' : 'yet') + '</em></h1><p class="lead">' + (changed ? 'Today\'s changes leave no exercises here. Go back and switch one off.' : 'Add equipment or show some hidden exercises in Settings.') + '</p><button class="btn" id="back">' + (changed ? 'Go back' : 'Open Settings') + '</button>');
         on('#back', changed ? function () { time(p); } : settings); return;
       }
-      st = { plan: plan, i: 0, place: p, mins: +b.dataset.m, stat: [], res: {}, draft: {}, excl: [] }; show();
+      st = { plan: plan, i: 0, place: p, mins: +b.dataset.m, stat: [], res: {}, draft: {}, excl: [] };
+      if (stretch || !warmOn()) show(); else { save(); warmUp(+b.dataset.m); }
     });
   }
   function settings() {
@@ -639,7 +645,7 @@
     function row(id, t, v, c) { return '<button class="set ' + (c || '') + '" id="' + id + '"><span>' + t + '</span><small>' + v + '</small></button>'; }
     shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Your <em>settings</em></h1>' +
       row('s-name', 'First name', esc(D.me.name)) + row('s-often', 'Sessions per week', target()) + row('s-home', 'Equipment at home', kit(p.home)) + row('s-gym', 'Equipment at the gym', kit(p.gym)) + row('s-hide', 'Exercises', (p.hidden || []).length + ' hidden') +
-      row('s-goal', 'Goal', nameOf(GOALS, p.goal, 'not set')) + row('s-focus', 'Work on more', (p.focus || []).join(', ') || 'no area') + row('s-kind', 'Machines or free weights', p.kind === 'learn' ? 'Learning free weights' : nameOf(KINDS, p.kind, 'not set')) + row('s-rest', 'Rest between exercises', restSecs() ? restSecs() + ' seconds' : 'off') + row('s-body', 'Healthy weight range', 'only on this phone') +
+      row('s-goal', 'Goal', nameOf(GOALS, p.goal, 'not set')) + row('s-focus', 'Work on more', (p.focus || []).join(', ') || 'no area') + row('s-kind', 'Machines or free weights', p.kind === 'learn' ? 'Learning free weights' : nameOf(KINDS, p.kind, 'not set')) + row('s-rest', 'Rest between exercises', restSecs() ? restSecs() + ' seconds' : 'off') + row('s-warm', 'Warm-up and cool-down', warmOn() ? 'on' : 'off') + row('s-body', 'Healthy weight range', 'only on this phone') +
       (D.me.owner ? row('s-inv', 'Invite a friend', '') + row('s-use', 'Usage', 'totals') : '') + (window.PlekoFeedback ? row('s-fb', 'Idea or problem?', 'tell Alex') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
     on('#back', home);
@@ -668,6 +674,7 @@
         [0, 30, 60, 90, 120].map(function (n) { return '<button type="button" class="opt" data-r="' + n + '" aria-pressed="' + (n === restSecs()) + '">' + (n ? n + ' seconds' : 'Off') + '</button>'; }).join('') + '</div>');
       on('#back', settings); on('[data-r]', function (b) { LS.set('rest', +b.dataset.r); settings(); });
     });
+    on('#s-warm', function () { LS.set('warm', !warmOn()); var y = window.scrollY; settings(); window.scrollTo(0, y); document.getElementById('s-warm').focus({ preventScroll: true }); });
     on('#s-body', function () { if (LS.get('body')) bodyResult(settings); else bodyIntro(settings); });
     on('#s-inv', invite); on('#s-use', usage); on('#s-fb', function () { feedback('Settings'); }); on('#s-out', signOut); on('#s-del', deleteMe);
   }
@@ -756,7 +763,7 @@
   }
   function go(j) { if (j < 0 || j >= st.plan.length || j === st.i) return; var dir = j > st.i ? 'l' : 'r'; st.i = j; show(dir); }
   function advance() { var n = st.plan.length; for (var k = 1; k <= n; k++) { var j = (st.i + k) % n; if (!st.stat[j]) { var dir = j > st.i ? 'l' : 'r'; st.i = j; show(dir); return; } } finish(); }
-  function badge(r) { return r.cmp === 'up' ? '<span class="up">▲ +' + r.pct + '%' + (r.best ? ' · best yet' : '') + '</span>' : r.cmp === 'down' ? '<span class="down">▼ ' + r.pct + '%</span>' : r.cmp === 'same' ? 'same as last time' : r.cmp === 'stretch' ? 'done' : 'first time'; }
+  function badge(r) { return r.cmp === 'up' ? '<span class="up">▲ +' + r.pct + '%' + (r.best ? ' · best yet' : '') + '</span>' : r.best ? '<span class="up">Best yet</span>' : r.cmp === 'down' ? '<span class="down">▼ ' + r.pct + '%</span>' : r.cmp === 'same' ? 'same as last time' : r.cmp === 'stretch' ? 'done' : 'first time'; }
   function logIt(c, w, s, r, text) {
     var idx = st.i, cmp = compare(c, w, s, r);
     var entry = (st.res[idx] && st.res[idx].entry) || rid();
@@ -873,14 +880,80 @@
     });
     on('#next', function () { st.stat[st.i] = 'skip'; advance(); });
   }
+  /* ---------- warm-up and cool-down: guided, 30 seconds a move, never logged and never sent ---------- */
+  var WARM = [
+    { id: 'march', name: 'March on the spot', cue: 'Lift your knees and swing your arms.' },
+    { id: 'arms', name: 'Arm raises', cue: 'Sweep both arms up, then down again.', areas: ['Shoulders', 'Chest', 'Back', 'Arms'] },
+    { id: '11', name: 'Small knee bends', cue: 'Go a little way down, then up. Nice and slow.', areas: ['Legs', 'Buttocks'] },
+    { id: '42', name: 'Cat-cow', cue: 'On all fours: round your back, then let it sink.', areas: ['Back', 'Core'] },
+    { id: '3', name: 'Glute bridge', cue: 'On your back: lift your hips, then lower them slowly.', areas: ['Buttocks', 'Legs'] },
+    { id: '12', name: 'Bird dog', cue: 'On all fours: reach one arm and the opposite leg.', areas: ['Core', 'Back'] }
+  ];
+  function warmOn() { return LS.get('warm') !== false; }
+  function planned() { return st.plan.filter(function (c, k) { return c.grade !== 'S' && (!st.stat.length || st.stat[k] !== 'skip'); }).map(function (c) { return D.exercises.filter(function (e) { return String(e.ID) === c.id; })[0]; }).filter(Boolean); }
+  // Marching always comes first. The others are the ones closest to what this session works. Hidden exercises and "go easy on" are respected.
+  function warmMoves(minutes) {
+    var areas = [].concat.apply([], planned().map(allAreas)), ok = {}; visible().filter(fitsToday).forEach(function (e) { ok[String(e.ID)] = 1; });
+    var rest = WARM.slice(1).filter(function (m) { return (ok[m.id] || m.id === 'arms') && !hits(AD.easy, m.areas); }).map(function (m, i) { return { m: m, i: i, n: areas.filter(function (a) { return m.areas.indexOf(a) >= 0; }).length }; });
+    rest.sort(function (a, b) { return b.n - a.n || a.i - b.i; });
+    var chosen = rest.slice(0, minutes < 10 ? 1 : minutes < 30 ? 3 : 5).map(function (x) { return x.m; });
+    return WARM.filter(function (m, i) { return !i || chosen.indexOf(m) >= 0; });
+  }
+  // Stretches for the areas this session worked, without equipment. The spread comes first, so three stretches are three areas.
+  function coolMoves() {
+    if (!D.stretch || !D.stretch[0] || st.plan.some(function (c) { return c.grade === 'S'; })) return [];
+    var want = {}; planned().forEach(function (e) { mainAreas(e).forEach(function (a) { want[a] = (want[a] || 0) + 1; }); });
+    var pool = stretches(D.stretch[0]).filter(fitsToday), out = [];
+    while (out.length < 3) {
+      var best = null, top = 0;
+      pool.forEach(function (e) { if (out.indexOf(e) >= 0) return; var n = areasIn(e['Muscle group']).reduce(function (p, a) { return Math.max(p, want[a] || 0); }, 0); if (n > top) { top = n; best = e; } });
+      if (!best) break;
+      out.push(best); areasIn(best['Muscle group']).forEach(function (a) { want[a] = (want[a] || 0) / 4; });
+    }
+    return out.map(function (e) { var t = [e['Instruction 1'], e['Instruction 2'], e['Instruction 3']].join(' '); return { id: String(e.ID), name: e.Exercise, cue: e['Instruction 1'], more: e['Instruction 2'], sides: /swap (legs|sides)|front leg|back leg|crossed leg|same shoulder|opposite knee/i.test(t) }; });
+  }
+  function howLong(n) { var s = n * 30; return s < 60 ? s + ' seconds' : s === 90 ? 'a minute and a half' : s % 60 ? Math.floor(s / 60) + ' and a half minutes' : s / 60 + (s === 60 ? ' minute' : ' minutes'); }
+  function warmUp(minutes) {
+    var mv = warmMoves(minutes);
+    shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Warm up <em>first</em>?</h1><p class="lead">' + mv.length + ' easy moves, ' + howLong(mv.length) + '. They wake up what you are about to use.</p><ul class="moves">' + mv.map(function (m) { return '<li>' + esc(m.name) + '</li>'; }).join('') + '</ul>' +
+      '<div class="stack"><button class="btn big" id="go">Start the warm-up</button><button class="btn ghost" id="skip">Go straight to the exercises</button></div><p class="mute">A warm-up is not logged. You can switch it off in Settings.</p>');
+    on('#back', function () { var p = st.place; LS.del('s'); st = {}; time(p); }); on('#skip', function () { show(); }); on('#go', function () { guide('Warm-up', mv, function () { show(); }, 'To the exercises'); });
+  }
+  function guide(title, mv, done, leave) {
+    var i = 0, LEN = 30, left = LEN * 1000, end = 0, half = false;
+    function stop() { stopT(); left = end ? Math.max(0, end - Date.now()) : left; end = 0; }
+    function draw() {
+      var m = mv[i];
+      shell('<article class="card"><header class="top"><span class="mute">' + title + ', ' + (i + 1) + ' of ' + mv.length + '</span><button class="link" id="g-leave">' + leave + ' ›</button></header><h2>' + esc(m.name) + '</h2>' +
+        (FIG.has(m.id) ? '<div class="fig" id="fig"></div>' : '') + '<p class="g-cue">' + esc(m.cue) + (m.more ? '<br>' + esc(m.more) : '') + '</p><p class="g-side" id="g-side" role="status">' + (m.sides ? (half ? 'Now the other side' : 'First side') : '') + '</p>' +
+        '<div class="bottom"><div class="timer run" id="tm" role="timer"></div><div class="rbar" aria-hidden="true"><i id="rb"></i></div><div class="row"><button class="btn ghost" id="g-pause">Pause</button><button class="btn" id="g-next">' + (i + 1 < mv.length ? 'Next' : 'Done') + '</button></div></div></article>');
+      var fig = document.getElementById('fig'); if (fig) playFigure(fig, m.id, m.name);
+      on('#g-leave', function () { stop(); done(); }); on('#g-next', next); on('#g-pause', function (b) { if (end) { stop(); b.textContent = 'Carry on'; } else { b.textContent = 'Pause'; run(); } });
+      run();
+    }
+    function next() { stopT(); end = 0; left = LEN * 1000; half = false; i++; if (i < mv.length) draw(); else done(); }
+    function run() {
+      end = Date.now() + left;
+      function tick() {
+        var n = document.getElementById('tm'), ms = end - Date.now(); if (!n) { stopT(); return; }
+        n.textContent = Math.max(0, Math.ceil(ms / 1000)); document.getElementById('rb').style.width = Math.max(0, Math.min(100, ms / LEN / 10)) + '%';
+        if (mv[i].sides && !half && ms <= LEN * 500 && ms > 0) { half = true; document.getElementById('g-side').textContent = 'Now the other side'; beep(660, 0.25); }
+        if (ms <= 0) { beep(880, 0.4); try { navigator.vibrate && navigator.vibrate(120); } catch (x) {} next(); }
+      }
+      stopT(); TM = setInterval(tick, 250); tick();
+    }
+    keepAwake(); draw();
+  }
   function finish() {
     var nd = st.stat.filter(function (x) { return x === 'done'; }).length, rows = '', n = sessionsNow(), tg = target();
     st.plan.forEach(function (c, k) { var r = st.res[k]; rows += '<div><span>' + esc(c.name) + '</span><span>' + (r && st.stat[k] === 'done' ? badge(r) : '<span class="mute">skipped</span>') + '</span></div>'; });
     LS.del('s'); stopR(); st.rest = null;
+    var cool = nd && warmOn() ? coolMoves() : [], nb = st.plan.filter(function (c, k) { return st.stat[k] === 'done' && st.res[k] && st.res[k].best; }).length;
     var ask = st.ask != null && st.stat[st.ask] === 'done' && !st.res[st.ask].feel;
-    shell('<article class="card"><h1>' + (nd ? 'Session <em>done</em>' : 'Nothing logged') + '</h1><p class="mute">' + nd + ' exercise' + (nd === 1 ? '' : 's') + ' logged · this week ' + n + ' of ' + tg + '</p><div class="sum">' + rows + '</div><div class="bottom">' + (ask ? feelHtml(st.ask, st.plan[st.ask].name) : '') + '<button class="btn big" id="back">Back to start</button></div></article>');
+    shell('<article class="card"><h1>' + (nd ? 'Session <em>done</em>' : 'Nothing logged') + '</h1><p class="mute">' + nd + ' exercise' + (nd === 1 ? '' : 's') + ' logged · this week ' + n + ' of ' + tg + (nb ? ' · <b class="up">' + nb + ' new best' + (nb === 1 ? '' : 's') + '</b>' : '') + '</p><div class="sum">' + rows + '</div><div class="bottom">' + (ask ? feelHtml(st.ask, st.plan[st.ask].name) : '') + (cool.length ? '<div class="cool"><b>Cool down?</b><span>' + (cool.length === 1 ? 'One stretch' : cool.length + ' stretches') + ' for what you just used, ' + howLong(cool.length) + '.</span></div><div class="row"><button class="btn ghost" id="back">Back to start</button><button class="btn" id="cool">Cool down</button></div>' : '<button class="btn big" id="back">Back to start</button>') + '</div></article>');
     wireFeel(app);
     on('#back', home);
+    on('#cool', function () { guide('Cool-down', cool, function () { shell('<article class="card"><h1>All <em>done</em></h1><p class="lead">Have some water. See you next time.</p><div class="bottom"><button class="btn big" id="back">Back to start</button></div></article>'); on('#back', home); }, 'Finish'); });
   }
 
   /* ---------- swipe ---------- */
@@ -913,11 +986,11 @@
   });
 
   /* ---------- start ---------- */
-  function msg(t, sub, retry) { shell('<header class="top">' + BRAND + '</header><h1>' + t + '</h1><p class="lead">' + sub + '</p>' + (retry ? '<button class="btn" id="again">Try again</button>' : '')); if (retry) on('#again', start); }
+  function msg(t, sub, retry, sign) { shell('<header class="top">' + BRAND + '</header><h1>' + t + '</h1><p class="lead">' + sub + '</p>' + (retry ? '<button class="btn" id="again">Try again</button>' : '') + (sign ? made() : '')); if (retry) on('#again', start); }
   function start() {
     if (!PASS) { signIn(); return; }
     if (D && D.me) { if (!D.me.setup) setup(); else if (!resume()) home(); flush(); refresh(); return; }
-    msg('Getting things <em>ready</em>', 'The first time takes a few seconds. After that it is instant.');
+    msg('Getting things <em>ready</em>', 'The first time takes a few seconds. After that it is instant.', false, true);
     loadData().then(function (ok) { if (!PASS) return; if (!ok) { msg('That did <em>not</em> work', 'The server gave no answer.', true); return; } if (!D.me.setup) setup(); else if (!resume()) home(); flush(); })
       .catch(function () { msg('No <em>connection</em>', 'I could not reach the server.', true); });
   }

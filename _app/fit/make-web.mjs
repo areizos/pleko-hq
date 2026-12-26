@@ -16,7 +16,7 @@ function swap(text, from, to, times, file) {
 function copy(from, to = from) { mkdirSync(dirname(join(www, to)), { recursive: true }); cpSync(join(root, from), join(www, to)); }
 
 rmSync(www, { recursive: true, force: true });
-['fit/fig.js', 'fit/fit.css', 'fit/icon.svg', 'fit/apple-touch-icon.png', 'fit/beta/app.css', 'fit/beta/version.json',
+['fit/fig.js', 'fit/fit.css', 'fit/icon.svg', 'fit/apple-touch-icon.png', 'fit/beta/app.css', 'fit/beta/progress.js', 'fit/musclemap.css', 'fit/musclemap-data.js', 'fit/musclemap.js', 'fit/musclemap-LICENSE.txt', 'fit/muscle3d.js', 'fit/muscle3d.bin', 'fit/muscle3d-woman.bin', 'fit/muscle3d-LICENSE.txt', 'fit/beta/version.json',
   'kit/feedback/feedback.js', 'kit/feedback/feedback.css', 'fonts/source-sans-3-latin.woff2', 'fonts/literata-latin.woff2'].forEach(f => copy(f));
 
 let js = readFileSync(join(root, 'fit/beta/app.js'), 'utf8');
