@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 5;
+  var BUILD = 6;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
   var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
@@ -513,7 +513,7 @@
   /* ---------- screen: usage, for the owner only (the server refuses everybody else) ---------- */
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function dayName(d) { return Number(d.slice(8)) + ' ' + MON[Number(d.slice(5, 7)) - 1]; }
-  function bars(ws, key, sel, word) {
+  function bars(ws, key, sel, word, tone) {
     var H = 96, W = 328 / ws.length, bw = 20, top = Math.max.apply(null, ws.map(function (w) { return w[key]; })) || 1, g = '', last = '', lastX = -99;
     ws.forEach(function (w, i) {
       var v = w[key], h = v / top * (H - 20), y = H - h, r = Math.min(4, h), x = W * i + W / 2, m = MON[Number(w.from.slice(5, 7)) - 1];
@@ -523,7 +523,7 @@
       if (m !== last && x - lastX > 40) { g += '<text x="' + x + '" y="' + (H + 20) + '" text-anchor="middle">' + m + '</text>'; lastX = x; }
       last = m;
     });
-    return '<svg viewBox="0 0 328 ' + (H + 28) + '">' + g + '<line class="base" x1="0" x2="328" y1="' + H + '" y2="' + H + '"/></svg>';
+    return '<svg class="' + (tone || '') + '" viewBox="0 0 328 ' + (H + 28) + '">' + g + '<line class="base" x1="0" x2="328" y1="' + H + '" y2="' + H + '"/></svg>';
   }
   function usage() {
     var HEAD = '<header class="top"><button class="link" id="back">‹ Settings</button></header><h1>Is it being <em>used</em>?</h1>';
@@ -533,16 +533,19 @@
       if (r.s !== 200 || !r.b.ok) throw new Error('usage');
       var u = r.b, ws = u.weeks, sel = ws.length - 1;
       function fact(n, t) { return '<div><b>' + n + '</b><span>' + t + '</span></div>'; }
+      // One dot per friend, filled if they trained this week. One block per exercise, the last one cut to size.
+      function dots() { var h = ''; for (var i = 0; i < u.joined; i++) h += '<i' + (i < u.trained7 ? ' class="on"' : '') + '></i>'; return '<div class="who" aria-hidden="true">' + h + '</div>'; }
+      function blocks(n) { var g = '', x = 0, w; n = Math.min(Number(n) || 0, 12); while (n > 0.05) { w = Math.min(n, 1) * 20; g += '<rect x="' + x + '" width="' + w.toFixed(1) + '" height="20" rx="' + Math.min(4, w / 2).toFixed(1) + '"/>'; x += 24; n -= 1; } return g ? '<svg class="blocks" viewBox="0 0 328 20" aria-hidden="true">' + g + '</svg>' : ''; }
       if (!u.joined) { shell(HEAD + '<p class="lead">Nobody has joined yet. Your own workouts are not counted here.</p>'); on('#back', settings); return; }
       function draw(focus) {
         var w = ws[sel], open = !!app.querySelector('.box details[open]'), when = sel === ws.length - 1 ? 'This week' : 'Week of ' + dayName(w.from);
         shell(HEAD + '<p class="mute">Friends only. Your own workouts are not counted.</p>' +
-          '<section class="box"><h2>People</h2><p class="bignum">' + u.trained7 + ' of ' + u.joined + '<small>trained in the last 7 days</small></p><div class="facts">' +
+          '<section class="box"><h2 class="k orange">People</h2><p class="bignum">' + u.trained7 + ' of ' + u.joined + '<small>trained in the last 7 days</small></p>' + dots() + '<div class="facts">' +
           fact(u.trained30, 'trained in the last 30 days') + fact(u.never, 'joined, never logged') + fact(u.opened7, 'opened the app in 7 days') + fact(u.opened30, 'opened the app in 30 days') + '</div></section>' +
-          '<section class="box"><h2>How often</h2><p class="mute">Sessions per week. Tap a bar.</p>' + bars(ws, 'sessions', sel, 'sessions') + '<h2 class="next">How much</h2><p class="mute">Exercises logged per week.</p>' + bars(ws, 'exercises', sel, 'exercises') +
+          '<section class="box"><h2 class="k teal">How often</h2><p class="mute">Sessions per week. Tap a bar.</p>' + bars(ws, 'sessions', sel, 'sessions') + '<h2 class="next k plum">How much</h2><p class="mute">Exercises logged per week.</p>' + bars(ws, 'exercises', sel, 'exercises', 'plum') +
           '<p class="mute" aria-live="polite">' + when + ': ' + w.people + (w.people === 1 ? ' person, ' : ' people, ') + w.sessions + (w.sessions === 1 ? ' session, ' : ' sessions, ') + w.exercises + (w.exercises === 1 ? ' exercise' : ' exercises') + '</p>' +
           '<details' + (open ? ' open' : '') + '><summary>See it as a table</summary><table><tr><th>Week of</th><th>People</th><th>Sessions</th><th>Exercises</th></tr>' + ws.slice().reverse().map(function (x) { return '<tr><td>' + dayName(x.from) + '</td><td>' + x.people + '</td><td>' + x.sessions + '</td><td>' + x.exercises + '</td></tr>'; }).join('') + '</table></details></section>' +
-          '<section class="box"><h2>A typical session</h2><div class="facts">' + fact(u.perSession, 'exercises') + fact(u.mins ? u.mins + ' min' : 'none yet', 'the length they picked, not timed') + '</div></section>');
+          '<section class="box"><h2 class="k honey">A typical session</h2>' + blocks(u.perSession) + '<div class="facts">' + fact(u.perSession, 'exercises') + fact(u.mins ? u.mins + ' min' : 'none yet', 'the length they picked, not timed') + '</div></section>');
         on('#back', settings);
         app.querySelectorAll('.hit').forEach(function (b) {
           function pickIt() { var y = window.scrollY, k = b.closest('svg') === app.querySelectorAll('svg')[0] ? 0 : 1; sel = +b.dataset.i; draw(k); window.scrollTo(0, y); }

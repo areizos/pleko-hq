@@ -56,3 +56,10 @@ a{color:var(--teal)}
 .or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:16px 0 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .or+form label{margin-top:12px}
+/* The added brand colours. Plum may carry text; honey is for shapes only (too faint on white). */
+:root{--plum:#8A3A73;--plum-soft:#DDBFD3;--honey:#D9A21B;--orange-soft:#F3D3BD}
+.k{display:flex;align-items:center;gap:8px}.k::before{content:"";flex:none;width:12px;height:12px;border-radius:999px;background:var(--teal)}
+.k.orange::before{background:var(--orange)}.k.plum::before{background:var(--plum)}.k.honey::before{background:var(--honey)}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.who i{width:16px;height:16px;border-radius:999px;background:var(--orange-soft)}.who i.on{background:var(--orange)}
+svg.plum .bar{fill:var(--plum-soft)}svg.plum .hit.on .bar{fill:var(--plum)}
+.blocks{fill:var(--honey)}
