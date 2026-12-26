@@ -12,7 +12,7 @@
     get: function (k) { try { return JSON.parse(localStorage.getItem('fit2-' + k)); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem('fit2-' + k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem('fit2-' + k); } catch (e) {} },
-    wipe: function () { ['pass', 'data', 'q', 's', 'rest', 'who', 'draft', 'inv'].forEach(LS.del); }
+    wipe: function () { ['pass', 'data', 'q', 's', 'rest', 'body', 'who', 'draft', 'inv'].forEach(LS.del); }
   };
   var INVITE = (/^[a-f0-9]{16}$/.exec(String(new URLSearchParams(location.search).get('i') || '').trim().toLowerCase()) || [''])[0];
   // Android's saved app opens without the invite in its link but shares this memory, so the invite waits here until it is used.
@@ -343,7 +343,7 @@
   function say(t) { var e = document.getElementById('err'); if (e) e.textContent = t; }
   function busy(id, yes, text) { var b = document.getElementById(id); if (b) { b.disabled = yes; b.textContent = text; } }
   var STORED = '<p><b>What is kept:</b> your email, first name, equipment, the exercises you hide, your goal, the areas you want to work on, machines or free weights, the workouts you log, how each exercise felt (easy, about right or hard), and any idea or problem report you send.</p>' +
-    '<p><b>What stays on your phone:</b> what you change under Adapt today. It is only for that session and is never sent.</p>' +
+    '<p><b>What stays on your phone:</b> what you change under Adapt today, for that session only. Your age, height, weight and how much you train, if you fill them in for the healthy range. None of this is ever sent, and signing out clears it.</p>' +
     '<p><b>Why:</b> to sign you in, to choose your next session and to set your next aim.</p>' +
     '<p><b>Where:</b> on pleko\'s server in France. Sign-in emails are sent through Brevo, also in France.</p>' +
     (GOOGLE ? '<p><b>If you use Google:</b> Google tells the app your email address. pleko never sees your Google password and keeps nothing else from Google.</p>' : '') +
@@ -523,15 +523,72 @@
         on('[data-n]', function (b) { p.target = +b.dataset.n; app.querySelectorAll('[data-n]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
         on('#ok', function () { step('hide'); });
       } else {
-        page('Anything you\'d rather <em>skip</em>?', 'Tap an exercise to hide it. I don\'t ask why, and nothing about why is stored.', hideHtml(p) + '<div class="note">This app is not medical advice. If something hurts, stop. If you have an injury or a condition, ask your doctor first.</div><div class="stick"><p class="err" id="err" role="alert"></p><button class="btn big" id="ok">Start using pleko Fit</button></div>');
+        page('Anything you\'d rather <em>skip</em>?', 'Tap an exercise to hide it. I don\'t ask why, and nothing about why is stored.', hideHtml(p) + '<div class="note">This app is not medical advice. If something hurts, stop. If you have an injury or a condition, ask your doctor first.</div><div class="stick"><p class="err" id="err" role="alert"></p><button class="btn big" id="ok">Next</button></div>');
         toggles('.pick');
         on('#ok', function () {
           p.hidden = readHidden(); LS.set('draft', d); busy('ok', true, 'Saving…');
-          saveProfile(d.name, p).then(function (ok) { if (!PASS) return; if (ok) { LS.del('draft'); home(); } else { busy('ok', false, 'Start using pleko Fit'); say('I could not save that. Try again in a moment.'); } });
+          saveProfile(d.name, p).then(function (ok) { if (!PASS) return; if (ok) { LS.del('draft'); bodyIntro(home); } else { busy('ok', false, 'Next'); say('I could not save that. Try again in a moment.'); } });
         });
       }
     }
     draw();
+  }
+
+  /* ---------- screens: healthy weight range ----------
+     Shown after the first set-up and under Settings. The answers live in fit2-body on this phone.
+     They must never go into prof(), a log, a report or any other call to the server. */
+  var BODY = [
+    ['age', 'How old are you?', 'The healthy range is the same for adults of every age. Your age only changes the note that goes with it.', 'years', 10, 100, 'Type an age between 10 and 100, or skip.'],
+    ['cm', 'How tall are you?', 'Height is what the healthy range is worked out from.', 'cm', 120, 220, 'Type a height between 120 and 220 cm, or skip.'],
+    ['kg', 'What do you weigh?', 'A rough number is fine. It only places you on the range.', 'kg', 30, 250, 'Type a weight between 30 and 250 kg, or skip.']
+  ];
+  var TRAIN = [['new', 'I am just starting', 'Or coming back after a long break'], ['some', 'Now and then', 'Once or twice a week'], ['lot', 'A lot', 'Three or more times a week, with weights']];
+  function onPhone(text) { return '<p class="w-lock"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5"/><path d="M4.5 6V4.2a2.5 2.5 0 0 1 5 0V6"/></svg><span>' + text + '</span></p>'; }
+  function bodyTop(done, k) {
+    var dots = k === undefined ? '' : '<div class="steps" aria-hidden="true">' + [0, 1, 2, 3].map(function (x) { return '<i class="' + (x <= k ? 'on' : '') + '"></i>'; }).join('') + '</div>';
+    return '<header class="top">' + (k !== undefined ? '<button class="link" id="back">‹ Back</button>' : done === settings ? '<button class="link" id="back">‹ Settings</button>' : BRAND) + dots + '</header>';
+  }
+  function bodyIntro(done) {
+    shell(bodyTop(done) + '<h1>Four quick <em>questions</em></h1><p class="lead">With your height the app can show a healthy weight range. You can skip any question, or all of them.</p>' +
+      onPhone('Your answers stay on this phone. They are never sent to pleko and nobody else can see them.') +
+      '<div class="stack"><button class="btn big" id="ok">Start</button><button class="btn ghost" id="skip">Skip all</button></div>');
+    on('#back', settings); on('#ok', function () { bodyAsk(0, done); }); on('#skip', function () { bodyResult(done); });
+  }
+  function bodyAsk(k, done) {
+    var a = LS.get('body') || {}, q = BODY[k];
+    function keep(key, v) { if (v === null) delete a[key]; else a[key] = v; if (Object.keys(a).length) LS.set('body', a); else LS.del('body'); if (k < 3) bodyAsk(k + 1, done); else bodyResult(done); }
+    if (!q) {
+      shell(bodyTop(done, k) + '<h1>How much do you train?</h1><p class="lead">Muscle weighs more than fat, so this changes how to read the range.</p>' + optsHtml(TRAIN, a.train) + '<div class="stack"><button class="btn ghost" id="skip">Skip</button></div>');
+      on('[data-o]', function (b) { keep('train', b.dataset.o); }); on('#skip', function () { keep('train', null); });
+    } else {
+      shell(bodyTop(done, k) + '<h1>' + q[1] + '</h1><p class="lead" id="why">' + q[2] + '</p><form id="f" novalidate><div class="w-field"><input class="field" id="num" inputmode="decimal" autocomplete="off" maxlength="6" aria-label="' + q[1] + '" aria-describedby="why err"><span>' + q[3] + '</span></div>' +
+        '<p class="err" id="err" role="alert"></p><div class="stack"><button class="btn big" type="submit">Next</button><button class="btn ghost" id="skip" type="button">Skip</button></div></form>');
+      var el = document.getElementById('num'); el.value = a[q[0]] === undefined ? '' : a[q[0]]; el.focus();
+      form('f', function () { var t = el.value.trim(), x = num(t); if (!t) { keep(q[0], null); return; } if (!(x >= q[4] && x <= q[5])) { say(q[6]); el.focus(); return; } keep(q[0], Math.round(x * 10) / 10); });
+      on('#skip', function () { keep(q[0], null); });
+    }
+    on('#back', function () { if (k) bodyAsk(k - 1, done); else if (done === settings) settings(); else bodyIntro(done); });
+  }
+  // Healthy range: BMI 18.5 to 24.9 (WHO, adults of any age, men and women). BMI is kg / m², so kg is BMI × m².
+  function bodyBar(m2, lo, hi, kg) {
+    function x(k) { return Math.max(6, Math.min(294, (k / m2 - 15) / 20 * 300)); }
+    var a = x(18.5 * m2), b = x(24.9 * m2), p = kg && x(kg);
+    return '<svg class="w-bar" viewBox="0 0 300 56" role="img" aria-label="Healthy range ' + lo + ' to ' + hi + ' kg' + (kg ? ', you ' + esc(kg) + ' kg' : '') + '"><rect y="22" width="300" height="12" rx="6" fill="#E8E1D8"/>' +
+      '<rect x="' + a + '" y="22" width="' + (b - a) + '" height="12" rx="6" fill="#14787A"/><text x="' + a + '" y="50" font-size="12" fill="#5B6F6C" text-anchor="middle">' + lo + '</text><text x="' + b + '" y="50" font-size="12" fill="#5B6F6C" text-anchor="middle">' + hi + ' kg</text>' +
+      (kg ? '<circle cx="' + p + '" cy="28" r="8" fill="#fff"/><circle cx="' + p + '" cy="28" r="5.5" fill="#CC5500"/><text x="' + p + '" y="13" font-size="12" font-weight="600" fill="#14302F" text-anchor="' + (p < 40 ? 'start' : p > 260 ? 'end' : 'middle') + '">You: ' + esc(kg) + ' kg</text>' : '') + '</svg>';
+  }
+  function bodyResult(done) {
+    var a = LS.get('body') || {}, h, m2 = a.cm * a.cm / 1e4, lo = Math.round(18.5 * m2), hi = Math.round(24.9 * m2);
+    function note(t, x) { return '<div class="w-note"><b>' + t + '</b>' + x + '</div>'; }
+    if (!a.cm) h = '<h1>No range <em>for now</em></h1><p class="lead">The healthy range is worked out from your height. Add it any time in Settings.</p>';
+    else if (a.age < 18) h = '<h1>This range is <em>for adults</em></h1><p class="lead">Under 18 the body is still growing, so doctors use growth charts instead. The app shows no range until you are 18.</p>';
+    else h = '<h1>Your healthy <em>range</em></h1><div class="w-card"><span class="mute">For a height of ' + esc(a.cm) + ' cm</span><p class="w-big">about ' + lo + ' to ' + hi + ' kg</p>' + bodyBar(m2, lo, hi, a.kg) + '<p class="mute">The same range applies to men and women, at every adult age.</p></div>' +
+      (a.train === 'lot' ? note('You train a lot', 'Muscle weighs more than fat, so this range can read too low for you. The waist check below tells you more.') : '') +
+      (a.age >= 65 ? note('At 65 and over', 'Doctors read this range with care. A little above it is often fine, and the low end matters more.') : '') +
+      note('A second check: your waist', 'Keep it under half your height. For you that is under ' + Math.floor(a.cm / 2) + ' cm, measured halfway between your lowest rib and your hip bone.') +
+      '<p class="w-src">Range: <a href="https://www.who.int/data/nutrition/nlis/info/malnutrition-in-women" rel="noopener noreferrer" target="_blank">World Health Organization</a>. Waist check and notes: <a href="https://www.nice.org.uk/guidance/NG246/chapter/Identifying-and-assessing-overweight-obesity-and-central-adiposity" rel="noopener noreferrer" target="_blank">NICE (UK health guideline)</a>. A guide, not medical advice.</p>';
+    shell(bodyTop(done) + h + onPhone('Worked out on this phone. Nothing was sent.') + '<div class="stack"><button class="btn big" id="ok">Done</button><button class="btn ghost" id="again">Change my answers</button></div>');
+    on('#back', settings); on('#ok', done); on('#again', function () { bodyAsk(0, done); });
   }
 
   /* ---------- screens: home and settings ---------- */
@@ -580,7 +637,7 @@
     function row(id, t, v, c) { return '<button class="set ' + (c || '') + '" id="' + id + '"><span>' + t + '</span><small>' + v + '</small></button>'; }
     shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Your <em>settings</em></h1>' +
       row('s-name', 'First name', esc(D.me.name)) + row('s-often', 'Sessions per week', target()) + row('s-home', 'Equipment at home', kit(p.home)) + row('s-gym', 'Equipment at the gym', kit(p.gym)) + row('s-hide', 'Exercises', (p.hidden || []).length + ' hidden') +
-      row('s-goal', 'Goal', nameOf(GOALS, p.goal, 'not set')) + row('s-focus', 'Work on more', (p.focus || []).join(', ') || 'no area') + row('s-kind', 'Machines or free weights', p.kind === 'learn' ? 'Learning free weights' : nameOf(KINDS, p.kind, 'not set')) + row('s-rest', 'Rest between exercises', restSecs() ? restSecs() + ' seconds' : 'off') +
+      row('s-goal', 'Goal', nameOf(GOALS, p.goal, 'not set')) + row('s-focus', 'Work on more', (p.focus || []).join(', ') || 'no area') + row('s-kind', 'Machines or free weights', p.kind === 'learn' ? 'Learning free weights' : nameOf(KINDS, p.kind, 'not set')) + row('s-rest', 'Rest between exercises', restSecs() ? restSecs() + ' seconds' : 'off') + row('s-body', 'Healthy weight range', 'only on this phone') +
       (D.me.owner ? row('s-inv', 'Invite a friend', '') + row('s-use', 'Usage', 'totals') : '') + (window.PlekoFeedback ? row('s-fb', 'Idea or problem?', 'tell Alex') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
     on('#back', home);
@@ -609,6 +666,7 @@
         [0, 30, 60, 90, 120].map(function (n) { return '<button type="button" class="opt" data-r="' + n + '" aria-pressed="' + (n === restSecs()) + '">' + (n ? n + ' seconds' : 'Off') + '</button>'; }).join('') + '</div>');
       on('#back', settings); on('[data-r]', function (b) { LS.set('rest', +b.dataset.r); settings(); });
     });
+    on('#s-body', function () { if (LS.get('body')) bodyResult(settings); else bodyIntro(settings); });
     on('#s-inv', invite); on('#s-use', usage); on('#s-fb', function () { feedback('Settings'); }); on('#s-out', signOut); on('#s-del', deleteMe);
   }
   function invite() {

@@ -96,3 +96,15 @@ svg.plum .bar{fill:var(--plum-soft)}svg.plum .hit.on .bar{fill:var(--plum)}
 .bottom .feel{margin:12px 0}
 @media (prefers-reduced-motion:no-preference){.rbar i{transition:width .25s linear}}
 @media (prefers-reduced-motion:reduce){.rbar{display:none}}
+/* healthy weight range */
+.w-field{display:flex;align-items:baseline;gap:12px;margin-top:24px;color:var(--mute)}
+.w-field .field{width:144px;font:500 28px/1.25 var(--display)}
+.w-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 16px;margin-top:24px}
+.w-big{font:500 28px/1.25 var(--display);margin:8px 0 0}
+.w-bar{display:block;width:100%;height:auto;margin-top:16px}
+.w-note{border-left:4px solid var(--teal);padding:4px 0 4px 12px;margin-top:16px;font-size:14px}
+.w-note b{display:block;font-size:16px}
+.w-src{font-size:12px;color:var(--mute);margin-top:24px}
+.w-src a{color:inherit}
+.w-lock{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--mute);margin-top:16px}
+.w-lock svg{flex:none;margin-top:4px}
