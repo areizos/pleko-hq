@@ -2,3 +2,8 @@
 .mm-fig{display:flex;gap:8px;background:#E9F7F1;border-radius:24px;padding:16px 8px}
 .mm-fig svg{display:block;width:50%;height:auto;min-width:0}
 @media (prefers-reduced-motion:no-preference){.mm-fig path{transition:fill .4s}}
+/* spin: one turning figure, the two drawings lie on top of each other */
+.mm-fig.mm-turn{display:grid;justify-items:center;gap:0;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;outline:0}
+.mm-fig.mm-turn:active{cursor:grabbing}
+.mm-fig.mm-turn:focus-visible{box-shadow:0 0 0 2px #006565}
+.mm-fig.mm-turn svg{grid-area:1/1;width:62%;will-change:transform}

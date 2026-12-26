@@ -33,6 +33,12 @@
   chips('sex', SEX.map(function (r) { return r[1]; }), function () { return look.sex === 'woman' ? 1 : 0; }, function (i) { look = { sex: SEX[i][0], build: look.build }; });
   chips('build', BUILD.map(function (r) { return r[1]; }), function () { return Math.max(0, BUILD.map(function (r) { return r[0]; }).indexOf(look.build)); }, function (i) { look = { sex: look.sex, build: BUILD[i][0] }; });
   chips('weeks', WEEKS.map(function (r) { return r[0]; }), function () { return pick; }, function (i) { pick = i; });
-  fig = window.PlekoMuscles.mount(document.getElementById('stage'), { look: look, load: loadOf(WEEKS[pick][1]), label: 'A figure, front and back. Muscles worked more in the last 7 days are a deeper orange.' });
-  show();
+  var VIEW = ['Turning', 'Front and back'], flat = /[?&]view=flat/.test(location.search), stage = document.getElementById('stage');
+  function build() {
+    if (fig) fig.destroy();
+    fig = window.PlekoMuscles.mount(stage, { look: look, load: loadOf(WEEKS[pick][1]), spin: !flat, label: flat ? 'A figure, front and back. Muscles worked more in the last 7 days are a deeper orange.' : 'A figure turning slowly. Muscles worked more in the last 7 days are a deeper orange. Drag or use the arrow keys to turn it.' });
+    document.getElementById('hint').hidden = flat;
+  }
+  chips('view', VIEW, function () { return flat ? 1 : 0; }, function (i) { flat = i === 1; build(); });
+  build(); show();
 })();

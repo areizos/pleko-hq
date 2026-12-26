@@ -16,3 +16,5 @@
 .mm-list .zero{color:var(--mute)}
 .mm-list .zero b{font-weight:400}
 .t0{background:#2E9C97}.t1{background:#F3DFAC}.t2{background:#F2C17B}.t3{background:#F0A24A}.t4{background:#E8812A}.t5{background:#E0600A}
+.mm-hint{text-align:center;margin-top:8px}
+.mm-hint[hidden]{display:none}
