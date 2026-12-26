@@ -1,0 +1,27 @@
+/* Mock-up of the muscle map. Sizes follow the 4/8/12/16/24/32 ladder. */
+.mm-mock{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-left:auto}
+.mm-stage{position:relative;margin:16px auto 0;max-width:360px;aspect-ratio:3/4;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.mm-stage::after{content:"";position:absolute;left:50%;bottom:4%;width:44%;height:4%;margin-left:-22%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,48,47,.16),rgba(20,48,47,0));pointer-events:none}
+.body3d{position:relative;z-index:1;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;outline-offset:-4px}
+.body3d.on{opacity:1}
+.body3d:active{cursor:grabbing}
+.body3d:focus-visible{outline:2px solid var(--teal)}
+@media (prefers-reduced-motion:no-preference){.body3d{transition:opacity .4s}}
+.mm-bar{display:flex;align-items:center;gap:16px;max-width:360px;margin:12px auto 0}
+.mm-btn{font:600 14px/1.25 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 16px;min-height:48px;min-width:96px}
+.mm-key{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:12px;color:var(--mute)}
+.mm-key span{padding:0 4px}
+.mm-key i{width:24px;height:12px;border-radius:6px;border:1px solid rgba(20,48,47,.18)}
+.k0{background:#CFEDE3}.k1{background:#F6D0B2}.k2{background:#E19359}.k3{background:#CC5500}
+.mm-h2{margin-top:32px;padding:0}
+.mm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mm-chip{font:600 14px/1.25 var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:12px 16px;min-height:48px}
+.mm-chip[aria-pressed=true]{border-color:var(--teal);background:var(--teal-soft)}
+.mm-list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.mm-list li{display:flex;align-items:center;gap:8px;font-size:14px;padding:4px 0}
+.mm-list i{width:12px;height:12px;border-radius:6px;border:1px solid rgba(20,48,47,.18);flex:none}
+.mm-list b{margin-left:auto;font-weight:600}
+.mm-list .zero{color:var(--mute)}
+.mm-list .zero b{font-weight:400}
+.mm-none{color:var(--mute);font-size:14px}
+.t0{background:#CFEDE3}.t1{background:#F6D0B2}.t2{background:#ECB186}.t3{background:#E19359}.t4{background:#D7742D}.t5{background:#CC5500}

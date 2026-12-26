@@ -73,3 +73,11 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 
 - A thin Capacitor shell (`es.pleko.hq`) that opens the live https://360.pleko.es/ (`server.url`), so web changes show at once. Own phone only, never the App Store. Same rules as `/_app/fit`: Node 24, never commit the team ID or `CapApp-SPM/symlinks`. Notifications and widget only after Alex approves each one. Approved 26 Dec: a morning note (09:17) and an evening check-in note (20:30), made by the phone itself (`src/10b-app-notes.js`, only runs inside the app, plans 14 days on every load). Real server push waits for the paid Apple account.
 - Native touches (26 Dec, Alex chose "add native touches"): haptics (`appBuzz`, only inside the app), pull to refresh (`PlekoBridgeViewController.swift`, added to the Xcode project by `add-native-touches.rb`), `.in-app` CSS. The page has its own dock, so a native tab bar was left out.
+
+### fit/body3d.js (the spinning body for the muscle map)
+
+- One file, no library and no picture files. The body is a list of soft shapes (`shapes()`), turned into a surface when it is mounted and drawn with WebGL; muscles are painted per pixel from `muscles()`. `PADS` must equal the number of rows `muscles()` returns.
+- `PlekoBody.mount(el, { look, load, label })` gives back `{ set, spin, destroy }`, or `null` when the phone has no 3D (show a list then). `load` has 14 keys, 0 to 1 each. Colours: not touched `#CFEDE3`, a little `#F6D0B2`, most `#CC5500`.
+- `look` (sex, height, build) only changes the shapes. It is chosen by the person from pictures, stays on the phone and is never sent or worked out from weight.
+- Under reduce-motion it stands still but can be dragged. It only draws while something moves, and stops when off screen.
+- First shown on the hidden mock-up `/fit/lab/muscles/` (26 Dec 2026). Only "man, medium, medium" is tuned so far; the other looks wait for Alex's comments.

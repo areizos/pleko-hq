@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>pleko Fit: muscle map mock-up</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="../../fit.css?v=9">
+<link rel="stylesheet" href="muscles.css?v=1">
+</head>
+<body>
+<main>
+<div class="top"><span class="brand">pleko <em>Fit</em></span><span class="mm-mock">Mock-up, made-up numbers</span></div>
+<h1>Your last <em>7 days</em></h1>
+<p class="mute">Touch the figure to stop it, then drag to turn it.</p>
+<div class="mm-stage" id="stage"></div>
+<div class="mm-bar">
+  <button class="mm-btn" id="spin" type="button" aria-pressed="true">Pause</button>
+  <div class="mm-key" aria-hidden="true"><span>Not yet</span><i class="k0"></i><i class="k1"></i><i class="k2"></i><i class="k3"></i><span>Most</span></div>
+</div>
+<p class="mm-none" id="none" hidden>This phone cannot draw the 3D figure, so here is the list instead.</p>
+<h2 class="mm-h2">Try a week</h2>
+<div class="mm-chips" id="weeks"></div>
+<ul class="mm-list" id="list"></ul>
+</main>
+<script src="../../body3d.js?v=1"></script>
+<script src="muscles.js?v=1"></script>
+</body>
+</html>
