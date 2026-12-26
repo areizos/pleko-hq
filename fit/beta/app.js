@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 2;
+  var BUILD = 3;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   var NEEDS = 'Needs (; = all, | = any of)', MIN_EX = 2, MIN_PER_EX = 4;
   var app = document.getElementById('app');
@@ -249,6 +249,7 @@
     '<p><b>Why:</b> to sign you in and to choose your next session.</p>' +
     '<p><b>Where:</b> on pleko\'s server in France. Sign-in emails are sent through Brevo, also in France.</p>' +
     '<p><b>Who can see it:</b> you, and Alex, who runs the app. It is never sold or used for marketing.</p>' +
+    '<p><b>Counting:</b> Alex also sees totals, such as how many people trained this week and how many exercises were logged.</p>' +
     '<p><b>Leaving:</b> Settings, then Delete my data. It goes straight away. Copies in server backups can last a little longer.</p>' +
     '<p>Questions: <a href="mailto:hello@pleko.es">hello@pleko.es</a>. Full policy: <a href="https://pleko.es/en/privacy/" target="_blank" rel="noopener">pleko.es/en/privacy</a>.</p>';
   function hello(notice) {
@@ -420,7 +421,7 @@
     function row(id, t, v, c) { return '<button class="set ' + (c || '') + '" id="' + id + '"><span>' + t + '</span><small>' + v + '</small></button>'; }
     shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Your <em>settings</em></h1>' +
       row('s-name', 'First name', esc(D.me.name)) + row('s-often', 'Sessions per week', target()) + row('s-home', 'Equipment at home', kit(p.home)) + row('s-gym', 'Equipment at the gym', kit(p.gym)) + row('s-hide', 'Exercises', (p.hidden || []).length + ' hidden') +
-      (D.me.owner ? row('s-inv', 'Invite a friend', '') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
+      (D.me.owner ? row('s-inv', 'Invite a friend', '') + row('s-use', 'Usage', 'totals') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
     on('#back', home);
     function edit(title, lead, body, wire, read) {
@@ -440,7 +441,7 @@
     on('#s-home', function () { kitEdit('home', 'Equipment at <em>home</em>'); });
     on('#s-gym', function () { kitEdit('gym', 'Equipment at the <em>gym</em>'); });
     on('#s-hide', function () { edit('Exercises you <em>want</em>', 'Tap an exercise to hide it or bring it back.', hideHtml(prof()), function () { toggles('.pick'); }, function (np) { var shown = {}; app.querySelectorAll('.pick').forEach(function (b) { shown[b.dataset.id] = 1; }); np.hidden = readHidden().concat((np.hidden || []).filter(function (x) { return !shown[String(x)]; })); }); });
-    on('#s-inv', invite); on('#s-out', signOut); on('#s-del', deleteMe);
+    on('#s-inv', invite); on('#s-use', usage); on('#s-out', signOut); on('#s-del', deleteMe);
   }
   function invite() {
     shell('<header class="top"><button class="link" id="back">‹ Settings</button></header><h1>Invite a <em>friend</em></h1><p class="lead">Each link lets one person join, once, within 14 days.</p><p class="err" id="err" role="alert"></p><div id="box"></div><div class="stack"><button class="btn big" id="mk">Make an invite link</button></div>');
@@ -454,6 +455,49 @@
         on('#cp', function (b) { navigator.clipboard.writeText(link).then(function () { b.textContent = 'Copied ✓'; }).catch(function () { b.textContent = 'Press and hold the link to copy it'; }); });
       }).catch(function () { busy('mk', false, 'Make an invite link'); say('No connection.'); });
     });
+  }
+  /* ---------- screen: usage, for the owner only (the server refuses everybody else) ---------- */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayName(d) { return Number(d.slice(8)) + ' ' + MON[Number(d.slice(5, 7)) - 1]; }
+  function bars(ws, key, sel, word) {
+    var H = 96, W = 328 / ws.length, bw = 20, top = Math.max.apply(null, ws.map(function (w) { return w[key]; })) || 1, g = '', last = '', lastX = -99;
+    ws.forEach(function (w, i) {
+      var v = w[key], h = v / top * (H - 20), y = H - h, r = Math.min(4, h), x = W * i + W / 2, m = MON[Number(w.from.slice(5, 7)) - 1];
+      g += '<g class="hit' + (i === sel ? ' on' : '') + '" data-i="' + i + '" tabindex="0" role="button" aria-label="Week of ' + dayName(w.from) + ': ' + v + ' ' + word + '"><rect class="area" x="' + W * i + '" y="0" width="' + W + '" height="' + (H + 24) + '"/>' +
+        (h ? '<path class="bar" d="M' + (x - bw / 2) + ' ' + H + 'V' + (y + r) + 'q0 ' + -r + ' ' + r + ' ' + -r + 'h' + (bw - 2 * r) + 'q' + r + ' 0 ' + r + ' ' + r + 'V' + H + 'z"/>' : '') +
+        (i === sel ? '<text class="v" x="' + x + '" y="' + (y - 6) + '" text-anchor="middle">' + v + '</text>' : '') + '</g>';
+      if (m !== last && x - lastX > 40) { g += '<text x="' + x + '" y="' + (H + 20) + '" text-anchor="middle">' + m + '</text>'; lastX = x; }
+      last = m;
+    });
+    return '<svg viewBox="0 0 328 ' + (H + 28) + '">' + g + '<line class="base" x1="0" x2="328" y1="' + H + '" y2="' + H + '"/></svg>';
+  }
+  function usage() {
+    var HEAD = '<header class="top"><button class="link" id="back">‹ Settings</button></header><h1>Is it being <em>used</em>?</h1>';
+    shell(HEAD + '<p class="lead">Counting…</p>'); on('#back', settings);
+    call({ action: 'usage' }).then(function (r) {
+      if (!PASS || !document.getElementById('back') || !/Counting/.test(app.textContent)) return;
+      if (r.s !== 200 || !r.b.ok) throw new Error('usage');
+      var u = r.b, ws = u.weeks, sel = ws.length - 1;
+      function fact(n, t) { return '<div><b>' + n + '</b><span>' + t + '</span></div>'; }
+      if (!u.joined) { shell(HEAD + '<p class="lead">Nobody has joined yet. Your own workouts are not counted here.</p>'); on('#back', settings); return; }
+      function draw(focus) {
+        var w = ws[sel], open = !!app.querySelector('.box details[open]'), when = sel === ws.length - 1 ? 'This week' : 'Week of ' + dayName(w.from);
+        shell(HEAD + '<p class="mute">Friends only. Your own workouts are not counted.</p>' +
+          '<section class="box"><h2>People</h2><p class="bignum">' + u.trained7 + ' of ' + u.joined + '<small>trained in the last 7 days</small></p><div class="facts">' +
+          fact(u.trained30, 'trained in the last 30 days') + fact(u.never, 'joined, never logged') + fact(u.opened7, 'opened the app in 7 days') + fact(u.opened30, 'opened the app in 30 days') + '</div></section>' +
+          '<section class="box"><h2>How often</h2><p class="mute">Sessions per week. Tap a bar.</p>' + bars(ws, 'sessions', sel, 'sessions') + '<h2 class="next">How much</h2><p class="mute">Exercises logged per week.</p>' + bars(ws, 'exercises', sel, 'exercises') +
+          '<p class="mute" aria-live="polite">' + when + ': ' + w.people + (w.people === 1 ? ' person, ' : ' people, ') + w.sessions + (w.sessions === 1 ? ' session, ' : ' sessions, ') + w.exercises + (w.exercises === 1 ? ' exercise' : ' exercises') + '</p>' +
+          '<details' + (open ? ' open' : '') + '><summary>See it as a table</summary><table><tr><th>Week of</th><th>People</th><th>Sessions</th><th>Exercises</th></tr>' + ws.slice().reverse().map(function (x) { return '<tr><td>' + dayName(x.from) + '</td><td>' + x.people + '</td><td>' + x.sessions + '</td><td>' + x.exercises + '</td></tr>'; }).join('') + '</table></details></section>' +
+          '<section class="box"><h2>A typical session</h2><div class="facts">' + fact(u.perSession, 'exercises') + fact(u.mins ? u.mins + ' min' : 'none yet', 'the length they picked, not timed') + '</div></section>');
+        on('#back', settings);
+        app.querySelectorAll('.hit').forEach(function (b) {
+          function pickIt() { var y = window.scrollY, k = b.closest('svg') === app.querySelectorAll('svg')[0] ? 0 : 1; sel = +b.dataset.i; draw(k); window.scrollTo(0, y); }
+          b.addEventListener('click', pickIt); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickIt(); } });
+        });
+        if (focus !== undefined) app.querySelectorAll('svg')[focus].querySelector('.hit.on').focus({ preventScroll: true });
+      }
+      draw();
+    }).catch(function () { if (PASS && /Counting/.test(app.textContent)) { shell(HEAD + '<p class="lead">I could not get the numbers. Try again in a moment.</p>'); on('#back', settings); } });
   }
   function signOut() {
     shell('<header class="top"><button class="link" id="back">‹ Settings</button></header><h1>Sign <em>out</em>?</h1><p class="lead">' + (Q.length ? Q.length + ' logged exercise' + (Q.length === 1 ? ' has' : 's have') + ' not been saved yet. Wait for signal, or they are lost.' : 'Your workouts stay safe. Sign in again with a new code any time.') + '</p><p class="err" id="err" role="alert"></p><div class="stack"><button class="btn big" id="yes">Sign out</button></div>');
