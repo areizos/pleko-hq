@@ -340,6 +340,8 @@
 
   /* ---------- screens: signing in ---------- */
   var BRAND = '<span class="brand">pleko <em>Fit</em></span>';
+  // The link goes through pleko.es/v/, so visits from the app can be counted there. Nothing about the person travels with it.
+  function made(link) { return '<p class="made">' + (link ? '<a href="https://pleko.es/v/en/fit/" target="_blank" rel="noopener">Made by pleko</a>' : 'Made by pleko') + ' · Free for friends forever</p>'; }
   function shell(html) { cancelAnimationFrame(RAF); app.innerHTML = html + '<p class="sync" id="sync" role="status"></p>'; syncNote(); window.scrollTo(0, 0); }
   function form(id, fn) { document.getElementById(id).addEventListener('submit', function (ev) { ev.preventDefault(); fn(); }); }
   function say(t) { var e = document.getElementById('err'); if (e) e.textContent = t; }
@@ -603,7 +605,7 @@
       '<section class="week" aria-label="This week"><div class="pips">' + pips + '</div><div class="mute">' + (n >= tg ? 'Week done: ' + n + ' of ' + tg + ' sessions' : n + ' of ' + tg + ' sessions this week') + '</div><button class="link" id="prog">See your progress ›</button></section>' +
       '<h1>Where are you <em>training</em>?</h1><div class="grid">' +
       places.map(function (x) { return '<button class="tile" data-p="' + x + '">' + x + (x === 'Anywhere' ? '<small>no equipment</small>' : '') + '</button>'; }).join('') +
-      (D.stretch || []).map(function (x) { var a = x.label.split(': '); return '<button class="tile soft" data-p="' + esc(x.label) + '">' + esc(a[0]) + (a[1] ? '<small>' + esc(a[1]) + '</small>' : '') + '</button>'; }).join('') + '</div>');
+      (D.stretch || []).map(function (x) { var a = x.label.split(': '); return '<button class="tile soft" data-p="' + esc(x.label) + '">' + esc(a[0]) + (a[1] ? '<small>' + esc(a[1]) + '</small>' : '') + '</button>'; }).join('') + '</div>' + made(true));
     on('[data-p]', function (b) { time(b.dataset.p); }); on('#settings', settings); on('#prog', function () { progress(); });
   }
   function isSecs(e) { return /seconds/.test(String(e['Starting suggestion'] || '')) || /plank/i.test(e.Exercise); }
@@ -983,11 +985,11 @@
   });
 
   /* ---------- start ---------- */
-  function msg(t, sub, retry) { shell('<header class="top">' + BRAND + '</header><h1>' + t + '</h1><p class="lead">' + sub + '</p>' + (retry ? '<button class="btn" id="again">Try again</button>' : '')); if (retry) on('#again', start); }
+  function msg(t, sub, retry, sign) { shell('<header class="top">' + BRAND + '</header><h1>' + t + '</h1><p class="lead">' + sub + '</p>' + (retry ? '<button class="btn" id="again">Try again</button>' : '') + (sign ? made() : '')); if (retry) on('#again', start); }
   function start() {
     if (!PASS) { signIn(); return; }
     if (D && D.me) { if (!D.me.setup) setup(); else if (!resume()) home(); flush(); refresh(); return; }
-    msg('Getting things <em>ready</em>', 'The first time takes a few seconds. After that it is instant.');
+    msg('Getting things <em>ready</em>', 'The first time takes a few seconds. After that it is instant.', false, true);
     loadData().then(function (ok) { if (!PASS) return; if (!ok) { msg('That did <em>not</em> work', 'The server gave no answer.', true); return; } if (!D.me.setup) setup(); else if (!resume()) home(); flush(); })
       .catch(function () { msg('No <em>connection</em>', 'I could not reach the server.', true); });
   }
