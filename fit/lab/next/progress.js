@@ -85,7 +85,7 @@ var PlekoProgress = (function () {
 
     function muscles() {
       var L = load(known, ex, today), on = KEYS.filter(function (k) { return L.sets[k]; }).sort(function (a, b) { return L.sets[b] - L.sets[a]; }), offs = KEYS.filter(function (k) { return !L.sets[k]; });
-      return '<h2>The last 7 days</h2><p class="mute">The deeper the orange, the more sets that muscle did. Mint means not in these 7 days.</p><div class="p-body" id="p-body"></div>' +
+      return '<h2>The last 7 days</h2><p class="mute">The deeper the orange, the more sets that muscle did. Mint means not in these 7 days. Hold the figure to stop it, or turn it with your finger.</p><div class="p-body" id="p-body"></div>' +
         (on.length ? '<div class="p-list">' + on.map(function (k) { var n = Math.round(L.sets[k]) || 1; return '<div><span>' + NAMES[k] + '</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="' + Math.max(4, L.level[k] * 100) + '" height="8" fill="' + colour(L.level[k]) + '"/></svg><b>' + many(n, 'set') + '</b></div>'; }).join('') + '</div>' +
           (offs.length ? '<p class="p-off"><i aria-hidden="true"></i><span>Not in these 7 days: ' + list(offs.map(function (k) { return NAMES[k].toLowerCase(); })) + '.</span></p>' : '') + '<p class="mute">A muscle that only helps counts half. Stretches are not counted.</p>'
           : '<p>Log an exercise and it shows up here.</p>');
@@ -128,7 +128,7 @@ var PlekoProgress = (function () {
       o.shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Your <em>progress</em></h1><div class="p-tabs">' + T.map(function (t) { return '<button data-t="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
         '<section class="box">' + (tab === 'muscles' ? muscles() : tab === 'bests' ? best() : report()) + '</section>' + (tab === 'months' ? rhythm() : ''));
       var el = document.getElementById('p-body');
-      if (el) { body = window.PlekoBody ? PlekoBody.mount(el, { look: o.look, load: load(known, ex, today).level, label: 'A figure showing which muscles you trained in the last 7 days' }) : null; if (!body) { if (o.noBody) el.textContent = o.noBody; else el.hidden = true; } }
+      if (el) { body = window.PlekoBody ? PlekoBody.mount(el, { look: o.look, load: load(known, ex, today).level, label: 'A figure showing which muscles you trained in the last 7 days' }) : null; if (!body) el.hidden = true; }
       o.on('#back', function () { if (body) { body.destroy(); body = null; } o.back(); });
       o.on('[data-t]', function (b) { tab = b.dataset.t; draw('[data-t=' + tab + ']'); });
       o.on('#p-all', function () { all = !all; draw('#p-all'); });
