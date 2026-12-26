@@ -1,0 +1,8 @@
+{
+  "appId": "es.pleko.hq",
+  "appName": "pleko 360",
+  "webDir": "www",
+  "backgroundColor": "#F4F6F3",
+  "server": { "url": "https://360.pleko.es/", "cleartext": false },
+  "ios": { "contentInset": "never", "allowsLinkPreview": false }
+}

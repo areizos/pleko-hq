@@ -1,0 +1,17 @@
+{
+  "name": "pleko-360-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A thin iPhone shell that opens the live pleko 360 website (own phone only)",
+  "scripts": {
+    "web": "node make-web.mjs",
+    "sync": "node make-web.mjs && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
