@@ -40,3 +40,14 @@ a{color:var(--teal)}
 .how li{margin:0 0 12px;padding-left:4px}
 .how li::marker{color:var(--teal);font-weight:600}
 [hidden]{display:none!important}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.box h2{padding:0}.box h2.next{margin-top:24px}.box p{margin:0}
+.bignum{font:500 44px/1.1 var(--display);margin:8px 0 0!important}
+.bignum small{font:400 16px/1.5 var(--body);color:var(--mute);margin-left:8px}
+.box svg{display:block;width:100%;height:auto;margin:12px 0 8px;overflow:visible}
+.box text{font:12px var(--body);fill:var(--mute)}.box text.v{fill:var(--ink);font-weight:600;font-size:14px}
+.base{stroke:var(--line);stroke-width:1}
+.bar{fill:#9CCBCA}.hit{cursor:pointer}.hit:focus{outline:none}.hit.on .bar{fill:var(--teal)}.hit:focus-visible .bar{stroke:var(--ink);stroke-width:2}.hit rect.area{fill:transparent}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.facts b{display:block;font:500 20px/1.25 var(--display)}.facts span{font-size:14px;color:var(--mute)}
+.box table{border-collapse:collapse;width:100%;margin-top:8px}.box td,.box th{text-align:right;padding:4px 0;border-bottom:1px solid var(--line);font-weight:400}.box td:first-child,.box th:first-child{text-align:left}.box th{color:var(--mute)}
