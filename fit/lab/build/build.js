@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var NAMES = { now: 'Today', slimmer: 'Slimmer', slim: 'Slim', athletic: 'Athletic man', athleticw: 'Athletic woman', fuller: 'Fuller' };
-  var LIST = [[73, 'Jumping jacks'], [5, 'Dumbbell shoulder press'], [56, 'Barbell back squat'], [24, 'Pull-up'], [1, 'Goblet squat']];
+  var LIST = [[73, 'Jumping jacks'], [5, 'Dumbbell shoulder press'], [56, 'Barbell back squat'], [24, 'Pull-up'], [1, 'Goblet squat'], [76, 'Skipping rope'], [2, 'Push-up']];
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, paused = reduce, q = /[?&]b=(\w+)/.exec(location.search), fixed = /[?&]t=([\d.]+)/.exec(location.search);
   var builds = window.FIG.builds(), pick = q && NAMES[q[1]] ? q[1] : 'athleticw', now = fixed ? Math.min(1, +fixed[1]) : 0;
   var line = document.getElementById('line'), rows = document.getElementById('rows'), pp = document.getElementById('pp');
