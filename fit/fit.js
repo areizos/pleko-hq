@@ -3,7 +3,7 @@
    so taps never wait for the server. Entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 9;
+  var BUILD = 10;
   var API = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/workout-api';
   var NEEDS = 'Needs (; = all, | = any of)';
   var app = document.getElementById('app');
@@ -15,7 +15,9 @@
   var KEY = new URLSearchParams(location.search).get('k');
   if (KEY) KEY = KEY.replace(/\s+/g, '');
   if (KEY) LS.set('fit-k', KEY); else KEY = (LS.get('fit-k') || '').replace(/\s+/g, '');
-  var D = LS.get('fit-data'), Q = LS.get('fit-q') || [], st = {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Rows marked "Friends only" in the Sheet (the jump exercises) are for the friends' version, not this app. */
+  function mine(d) { if (d && d.exercises) d.exercises = d.exercises.filter(function (e) { return !/^yes$/i.test(String(e['Friends only'] || '').trim()); }); return d; }
+  var D = mine(LS.get('fit-data')), Q = LS.get('fit-q') || [], st = {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function call(o) { o.key = KEY; return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
@@ -27,7 +29,7 @@
   function setting(k) { var r = D.settings.find(function (x) { return x.k === k; }); return r ? r.v : ''; }
   function loadData() {
     return call({ action: 'data' }).then(function (r) {
-      if (r && r.ok) { D = r; LS.set('fit-data', D); return true; }
+      if (r && r.ok) { D = mine(r); LS.set('fit-data', D); return true; }
       return r && r.error ? r.error : 'No answer';
     });
   }

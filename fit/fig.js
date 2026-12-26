@@ -13,6 +13,13 @@ var FIG = (function () {
     return [a[0] + ux * k - uy * h * s, a[1] + uy * k + ux * h * s];
   }
   function lerp(a, b, t) { return a + (b - a) * t; }
+  /* arc: a jump. Lifts the whole pose by up to `arc` units, highest halfway between the two poses. */
+  function lift(p, arc, t, keys) {
+    if (!arc) return p;
+    var d = arc * Math.sin(Math.PI * t);
+    keys.forEach(function (k) { if (Array.isArray(p[k])) p[k] = [p[k][0], p[k][1] - d]; else if (typeof p[k] === 'number') p[k] -= d; });
+    return p;
+  }
   function mix(A, B, t) {
     var o = {};
     for (var k in A) {
@@ -433,6 +440,36 @@ var FIG = (function () {
       b: { hip: [98, 190], sh: [84, 130], hand: [120, 158], foot: [200, 204], toe: [6, -16], kb: -1, eb: 1, nod: 3 },
       back: function (p) { return ln([60, 210], [262, 210], 6, C.kitSoft) + ln([80, 210], [80, 228], 8, C.kitSoft) + ln([250, 210], [250, 228], 8, C.kitSoft) + dot([262, 176], 24, C.kitSoft) + cable([250, 170], p.hand) + box(n1(p.hip[0] - 18), 198, 36, 10, 5, C.kit); },
       front: function (p) { return ln([p.hand[0], p.hand[1] - 9], [p.hand[0], p.hand[1] + 9], 5, C.kit); } },
+    // 73 Jumping jacks
+    73: { z: 0.82, arc: 10, hot: { shoulder: 1, calf: 1 },
+      a: { hip: [150, 120], sh: [152, 58], hand: [158, 114], foot: [150, 224], toe: T, kb: -1, eb: -1, nod: 3 },
+      b: { hip: [150, 120], sh: [152, 58], hand: [160, -14], foot: [150, 224], toe: T, kb: -1, eb: -1, nod: 3 } },
+    // 74 Squat jump
+    74: { z: 0.82, hot: { thigh: 1, glute: 1, calf: 1 },
+      a: { hip: [124, 174], sh: [150, 118], hand: [116, 162], foot: [150, 224], toe: T, kb: -1, eb: 1, nod: 3 },
+      b: { hip: [150, 88], sh: [152, 26], hand: [166, -40], foot: [152, 192], toe: [12, 18], kb: -1, eb: 1, nod: 3 } },
+    // 75 Burpee
+    75: { z: 0.82, hot: { chest: 1, thigh: 1 }, back: mat,
+      a: { hip: [172, 178], sh: [112, 156], hand: [110, 224], foot: [272, 214], toe: [2, 9], kb: 1, eb: -1, face: -1, nod: 4 },
+      b: { hip: [164, 96], sh: [160, 34], hand: [150, -32], foot: [166, 200], toe: [-10, 18], kb: 1, eb: -1, face: -1, nod: -3 } },
+    // 76 Skipping rope
+    76: { hot: { calf: 1, shoulder: 1 },
+      a: { hip: [150, 122], sh: [152, 60], hand: [178, 130], foot: [150, 224], toe: T, kb: -1, eb: 1, nod: 3 },
+      b: { hip: [150, 104], sh: [152, 42], hand: [178, 112], foot: [150, 206], toe: [16, 12], kb: -1, eb: 1, nod: 3 },
+      front: function (p) { var u = (224 - p.foot[1]) / 18; return '<path d="M' + n1(p.hand[0]) + ' ' + n1(p.hand[1]) + ' Q' + n1(lerp(196, 200, u)) + ' ' + n1(lerp(p.sh[1] - 78, 244, u)) + ' ' + n1(lerp(118, 148, u)) + ' ' + n1(lerp(p.sh[1] - 62, 230, u)) + '" fill="none" stroke="' + C.kit + '" stroke-width="3.5" stroke-linecap="round"/>' + ln([p.hand[0] - 2, p.hand[1]], [p.hand[0] + 8, p.hand[1] - 3], 5, C.kit); } },
+    // 77 Box jump
+    77: { arc: 44, hot: { thigh: 1, glute: 1, calf: 1 },
+      back: function () { return box(196, 172, 100, 58, 6, C.kitSoft); },
+      a: { hip: [70, 174], sh: [96, 118], hand: [64, 160], foot: [96, 224], toe: T, kb: -1, eb: 1, nod: 3 },
+      b: { hip: [222, 126], sh: [246, 72], hand: [286, 92], foot: [244, 168], toe: T, kb: -1, eb: 1, nod: 3 } },
+    // 78 Jumping lunge
+    78: { arc: 36, hot: { thigh: 1, glute: 1 },
+      a: { hip: [146, 156], sh: [150, 94], hand: [122, 142], hand2: [182, 124], foot: [176, 224], foot2: [92, 216], toe: T, toe2: [4, 10], kb: -1, kb2: -1, eb: 1, eb2: 1, nod: 3 },
+      b: { hip: [146, 156], sh: [150, 94], hand: [182, 124], hand2: [122, 142], foot: [92, 216], foot2: [176, 224], toe: [4, 10], toe2: T, kb: -1, kb2: -1, eb: 1, eb2: 1, nod: 3 } },
+    // 79 Tuck jump
+    79: { z: 0.86, hot: { thigh: 1, core: 1, calf: 1 },
+      a: { hip: [132, 156], sh: [152, 98], hand: [130, 150], foot: [150, 224], toe: T, kb: -1, eb: 1, nod: 3 },
+      b: { hip: [148, 92], sh: [156, 32], hand: [186, 104], foot: [178, 142], toe: [10, 18], kb: -1, eb: 1, nod: 3 } },
     // 6 Lat pulldown
     6: { hot: { lats: 1, upper: 1 },
       a: { hip: [138, 180], sh: [140, 118], hand: [156, 54], foot: [186, 226], toe: [20, 2], kb: -1, eb: 1, nod: 3 },
@@ -541,7 +578,11 @@ var FIG = (function () {
     58: { hot: { upper: 1 }, front: function (q) { return fBar(q, q.hy + 2, 80, 20); },
       a: { fx: 18, hip: 134, sh: 110, hx: 32, hy: 180, ls: 0.87 }, b: { fx: 18, hip: 134, sh: 110, hx: 32, hy: 140, ls: 0.87 } },
     5: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 42, hy: 50 }, b: { hx: 28, hy: -10 }, front: fBells },
-    57: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 36, hy: 52 }, b: { hx: 34, hy: -10 }, front: function (q) { return fBar(q, q.hy - 2, 78, 20); } }
+    57: { z: 0.82, hot: { shoulder: 1, upper: 1 }, a: { hx: 36, hy: 52 }, b: { hx: 34, hy: -10 }, front: function (q) { return fBar(q, q.hy - 2, 78, 20); } },
+    73: { z: 0.82, arc: 10, hot: { shoulder: 1, calf: 1 }, a: { fx: 9, hx: 30, hy: 128 }, b: { fx: 46, hx: 30, hy: -14 } },
+    74: { z: 0.82, hot: { thigh: 1, calf: 1 }, a: { fx: 24, hip: 174, sh: 122, hx: 30, hy: 166, fy: 224, ls: 0.72 }, b: { fx: 16, hip: 88, sh: 26, hx: 26, hy: -40, fy: 192, ls: 1 } },
+    76: { hot: { calf: 1, shoulder: 1 }, a: { fx: 9, hx: 48, hy: 132, sh: 60, hip: 122, fy: 224, as: 0.8 }, b: { fx: 9, hx: 48, hy: 114, sh: 42, hip: 104, fy: 206, as: 0.8 },
+      front: function (q) { var u = (224 - q.fy) / 18, cy = lerp(-52, 272, u); return '<path d="M' + n1(q.c - q.hx) + ' ' + n1(q.hy) + ' C' + n1(q.c - q.hx - 34) + ' ' + n1(cy) + ' ' + n1(q.c + q.hx + 34) + ' ' + n1(cy) + ' ' + n1(q.c + q.hx) + ' ' + n1(q.hy) + '" fill="none" stroke="' + C.kit + '" stroke-width="3.5" stroke-linecap="round"/>' + grip([q.c - q.hx - 2, q.hy]) + grip([q.c + q.hx + 2, q.hy]); } }
   };
 
   function svg(inner, label, bare) {
@@ -554,13 +595,13 @@ var FIG = (function () {
     frontIds: function () { return Object.keys(FR); },
     front: function (id, t, label) {
       var fx = FR[id], A = {}, k; for (k in F0) A[k] = F0[k]; for (k in fx.a) A[k] = fx.a[k];
-      var g = frontFigure(mix(A, fx.b, t), fx);
+      var g = frontFigure(lift(mix(A, fx.b, t), fx.arc, t, ['sh', 'hip', 'hy', 'fy']), fx);
       if (fx.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + fx.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
       return svg(g, label || '', fx.view === 'Above');
     },
     frontLabel: function (id) { return (FR[id] && FR[id].view) || 'Front'; },
     frame: function (id, t, label) {
-      var ex = EX[id], g = figure(mix(ex.a, ex.b, t), ex);
+      var ex = EX[id], g = figure(lift(mix(ex.a, ex.b, t), ex.arc, t, ['hip', 'sh', 'hand', 'foot', 'hand2', 'foot2']), ex);
       if (ex.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + ex.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
       return svg(g, label || '');
     },
