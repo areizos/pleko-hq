@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 10;
+  var BUILD = 11;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
   var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
@@ -314,11 +314,13 @@
   document.addEventListener('click', function () { if (st.plan) keepAwake(); });
   function stopT() { if (TM) { clearInterval(TM); TM = null; } }
   function ease(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function figBuild() { var l = LS.get('look'); return l && l.sex === 'woman' ? 'athleticw' : l && l.sex === 'man' ? 'athletic' : undefined; }
   function playFigure(el, id, name) {
     cancelAnimationFrame(RAF);
     var two = FIG.hasFront(id);
     function ang(l, svg) { return '<div class="ang" data-l="' + l + '">' + svg + '</div>'; }
-    function draw(t, n) { return two ? ang('Side', FIG.frame(id, t, n + ', from the side')) + ang(FIG.frontLabel(id), FIG.front(id, t, n + ', from ' + (FIG.frontLabel(id) === 'Above' ? 'above' : 'the front'))) : FIG.frame(id, t, n); }
+    var who = figBuild();
+    function draw(t, n) { return two ? ang('Side', FIG.frame(id, t, n + ', from the side', who)) + ang(FIG.frontLabel(id), FIG.front(id, t, n + ', from ' + (FIG.frontLabel(id) === 'Above' ? 'above' : 'the front'), who)) : FIG.frame(id, t, n, who); }
     if (two) el.classList.add('two');
     if (reduce) { el.classList.add('stills'); el.innerHTML = draw(0, name + ', start') + draw(1, name + ', end'); return; }
     var last = 0;
