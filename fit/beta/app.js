@@ -2,8 +2,10 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 4;
+  var BUILD = 5;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
+  // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
+  var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
   var NEEDS = 'Needs (; = all, | = any of)', MIN_EX = 2, MIN_PER_EX = 4;
   var app = document.getElementById('app');
   var LS = {
@@ -36,6 +38,39 @@
   }
   // The server no longer accepts this pass. Unsent workouts stay on the phone until the same person signs in again.
   function signedOut() { if (window.PlekoFeedback) PlekoFeedback.close(); PASS = null; LS.del('pass'); if (st.plan) save(); st = {}; signIn('You were signed out. Sign in again to carry on.'); }
+
+  /* ---------- Google sign-in ---------- */
+  // The phone keeps a secret and Google only sees its scrambled copy, so the slip Google sends back is useless to anybody else.
+  function b64u(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function toGoogle() {
+    var g = { v: rid() + rid() + rid(), s: rid(), t: Date.now() };
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(g.v)).then(function (h) {
+      LS.set('g', g);
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE, redirect_uri: GBACK, response_type: 'code', scope: 'openid email', state: g.s, code_challenge: b64u(h), code_challenge_method: 'S256', prompt: 'select_account' }));
+    });
+  }
+  // Back from Google? Take the slip and clean the address bar straight away.
+  var SLIP = (function () {
+    var q = new URLSearchParams(location.search), s = q.get('state');
+    if (!s || !(q.get('code') || q.get('error'))) return null;
+    history.replaceState(null, '', location.pathname);
+    return { s: s, code: q.get('code') || '' };
+  })();
+  function fromGoogle() {
+    var g = LS.get('g'), slip = SLIP; SLIP = null; LS.del('g');
+    if (!slip.code) { inTab = true; signIn('Google sign-in was stopped. Try again, or use an email code.'); return; }
+    if (!g || g.s !== slip.s || Date.now() - g.t > 600000) {
+      shell('<header class="top">' + BRAND + '</header><h1>Almost <em>there</em></h1><p class="lead">This window can\'t finish the sign-in. Go back to pleko Fit on your Home Screen and use an email code there.</p><div class="stack"><button class="btn ghost" id="here">Sign in here instead</button></div>');
+      on('#here', function () { inTab = true; signIn(); }); return;
+    }
+    shell('<header class="top">' + BRAND + '</header><h1>Signing you <em>in</em></h1><p class="lead">One moment.</p>');
+    function back(t, em) { inTab = true; signIn(t, em); }
+    post('fit-google', { code: slip.code, verifier: g.v, invite: INVITE }).then(function (r) {
+      if (r.s === 200 && r.b.pass && r.b.email) { signedIn(r.b.email, r.b.pass); return; }
+      back(r.s === 403 ? 'That Google account has no pleko Fit yet, and there is no fresh invite. Use the email you joined with, or ask Alex for an invite.'
+        : r.s === 409 ? 'One more step for this address: get a code by email.' : 'Google sign-in did not work this time. Try again, or use an email code.', r.s === 409 && r.b.email);
+    }).catch(function () { back('No connection. Try again in a moment.'); });
+  }
 
   /* ---------- data ---------- */
   var saved = 0;
@@ -248,11 +283,13 @@
   var STORED = '<p><b>What is kept:</b> your email, first name, equipment, the exercises you hide, the workouts you log, and any idea or problem report you send.</p>' +
     '<p><b>Why:</b> to sign you in and to choose your next session.</p>' +
     '<p><b>Where:</b> on pleko\'s server in France. Sign-in emails are sent through Brevo, also in France.</p>' +
+    (GOOGLE ? '<p><b>If you use Google:</b> Google tells the app your email address. pleko never sees your Google password and keeps nothing else from Google.</p>' : '') +
     '<p><b>Who can see it:</b> you, and Alex, who runs the app. It is never sold or used for marketing.</p>' +
     '<p><b>Counting:</b> Alex also sees totals, such as how many people trained this week and how many exercises were logged.</p>' +
     '<p><b>Ideas and problem reports:</b> they go to Alex with your first name. If you record a voice note, an AI service (OpenAI, a US company) turns it into text and the recording is not kept.</p>' +
     '<p><b>Leaving:</b> Settings, then Delete my data. It goes straight away. Copies in server backups can last a little longer. Ideas and problem reports you already sent stay with Alex under your first name: ask, and they go too.</p>' +
     '<p>Questions: <a href="mailto:hello@pleko.es">hello@pleko.es</a>. Full policy: <a href="https://pleko.es/en/privacy/" target="_blank" rel="noopener">pleko.es/en/privacy</a>.</p>';
+  var GLOGO = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" height="20" viewBox="0 0 24 24" width="20"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/><path d="M1 1h22v22H1z" fill="none"/></svg>';
   function hello(notice) {
     return INVITE && !notice ? '<h1>Thank you for <em>coming along</em></h1><p class="lead">This is a free app by pleko, invite only. Tell it where you are and how long you have, and it picks your exercises.</p>'
       : '<h1>Welcome <em>back</em></h1><p class="lead">' + esc(notice || 'This is a free app by pleko, invite only.') + '</p>';
@@ -287,15 +324,17 @@
       }
     });
   }
-  function signIn(notice) {
+  function signIn(notice, em) {
     stopT();
     if ((IOS || DROID) && !SAVED && !inTab) { saveFirst(notice); return; }
     shell('<header class="top">' + BRAND + '</header>' +
       hello(notice) +
+      (GOOGLE ? '<div class="stack"><button class="btn google" id="goog">' + GLOGO + 'Continue with Google</button></div><p class="or">or</p>' : '') +
       '<form id="f" novalidate><label for="email">Your email</label><input class="field" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254">' +
       '<p class="err" id="err" role="alert"></p><div class="stack"><button class="btn big" id="send" type="submit">Email me a code</button></div></form>' +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
-    var el = document.getElementById('email'); el.value = LS.get('who') || '';
+    on('#goog', function (b) { b.disabled = true; toGoogle().catch(function () { b.disabled = false; say('Google sign-in does not work in this browser. Use an email code.'); }); });
+    var el = document.getElementById('email'); el.value = em || LS.get('who') || '';
     form('f', function () {
       var em = el.value.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(em)) { say('That does not look like an email address.'); el.focus(); return; }
@@ -632,6 +671,8 @@
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
     if (st.plan) keepAwake();
+    // Signed in through a window that shares this memory? Pick the pass up.
+    if (!PASS && LS.get('pass')) { location.reload(); return; }
     if (!PASS) return;
     checkVersion(); flush();
     if (Date.now() - lastSeen > 30 * 60000 && D && !st.plan) refresh();
@@ -647,5 +688,5 @@
     loadData().then(function (ok) { if (!PASS) return; if (!ok) { msg('That did <em>not</em> work', 'The server gave no answer.', true); return; } if (!D.me.setup) setup(); else if (!resume()) home(); flush(); })
       .catch(function () { msg('No <em>connection</em>', 'I could not reach the server.', true); });
   }
-  checkVersion(); start();
+  if (SLIP && !PASS) fromGoogle(); else { SLIP = null; checkVersion(); start(); }
 })();
