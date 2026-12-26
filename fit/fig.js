@@ -56,7 +56,7 @@ var FIG = (function () {
   function strip(p, q, t0, t1, d, w, c) { var o = off(p, q, d), a = along(p, q, t0), b = along(p, q, t1); return ln([a[0] + o[0], a[1] + o[1]], [b[0] + o[0], b[1] + o[1]], w, c); }
 
   /* Body types (26 Dec 2026): [arms, legs, trunk] as a share of today's widths, then shoulders and hips wider (+) or narrower (-) in the front view. At the end: 1 = woman (a waist and a bob), 2 = man with short hair. */
-  var BUILDS = { now: [1, 1, 1, 0, 0], slimmer: [0.86, 0.86, 0.8, -1, -1], slim: [0.76, 0.76, 0.62, -2, -2], athletic: [0.86, 0.84, 0.7, 1, -3, 2], athleticw: [0.76, 0.8, 0.56, -2.5, 0.5, 1], fuller: [1.06, 1.06, 1.2, 0, 3] };
+  var BUILDS = { now: [1, 1, 1, 0, 0], athletic: [0.86, 0.84, 0.7, 1, -3, 2], athleticw: [0.76, 0.8, 0.56, -2.5, 0.5, 1] };
   /* The bob, drawn around the middle of the head (radius 13): behind the head, over the forehead, and seen from behind. */
   var BOB = {
     under: 'M-13 15C-19 10 -20 -16 0 -18C20 -16 19 10 13 15C10 17 7 15 7 12L-7 12C-7 15 -10 17 -13 15Z',
