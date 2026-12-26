@@ -51,3 +51,11 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - The host app supplies the `send` function, so its own sign-in is used. The screen never sends a name or a person ID: the app's n8n door decides who is asking, then calls the shared n8n flow "pleko feedback – inbox (shared)".
 - Keep it free of app-specific code. On-screen words live in `WORDS` and can be replaced per app.
 - It must work under each host page's Content-Security-Policy without loosening it (no inline styles or scripts, playback through Web Audio).
+
+### /_app/fit/ (pleko Fit as a real iPhone and Android app)
+
+- A Capacitor shell (bundle ID `es.pleko.fit`) around the `/fit/beta/` files. The files are copied INTO the app, never loaded from the website (Apple rule 2.5.2 and 4.2), so a web change only reaches the app with a new app version.
+- Never edit the copies. `make-web.mjs` makes them and applies the few differences; it stops if a line it relies on in `fit/beta/app.js` has changed. Then fix `make-web.mjs`. Run `npm run sync` in `_app/fit` (Node 24) after any change.
+- Server calls go through Capacitor's own HTTP (`CapacitorHttp` in `capacitor.config.json`), so n8n's allowed address stays `https://360.pleko.es` only. Do not loosen it.
+- The GitHub check "pleko Fit app check" opens the app in an iPhone simulator and builds an Android test file. No signing keys or passwords in the repository, ever.
+- Icons and opening screens are drawn by `node icons.cjs` from `fit/icon.svg`.
