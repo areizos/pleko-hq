@@ -1,0 +1,4 @@
+/* pleko Fit: the muscle map figure (musclemap.js). The light mint card behind it is part of the look. */
+.mm-fig{display:flex;gap:8px;background:#E9F7F1;border-radius:24px;padding:16px 8px}
+.mm-fig svg{display:block;width:50%;height:auto;min-width:0}
+@media (prefers-reduced-motion:no-preference){.mm-fig path{transition:fill .4s}}

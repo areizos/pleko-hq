@@ -75,10 +75,12 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - A thin Capacitor shell (`es.pleko.hq`) that opens the live https://360.pleko.es/ (`server.url`), so web changes show at once. Own phone only, never the App Store. Same rules as `/_app/fit`: Node 24, never commit the team ID or `CapApp-SPM/symlinks`. Notifications and widget only after Alex approves each one. Approved 26 Dec: a morning note (09:17) and an evening check-in note (20:30), made by the phone itself (`src/10b-app-notes.js`, only runs inside the app, plans 14 days on every load). Real server push waits for the paid Apple account.
 - Native touches (26 Dec, Alex chose "add native touches"): haptics (`appBuzz`, only inside the app), pull to refresh (`PlekoBridgeViewController.swift`, added to the Xcode project by `add-native-touches.rb`), `.in-app` CSS. The page has its own dock, so a native tab bar was left out.
 
-### fit/body3d.js (the spinning body for the muscle map)
+### fit/musclemap.js (the figure for the muscle map)
 
-- One file, no library and no picture files. The body is a list of soft shapes (`shapes()`), turned into a surface when it is mounted and drawn with WebGL; muscles are painted per pixel from `muscles()`. `PADS` must equal the number of rows `muscles()` returns.
-- `PlekoBody.mount(el, { look, load, label })` gives back `{ set, spin, destroy }`, or `null` when the phone has no 3D (show a list then). `load` has 14 keys, 0 to 1 each. Colours: not touched `#CFEDE3`, a little `#F6D0B2`, most `#CC5500`.
-- `look` (sex, height, build) only changes the shapes. It is chosen by the person from pictures, stays on the phone and is never sent or worked out from weight.
-- Under reduce-motion it stands still but can be dragged. It only draws while something moves, and stops when off screen.
-- First shown on the hidden mock-up `/fit/lab/muscles/` (26 Dec 2026). Only "man, medium, medium" is tuned so far; the other looks wait for Alex's comments.
+- A flat figure, front and back, where every muscle is its own shape. Look "C4", chosen by Alex on 26 Dec 2026: dark teal figure, worked muscles from honey `#F3DFAC` over `#F0A24A` to orange `#E0600A`, untouched `#2E9C97`, on a light mint card `#E9F7F1`. Don't change the colours without Alex.
+- Three files: `musclemap-data.js` (the drawings, made by `_build/fit_musclemap.mjs`, never edited by hand), `musclemap.js` (code) and `musclemap.css`. The shapes come from the open-source `react-native-body-highlighter` (MIT): keep `fit/musclemap-LICENSE.txt` and the credit line in the data file.
+- `PlekoMuscles.mount(el, { look: { sex, build }, load, label })` gives back `{ set, destroy }`, or `null` if the drawings did not load (show a list then). `load` has 14 keys, 0 to 1 each. Colour is set by code on the one drawing: never make a picture per muscle combination.
+- Eight figures: man or woman, each slim, medium, athletic or full. A build is only a row of widths in `BUILDS`, the drawing is stretched on the phone. No heights (Alex, 26 Dec 2026). Women wear a bob (`BOB`, Alex's pick).
+- The look is chosen by the person from pictures, stays on the phone and is never sent or worked out from weight.
+- Mock-up with made-up weeks: `/fit/lab/muscles/`.
+- `fit/body3d.js` is the earlier 3D try that Alex rejected (not anatomical). Nothing loads it. A spinning 3D version of this look is a possible later round; ask Alex before deleting the file.
