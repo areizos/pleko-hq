@@ -1,5 +1,6 @@
 # Adds the Home Screen widget to the Xcode project (one time). Needs the "xcodeproj" Ruby gem:
 #   gem install xcodeproj      (it also comes with CocoaPods)
+# First copy ios/App/PlekoWidget/Secrets.example.swift to Secrets.swift and fill in the key.
 # Run from _app/360:  ruby add-widget.rb
 # Safe to run twice: it stops if the widget is already there. Never commit a team ID.
 require 'xcodeproj'
@@ -7,23 +8,16 @@ path = 'ios/App/App.xcodeproj'
 proj = Xcodeproj::Project.open(path)
 abort 'Widget already added.' if proj.targets.any? { |t| t.name == 'PlekoWidget' }
 app = proj.targets.find { |t| t.name == 'App' }
-main = proj.main_group.find_subpath('App', true)
-
-# 1. The app side: the bridge file and the shared-box permission.
-bridge = main.new_file('PlekoStep.swift'); app.add_file_references([bridge])
-main.new_file('App.entitlements')
-app.build_configurations.each { |c| c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements' }
 
 # 2. The widget itself.
 w = proj.new_target(:app_extension, 'PlekoWidget', :ios, '16.0')
 g = proj.main_group.new_group('PlekoWidget', 'PlekoWidget')
-src = g.new_file('PlekoWidget.swift'); w.add_file_references([src])
-g.new_file('Info.plist'); g.new_file('PlekoWidget.entitlements')
+src = g.new_file('PlekoWidget.swift'); sec = g.new_file('Secrets.swift'); w.add_file_references([src, sec])
+g.new_file('Info.plist'); g.new_file('Secrets.example.swift')
 w.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_BUNDLE_IDENTIFIER'] = 'es.pleko.hq.widget'
   s['INFOPLIST_FILE'] = 'PlekoWidget/Info.plist'
-  s['CODE_SIGN_ENTITLEMENTS'] = 'PlekoWidget/PlekoWidget.entitlements'
   s['CODE_SIGN_STYLE'] = 'Automatic'
   s['SWIFT_VERSION'] = '5.0'
   s['TARGETED_DEVICE_FAMILY'] = '1,2'

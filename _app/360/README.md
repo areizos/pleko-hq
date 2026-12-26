@@ -14,11 +14,10 @@ Because it opens the live site, every 360 change shows up straight away. No new 
 `npm install && npm run sync`, then open `ios/App/App.xcodeproj` in Xcode, pick the iPhone 16e, Run.
 Never commit the team ID Xcode writes into `project.pbxproj`. Never commit `ios/App/CapApp-SPM/symlinks`.
 
-## Home Screen widget (one next step)
-- `ios/App/App/PlekoStep.swift`: a small bridge. The 360 page (`appWidget()` in `src/10b-app-notes.js`) hands it the next step; it saves it in a shared box ("App Group" `group.es.pleko.hq`) and asks the widget to redraw.
-- `ios/App/PlekoWidget/`: the widget (SwiftUI). It never goes online, it only reads the shared box.
-- One time only: `ruby add-widget.rb` adds the widget target to the Xcode project (needs the `xcodeproj` gem). Until then, Xcode does not know the new Swift files and the build fails.
-- Build for the phone with the team ID on the command line (never in a file): `xcodebuild ... DEVELOPMENT_TEAM=<id> -allowProvisioningUpdates`.
+## Widget (Home Screen and Lock Screen: the one next step)
+- `ios/App/PlekoWidget/` (SwiftUI). The widget asks the n8n flow "pleko 360 – 11 widget next step" (`/webhook/widget-next`) by itself, with a key in the header `X-Widget-Key`. Wrong key = 401. It reads only the title of the next open step and how many more are open. No shared box with the app: a free Apple account cannot have an App Group.
+- The key lives in `PlekoWidget/Secrets.swift` (git-ignored, only on Alex's Mac). Copy `Secrets.example.swift`, fill in the key. Never commit it.
+- One time only: `ruby add-widget.rb` adds the widget target to the Xcode project (needs the `xcodeproj` gem). Build with the team ID on the command line (never in a file).
 
 ## Notifications
 Done in the web page (`src/10b-app-notes.js`): 09:17 and 20:30, planned by the phone. Plugin: `@capacitor/local-notifications`.
