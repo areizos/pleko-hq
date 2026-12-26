@@ -33,6 +33,9 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 ### /fit/beta/ (pleko Fit with sign-in)
 
 - `/fit/beta/` is the version for invited friends, hidden (noindex, unlinked) until Alex approves the wording. It uses `../fig.js` and `../fit.css`; its own files are `app.js`, `app.css`, `index.html`, `version.json`. On every change bump together: `BUILD` in `app.js`, `version.json` and the `?v=N` of `app.css` and `app.js`.
+- On a phone, the sign-in only shows in the saved app; a browser tab shows "First, save it to your Home Screen" (`saveFirst()`), with a small way past it. Reason: an iPhone gives the saved app its own memory, so a sign-in done in Safari is lost. Computers sign in straight away.
+- Never add a manifest for iPhone or iPad: its `start_url` would replace the saved link and drop the invite. Android and computers get `app.webmanifest`, and the invite waits in the phone's memory (`fit2-inv`) until it is used.
+- A pass lasts 90 days and renews itself each day it is used (n8n flow "the door", step "Good for 90 more days").
 - Its server is four n8n flows in the folder "pleko Fit": send a code, check the code, the door, nightly clean-up. The pass (session token) lives on the phone only and travels in the `Authorization` header, never in a link.
 - Who is asking is decided by the server from the pass. The app never sends a person ID. Which stretch tiles a person sees also comes from the server.
 - This page shares its web address with pleko 360, so escape every value with `esc()` and never loosen the page's Content-Security-Policy.
