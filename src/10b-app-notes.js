@@ -21,3 +21,17 @@
       return LN.cancel({ notifications: ids() }).then(function () { return LN.schedule({ notifications: list }); });
     }).catch(function () {});
   }
+
+  // ---- Native touches inside the app (26 Dec 2026): a tiny tap under the finger, and no "web page" feel. Does nothing in a browser. ----
+  function inApp() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
+  function appBuzz(kind) {
+    try {
+      if (!inApp() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var H = window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics; if (!H) return;
+      if (kind === 'success') H.notification({ type: 'SUCCESS' }); else H.impact({ style: 'LIGHT' });
+    } catch (e) {}
+  }
+  if (inApp()) {
+    document.documentElement.classList.add('in-app');
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button, nav a, .dock a, .box')) appBuzz('light'); }, true);
+  }

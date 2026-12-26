@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 96; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 97; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -70,7 +70,7 @@
   var CHEERS = ['That was hard to start. You did it.', 'Done. Future you says thanks.', 'One more off your plate. Nice work.'];
   function celebrate(line, undo) {
     toast(line || CHEERS[Math.floor(Math.random() * CHEERS.length)], undo);
-    fxBurst();
+    fxBurst(); appBuzz('success');
   }
 
   /* ---------- v84 (24 Dec 2026): motion that rewards. Every effect is off under "reduce motion". ---------- */
@@ -2620,6 +2620,20 @@
       }
       return LN.cancel({ notifications: ids() }).then(function () { return LN.schedule({ notifications: list }); });
     }).catch(function () {});
+  }
+
+  // ---- Native touches inside the app (26 Dec 2026): a tiny tap under the finger, and no "web page" feel. Does nothing in a browser. ----
+  function inApp() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
+  function appBuzz(kind) {
+    try {
+      if (!inApp() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      var H = window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics; if (!H) return;
+      if (kind === 'success') H.notification({ type: 'SUCCESS' }); else H.impact({ style: 'LIGHT' });
+    } catch (e) {}
+  }
+  if (inApp()) {
+    document.documentElement.classList.add('in-app');
+    document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button, nav a, .dock a, .box')) appBuzz('light'); }, true);
   }
   /* ---------- ⌘K quick search (19 Dec): jump to a view, task, person or resource. Hidden until called. ---------- */
   var cmdk = null, cmdkSel = 0, cmdkList = [], cmdkBack = null;
