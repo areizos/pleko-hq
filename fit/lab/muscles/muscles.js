@@ -30,7 +30,7 @@
     }).join('');
     if (fig) fig.set({ look: look, load: load });
   }
-  chips('sex', SEX.map(function (r) { return r[1]; }), function () { return look.sex === 'woman' ? 1 : 0; }, function (i) { look = { sex: SEX[i][0], build: look.build }; });
+  chips('sex', SEX.map(function (r) { return r[1]; }), function () { return look.sex === 'woman' ? 1 : 0; }, function (i) { look = { sex: SEX[i][0], build: look.build }; if (view === 0) build(); });
   chips('build', BUILD.map(function (r) { return r[1]; }), function () { return Math.max(0, BUILD.map(function (r) { return r[0]; }).indexOf(look.build)); }, function (i) { look = { sex: look.sex, build: BUILD[i][0] }; });
   chips('weeks', WEEKS.map(function (r) { return r[0]; }), function () { return pick; }, function (i) { pick = i; });
   var VIEW = ['3D', 'Turning cut-out', 'Front and back'], view = /[?&]view=flat/.test(location.search) ? 2 : /[?&]view=cut/.test(location.search) ? 1 : 0, stage = document.getElementById('stage');
@@ -40,7 +40,7 @@
     if (fig) fig.destroy();
     fig = null; hint.hidden = view === 2; hint.textContent = HINT;
     if (view === 0) {
-      fig = window.PlekoMuscles3D.mount(stage, { src: '../../muscle3d.bin?v=1', load: load, label: 'A body turning slowly. Muscles worked more in the last 7 days are a deeper orange. Drag or use the arrow keys to turn it.', onfail: function () { fig = null; view = 1; build(); hint.textContent = 'The 3D body could not load here, so this is the cut-out.'; } });
+      fig = window.PlekoMuscles3D.mount(stage, { src: look.sex === 'woman' ? '../../muscle3d-woman.bin?v=1' : '../../muscle3d.bin?v=1', load: load, label: 'A body turning slowly. Muscles worked more in the last 7 days are a deeper orange. Drag or use the arrow keys to turn it.', onfail: function () { fig = null; view = 1; build(); hint.textContent = 'The 3D body could not load here, so this is the cut-out.'; } });
       if (fig) { document.body.classList.add('is-3d'); return; }
       view = 1; hint.textContent = 'This phone cannot draw the 3D body, so this is the cut-out.';
     }

@@ -1,7 +1,8 @@
-fit/muscle3d.bin: the 3D body of the pleko Fit muscle map
+fit/muscle3d.bin and fit/muscle3d-woman.bin: the 3D bodies of the pleko Fit muscle map
 
-This file is a changed copy of open anatomy data: far fewer triangles, the head replaced by one smooth
-shape, the muscles sorted into 14 groups. It was made by _build/fit_muscle3d.py from the model files of
+Each file is a changed copy of open anatomy data: far fewer triangles, the head replaced by one smooth
+shape, the muscles sorted into 14 groups. The woman's file is the same body reshaped
+(narrower shoulders, chest and waist, wider hips, lighter arms, a bob added). They were made by _build/fit_muscle3d.py from the model files of
 the open project "Body Explorer" (github.com/JohanBellander/BodyExplorer), which are built from:
 
 - BodyParts3D, (c) The Database Center for Life Science,
@@ -10,6 +11,6 @@ the open project "Body Explorer" (github.com/JohanBellander/BodyExplorer), which
 - Z-Anatomy by Gauthier Kervyn, licensed under CC BY-SA 4.0
   https://creativecommons.org/licenses/by-sa/4.0/
 
-fit/muscle3d.bin is shared under the same terms, CC BY-SA 4.0: you may copy and change it if you give
-the credit above and share your version under the same licence. This covers the data file only, not the
+Both files are shared under the same terms, CC BY-SA 4.0: you may copy and change it if you give
+the credit above and share your version under the same licence. This covers the two data files only, not the
 rest of the app.
