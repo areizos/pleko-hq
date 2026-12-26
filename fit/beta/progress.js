@@ -48,7 +48,6 @@ var PlekoProgress = (function () {
   }
   // The figure's own colours (fit/musclemap.js), so the list and the picture always agree.
   function colour(v) { return window.PlekoMuscles ? PlekoMuscles.tint(v) : v ? '#E0600A' : '#2E9C97'; }
-  var SEX = [['man', 'Man'], ['woman', 'Woman']];
 
   /* ---------- personal bests: more kilos, or more reps with the same kilos ---------- */
   function beats(w, r, b) { return w > b.w || (w === b.w && r > b.r); }
@@ -79,20 +78,14 @@ var PlekoProgress = (function () {
 
   /* ---------- the screen ---------- */
   function open(o) {
-    var esc = o.esc, ex = {}, tab = o.tab || 'muscles', all = false, body = null, today = o.today, logs = o.logs, ym = today.slice(0, 7), sel = 11, look = { sex: o.look && o.look.sex === 'woman' ? 'woman' : 'man' }, picking = !o.look;
+    var esc = o.esc, ex = {}, tab = o.tab || 'muscles', all = false, body = null, today = o.today, logs = o.logs, ym = today.slice(0, 7), sel = 11, look = { sex: o.look && o.look.sex === 'woman' ? 'woman' : 'man' };   /* chosen at set-up or in Settings, not here */
     o.exercises.forEach(function (e) { ex[e.ID] = e; });
     var known = logs.filter(function (l) { return ex[l[1]]; }), first = known.length ? byDay(known)[0][0].slice(0, 7) : ym;
     function val(b) { var u = o.secs(ex[b.id]) ? ' s' : ''; return b.w ? b.w + ' kg <small>× ' + b.r + u + '</small>' : b.r + (u || (b.r === 1 ? ' rep' : ' reps')); }
 
-    // The look is the person's own choice. It stays on this phone and is never sent.
-    function picker() {
-      if (!window.PlekoMuscles3D && !window.PlekoMuscles) return '';
-      function row(name, key, rows) { return '<div class="chips" role="group" aria-label="' + name + '">' + rows.map(function (r) { return '<button class="chip" data-look="' + key + '" data-v="' + r[0] + '" aria-pressed="' + (look[key] === r[0]) + '">' + r[1] + '</button>'; }).join('') + '</div>'; }
-      return '<div class="p-look">' + (picking ? '<p>Pick the figure you like. It stays on this phone.</p>' + row('Figure', 'sex', SEX) : '<button class="link" id="p-look">Change the figure</button>') + '</div>';
-    }
     function muscles() {
       var L = load(known, ex, today), on = KEYS.filter(function (k) { return L.sets[k]; }).sort(function (a, b) { return L.sets[b] - L.sets[a]; }), offs = KEYS.filter(function (k) { return !L.sets[k]; });
-      return '<h2>The last 7 days</h2><p class="mute">The deeper the orange, the more sets that muscle did. Teal means not in these 7 days.</p><div class="p-body" id="p-body"></div><p class="mute" id="p-hint" hidden>Put a finger on it to stop it, then turn it yourself.</p>' + picker() +
+      return '<h2>The last 7 days</h2><p class="mute">The deeper the orange, the more sets that muscle did. Teal means not in these 7 days.</p><div class="p-body" id="p-body"></div><p class="mute" id="p-hint" hidden>Put a finger on it to stop it, then turn it yourself.</p>' +
         (on.length ? '<div class="p-list">' + on.map(function (k) { var n = Math.round(L.sets[k]) || 1; return '<div><span>' + NAMES[k] + '</span><svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="' + Math.max(4, L.level[k] * 100) + '" height="8" fill="' + colour(L.level[k]) + '"/></svg><b>' + many(n, 'set') + '</b></div>'; }).join('') + '</div>' +
           (offs.length ? '<p class="p-off"><i aria-hidden="true"></i><span>Not in these 7 days: ' + list(offs.map(function (k) { return NAMES[k].toLowerCase(); })) + '.</span></p>' : '') + '<p class="mute">A muscle that only helps counts half. Stretches are not counted.</p>'
           : '<p>Log an exercise and it shows up here.</p>');
@@ -151,12 +144,6 @@ var PlekoProgress = (function () {
       if (el) figure(el);
       o.on('#back', function () { if (body) { body.destroy(); body = null; } o.back(); });
       o.on('[data-t]', function (b) { tab = b.dataset.t; draw('[data-t=' + tab + ']'); });
-      o.on('#p-look', function () { picking = true; draw('[data-look]'); });
-      o.on('[data-look]', function (b) {
-        if (look.sex === b.dataset.v) return;
-        look = { sex: b.dataset.v }; o.saveLook(look); if (body) { body.destroy(); body = null; } figure(document.getElementById('p-body'));
-        document.querySelectorAll('[data-look]').forEach(function (x) { x.setAttribute('aria-pressed', look[x.dataset.look] === x.dataset.v); });
-      });
       o.on('#p-all', function () { all = !all; draw('#p-all'); });
       o.on('#p-prev', function () { ym = step(ym, -1); draw('#p-prev'); }); o.on('#p-next', function () { ym = step(ym, 1); draw('#p-next'); });
       document.querySelectorAll('.hit').forEach(function (b) { function go() { sel = Number(b.dataset.i); draw('.hit.on'); } b.addEventListener('click', go); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });

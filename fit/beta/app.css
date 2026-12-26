@@ -115,9 +115,7 @@ svg.plum .bar{fill:var(--plum-soft)}svg.plum .hit.on .bar{fill:var(--plum)}
 .box>p+*,.box>h2+*{margin-top:8px}
 .box>p:not(:first-child){margin-top:8px}
 .p-body{margin-top:12px}
-.p-look .chips{margin-top:8px}
 .box #p-hint{font-size:12px;text-align:center}
-.box .p-look p{margin-top:12px}
 .p-list{margin-top:16px;display:grid;gap:12px}
 .p-list div{display:grid;grid-template-columns:144px 1fr 48px;gap:12px;align-items:center;font-size:14px;line-height:1.25}
 .p-list b{font-weight:600;text-align:right}
