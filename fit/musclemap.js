@@ -90,14 +90,69 @@
     look = { sex: opt.look && opt.look.sex, build: opt.look && opt.look.build };
     takeLoad(opt.load);
     draw();
+
+    /* spin: one figure that turns slowly, the front and the back drawing swap as it passes side-on.
+       A finger stops it and turns it. With reduce-motion it stands still until it is dragged. */
+    var turn = null;
+    if (opt.spin) turn = (function () {
+      var still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var yaw = 0, vel = 0, auto = !still, held = false, raf = 0, last = 0, seen = true, pid = null, px = 0, pt = 0;
+      wrap.classList.add('mm-turn'); wrap.tabIndex = 0;
+      function pose() {
+        var c = Math.cos(yaw), k = Math.max(0.03, Math.abs(c)), kids = wrap.children, i;
+        for (i = 0; i < kids.length; i++) {
+          var on = (i === 0) === (c >= 0);
+          kids[i].style.visibility = on ? 'visible' : 'hidden';
+          kids[i].style.transform = on ? 'scaleX(' + k.toFixed(4) + ')' : '';
+          kids[i].style.opacity = on ? (0.72 + 0.28 * k).toFixed(3) : '';       /* a little darker side-on, like a turning body */
+        }
+      }
+      function frame(now) {
+        raf = 0; if (!alive) return;
+        var dt = Math.min(0.05, (now - last) / 1000 || 0.016), moving = false; last = now;
+        if (!held) {
+          if (auto) { vel += (0.42 - vel) * Math.min(1, dt * 2.5); moving = true; }   /* about 15 seconds a turn */
+          else if (Math.abs(vel) > 0.02) { vel *= Math.pow(0.04, dt); moving = true; } else vel = 0;
+          yaw += vel * dt;
+        }
+        pose();
+        if ((moving || held) && seen && !document.hidden) raf = root.requestAnimationFrame(frame);
+      }
+      function wake() { if (alive && !raf) { last = root.performance.now(); raf = root.requestAnimationFrame(frame); } }
+      function said() { if (opt.onspin) opt.onspin(auto); }
+      function down(e) { if (pid !== null) return; pid = e.pointerId; held = true; auto = false; vel = 0; px = e.clientX; pt = e.timeStamp; try { wrap.setPointerCapture(pid); } catch (x) {} said(); wake(); }
+      function move(e) {
+        if (e.pointerId !== pid) return;
+        var dx = e.clientX - px, dt = Math.max(1, e.timeStamp - pt) / 1000, k = 5.2 / (wrap.clientWidth || 300);
+        yaw += dx * k; vel = vel * 0.6 + (dx * k / dt) * 0.4; if (vel > 9) vel = 9; if (vel < -9) vel = -9;
+        px = e.clientX; pt = e.timeStamp;
+      }
+      function up(e) { if (e.pointerId !== pid) return; pid = null; held = false; if (still || e.timeStamp - pt > 120) vel = 0; wake(); }
+      function key(e) { var d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!d) return; e.preventDefault(); auto = false; vel = 0; yaw += d * 0.26; said(); pose(); }
+      wrap.addEventListener('pointerdown', down); wrap.addEventListener('pointermove', move);
+      wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up); wrap.addEventListener('keydown', key);
+      document.addEventListener('visibilitychange', wake);
+      var io = root.IntersectionObserver ? new root.IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; if (seen) wake(); }) : null;
+      if (io) io.observe(wrap);
+      pose(); wake();
+      return {
+        pose: pose,
+        go: function (on) { auto = !!on && !still; if (!auto) vel = 0; said(); wake(); },
+        face: function (back) { auto = false; vel = 0; yaw = back ? Math.PI : 0; said(); pose(); },
+        off: function () { if (raf) root.cancelAnimationFrame(raf); if (io) io.disconnect(); document.removeEventListener('visibilitychange', wake); }
+      };
+    })();
+
     return {
+      spin: function (on) { if (turn) turn.go(on); },
+      face: function (back) { if (turn) turn.face(back); },
       set: function (o) {
         if (!alive || !o) return;
         if (o.load) takeLoad(o.load);
-        if (o.look && (o.look.sex !== look.sex || o.look.build !== look.build)) { look = { sex: o.look.sex, build: o.look.build }; draw(); }
+        if (o.look && (o.look.sex !== look.sex || o.look.build !== look.build)) { look = { sex: o.look.sex, build: o.look.build }; draw(); if (turn) turn.pose(); }
         else if (o.load) paint();
       },
-      destroy: function () { if (!alive) return; alive = false; shapes = []; if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
+      destroy: function () { if (!alive) return; alive = false; if (turn) turn.off(); shapes = []; if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
     };
   }
   root.PlekoMuscles = { mount: mount, keys: KEYS.slice(), builds: Object.keys(BUILDS), tint: tint };
