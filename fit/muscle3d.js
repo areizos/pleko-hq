@@ -10,7 +10,7 @@
   'use strict';
   var KEYS = ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'core', 'obliques', 'upperback', 'lowerback', 'glutes', 'quads', 'hamstrings', 'innerthighs', 'calves'];
   /* Look "C4": the same colours as the flat figure */
-  var C = { bone: '#0A7A78', part: '#1D8C88', rest: '#2E9C97', line: '#005A5A', card: '#E9F7F1', ramp: ['#F3DFAC', '#F0A24A', '#E0600A'] };
+  var C = { bone: '#0A7A78', part: '#1D8C88', rest: '#2E9C97', line: '#005A5A', hair: '#004E4E', card: '#E9F7F1', ramp: ['#F3DFAC', '#F0A24A', '#E0600A'] };
   function rgb(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
   function tint(v) {
     if (!(v > 0)) return rgb(C.rest);
@@ -18,7 +18,7 @@
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   }
 
-  var VS = 'attribute vec3 p;attribute vec3 n;attribute float g;uniform vec3 col[16];uniform vec2 rot;uniform vec3 mid;uniform vec3 fit;uniform float grow;varying vec3 vc;varying vec3 vn;' +
+  var VS = 'attribute vec3 p;attribute vec3 n;attribute float g;uniform vec3 col[17];uniform vec2 rot;uniform vec3 mid;uniform vec3 fit;uniform float grow;varying vec3 vc;varying vec3 vn;' +
     'void main(){vec3 q=p+n*grow-mid;vec3 w=vec3(q.x*rot.x-q.y*rot.y,q.z,q.x*rot.y+q.y*rot.x);' +
     'vn=vec3(n.x*rot.x-n.y*rot.y,n.z,n.x*rot.y+n.y*rot.x);vc=col[int(g)];gl_Position=vec4(w.x*fit.x,w.y*fit.y,w.z*fit.z,1.0);}';
   var FS = 'precision mediump float;varying vec3 vc;varying vec3 vn;uniform vec3 line;uniform float ink;' +
@@ -40,7 +40,7 @@
     var still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var alive = true, ready = false, count = 0, mid = [0, 0, 0], tall = 1, deep = 1;
     var yaw = 0, vel = 0, auto = !still, held = false, raf = 0, last = 0, seen = true, dirty = true, pid = null, px = 0, pt = 0;
-    var cols = new Float32Array(48), want = new Float32Array(48);
+    var cols = new Float32Array(51), want = new Float32Array(51);
 
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
     var prog = gl.createProgram();
@@ -54,7 +54,7 @@
     function takeLoad(l, now) {
       var i, c;
       for (i = 0; i < 14; i++) { c = tint(l && +l[KEYS[i]]); want.set(c, i * 3); }
-      want.set(rgb(C.part), 42); want.set(rgb(C.bone), 45);
+      want.set(rgb(C.part), 42); want.set(rgb(C.bone), 45); want.set(rgb(C.hair), 48);
       if (now) cols.set(want);
       dirty = true;
     }
@@ -83,7 +83,7 @@
         else if (Math.abs(vel) > 0.02) { vel *= Math.pow(0.04, dt); moving = true; } else vel = 0;
         yaw += vel * dt;
       }
-      for (i = 0; i < 48; i++) if (cols[i] !== want[i]) { d = want[i] - cols[i]; cols[i] = Math.abs(d) < 0.004 || still ? want[i] : cols[i] + d * Math.min(1, dt * 6); moving = true; }
+      for (i = 0; i < 51; i++) if (cols[i] !== want[i]) { d = want[i] - cols[i]; cols[i] = Math.abs(d) < 0.004 || still ? want[i] : cols[i] + d * Math.min(1, dt * 6); moving = true; }
       if (moving || held || dirty) { dirty = false; draw(); }
       if ((moving || held) && seen && !document.hidden) raf = root.requestAnimationFrame(frame);
     }
