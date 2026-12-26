@@ -1,0 +1,18 @@
+{
+  "name": "pleko-fit-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The iPhone and Android shell around pleko Fit",
+  "scripts": {
+    "web": "node make-web.mjs",
+    "sync": "node make-web.mjs && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

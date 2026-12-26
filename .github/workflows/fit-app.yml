@@ -1,0 +1,58 @@
+# Builds the pleko Fit phone apps to check they work: opens the iPhone one in a simulator and makes an Android test file.
+# Nothing is sent to Apple or Google, and no secrets are used.
+name: pleko Fit app check
+on:
+  pull_request:
+    paths: ['_app/fit/**', 'fit/beta/**', 'fit/fig.js', 'fit/fit.css', 'kit/feedback/**', '.github/workflows/fit-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: _app/fit
+jobs:
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+      - name: Build for the simulator
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Open it and take pictures
+        run: |
+          APP=/tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          mkdir -p /tmp/pics
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP" && xcrun simctl launch "$ID" es.pleko.fit
+          sleep 25 && xcrun simctl io "$ID" screenshot /tmp/pics/1-first-screen.png
+          # Second round: can the app reach the server? Without a pass the right answer is 401.
+          cat >> "$APP/public/fit/beta/native.js" <<'JS'
+          setTimeout(function () {
+            var p = document.createElement('h1'); document.body.prepend(p); p.textContent = 'asking';
+            fetch('https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/fit-api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"data"}' })
+              .then(function (r) { p.textContent = 'server says ' + r.status; }).catch(function (e) { p.textContent = 'failed: ' + e; });
+          }, 1500);
+          JS
+          xcrun simctl terminate "$ID" es.pleko.fit; xcrun simctl uninstall "$ID" es.pleko.fit
+          xcrun simctl install "$ID" "$APP" && xcrun simctl launch "$ID" es.pleko.fit
+          sleep 25 && xcrun simctl io "$ID" screenshot /tmp/pics/2-server-check.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-pictures, path: /tmp/pics, retention-days: 14 }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm run sync
+      - run: cd android && ./gradlew assembleDebug --no-daemon -q
+      - uses: actions/upload-artifact@v4
+        with: { name: android-test-file, path: _app/fit/android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 14 }

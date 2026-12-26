@@ -1,0 +1,11 @@
+{
+  "appId": "es.pleko.fit",
+  "appName": "pleko Fit",
+  "webDir": "www",
+  "backgroundColor": "#FAF8F5",
+  "zoomEnabled": false,
+  "ios": { "contentInset": "never", "allowsLinkPreview": false },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
