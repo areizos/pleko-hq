@@ -497,19 +497,22 @@ var FIG = (function () {
      as / ls = how much of the arm / leg length is visible (limbs pointing at the camera look shorter). */
   function out(a, b, l1, l2, sgn) { var p = ik(a, b, l1, l2, 1), q = ik(a, b, l1, l2, -1), d = (p[0] - q[0]) * sgn; return Math.abs(d) < 0.5 ? (p[1] > q[1] ? p : q) : (d > 0 ? p : q); }
   var F0 = { c: 160, sh: 58, hip: 120, sw: 22, hw: 12, hx: 28, hy: 128, fx: 16, fy: 224, as: 1, ls: 1, hd: -27, torso: 1, legs: 1 };
+  /* Body types for the front view (try-out, 26 Dec 2026): [arms, legs, trunk] as a share of today's widths, then shoulders and hips wider (+) or narrower (-). */
+  var BUILDS = { now: [1, 1, 1, 0, 0], slimmer: [0.86, 0.86, 0.8, -1, -1], slim: [0.76, 0.76, 0.62, -2, -2], athletic: [0.86, 0.84, 0.7, 1, -3], fuller: [1.06, 1.06, 1.2, 0, 3] };
   function frontFigure(q0, fx) {
     var q = {}, k; for (k in F0) q[k] = F0[k]; for (k in q0) q[k] = q0[k];
+    var B = BUILDS[q.build] || BUILDS.now, wa = B[0], wl = B[1], wt = B[2]; q.sw += B[3]; q.hw += B[4];
     var hot = fx.hot || {}, s = '', arms = '', sg, S, Hn, E, Hp, Ft, K;
     if (fx.back) s += fx.back(q);
     for (sg = -1; sg <= 1; sg += 2) {
       S = [q.c + sg * q.sw, q.sh]; Hn = [q.c + sg * q.hx, q.hy]; E = out(S, Hn, L.upper * q.as, L.fore * q.as, sg);
-      arms += ln(S, E, 15, hot.upper ? C.hot : C.body) + ln(E, Hn, 12, hot.fore ? C.hot : C.body) + dot(Hn, 7, C.body) + (hot.shoulder ? dot(S, 10, C.hot) : '');
+      arms += ln(S, E, 15 * wa, hot.upper ? C.hot : C.body) + ln(E, Hn, Math.max(9.2, 12 * wa), hot.fore ? C.hot : C.body) + dot(Hn, Math.max(6, 7 * wa), C.body) + (hot.shoulder ? dot(S, 10 * wa, C.hot) : '');
       if (q.legs) { Hp = [q.c + sg * q.hw, q.hip]; Ft = [q.c + sg * q.fx, q.fy]; K = out(Hp, Ft, L.thigh * q.ls, L.shin * q.ls, sg);
-        s += ln(Hp, K, 22, hot.thigh ? C.hot : C.body) + ln(K, Ft, 16, hot.calf ? C.hot : C.body) + ln([Ft[0] - 3, Ft[1] + 4], [Ft[0] + sg * 7, Ft[1] + 4], 10, C.body); }
+        s += ln(Hp, K, 22 * wl, hot.thigh ? C.hot : C.body) + ln(K, Ft, 16 * wl, hot.calf ? C.hot : C.body) + ln([Ft[0] - 3, Ft[1] + 4], [Ft[0] + sg * 7, Ft[1] + 4], Math.max(9.2, 10 * wl), C.body); }
     }
     if (q.torso) {
       var tp = 'M' + n1(q.c - q.sw + 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.sw - 4) + ' ' + n1(q.sh) + 'L' + n1(q.c + q.hw) + ' ' + n1(q.hip) + 'L' + n1(q.c - q.hw) + ' ' + n1(q.hip) + 'Z';
-      s += '<path d="' + tp + '" fill="none" stroke="' + tone(C.body, -0.38) + '" stroke-width="24" stroke-linejoin="round"/><path d="' + tp + '" fill="' + C.body + '" stroke="' + C.body + '" stroke-width="20" stroke-linejoin="round"/>' + lnFlat([q.c - q.sw + 2, q.sh - 3], [q.c - 2, q.sh - 3], 3.5, tone(C.body, 0.28));
+      s += '<path d="' + tp + '" fill="none" stroke="' + tone(C.body, -0.38) + '" stroke-width="' + n1(20 * wt + 4) + '" stroke-linejoin="round"/><path d="' + tp + '" fill="' + C.body + '" stroke="' + C.body + '" stroke-width="' + n1(20 * wt) + '" stroke-linejoin="round"/>' + lnFlat([q.c - q.sw + 2, q.sh - 3], [q.c - 2, q.sh - 3], 3.5, tone(C.body, 0.28));
       if (hot.lats) s += ln([q.c - q.sw + 1, q.sh + 14], [q.c - q.hw - 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot) + ln([q.c + q.sw - 1, q.sh + 14], [q.c + q.hw + 3, lerp(q.sh, q.hip, 0.6)], 9, C.hot);
       if (hot.core) s += ln([q.c, lerp(q.sh, q.hip, 0.45)], [q.c, lerp(q.sh, q.hip, 0.95)], 16, C.hot);
     } else s += ln([q.c - q.sw, q.sh], [q.c + q.sw, q.sh], 24, C.body);
@@ -603,8 +606,10 @@ var FIG = (function () {
     ids: function () { return Object.keys(EX); },
     hasFront: function (id) { return !!FR[id]; },
     frontIds: function () { return Object.keys(FR); },
-    front: function (id, t, label) {
+    builds: function () { return Object.keys(BUILDS); },
+    front: function (id, t, label, build) {
       var fx = FR[id], A = {}, k; for (k in F0) A[k] = F0[k]; for (k in fx.a) A[k] = fx.a[k];
+      if (build) A.build = build;
       var g = frontFigure(lift(mix(A, fx.b, t), fx.arc, t, ['sh', 'hip', 'hy', 'fy']), fx);
       if (fx.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + fx.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
       return svg(g, label || '', fx.view === 'Above');

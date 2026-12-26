@@ -12,7 +12,7 @@
     get: function (k) { try { return JSON.parse(MEMORY.getItem('fit2-' + k)); } catch (e) { return null; } },
     set: function (k, v) { try { MEMORY.setItem('fit2-' + k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { try { MEMORY.removeItem('fit2-' + k); } catch (e) {} },
-    wipe: function () { ['pass', 'data', 'q', 's', 'rest', 'body', 'warm', 'who', 'draft', 'inv'].forEach(LS.del); }
+    wipe: function () { ['pass', 'data', 'q', 's', 'rest', 'body', 'look', 'warm', 'who', 'draft', 'inv'].forEach(LS.del); }
   };
   var INVITE = (/^[a-f0-9]{16}$/.exec(String(new URLSearchParams(location.search).get('i') || '').trim().toLowerCase()) || [''])[0];
   // Android's saved app opens without the invite in its link but shares this memory, so the invite waits here until it is used.
@@ -609,7 +609,7 @@
     on('[data-p]', function (b) { time(b.dataset.p); }); on('#settings', settings); on('#prog', function () { progress(); });
   }
   function isSecs(e) { return /seconds/.test(String(e['Starting suggestion'] || '')) || /plank/i.test(e.Exercise); }
-  function progress() { PlekoProgress.open({ shell: shell, on: on, esc: esc, back: home, bars: bars, secs: isSecs, logs: logs(), exercises: D.exercises, today: today(), minEx: MIN_EX, look: LS.get('look') }); }
+  function progress() { PlekoProgress.open({ shell: shell, on: on, esc: esc, back: home, bars: bars, secs: isSecs, logs: logs(), exercises: D.exercises, today: today(), minEx: MIN_EX, base: '../../', look: LS.get('look'), saveLook: function (l) { LS.set('look', l); } }); }
   function time(p) {
     // Quiet only shows where it would leave something out.
     var stretch = !!stretchOf(p), loud = !stretch && visible().filter(eligibleAt(p)).some(noisy), LV = [[-1, 'Easier'], [0, 'As usual'], [1, 'Harder']];
