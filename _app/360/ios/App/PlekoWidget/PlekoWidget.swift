@@ -22,10 +22,34 @@ struct StepProvider: TimelineProvider {
 }
 
 struct StepView: View {
+    @Environment(\.widgetFamily) var family
     let entry: StepEntry
     let teal = Color(red: 0, green: 0.396, blue: 0.396)   // #006565
     let orange = Color(red: 0.8, green: 0.333, blue: 0)    // #CC5500
     var body: some View {
+        switch family {
+        case .accessoryCircular:
+            // Lock screen circle: how many steps are waiting (this one + the rest).
+            ZStack {
+                AccessoryWidgetBackground()
+                Text(entry.title.isEmpty ? "–" : "\(entry.more + 1)").font(.title2.weight(.semibold))
+            }
+        case .accessoryInline:
+            // Lock screen strip above the clock.
+            Text(entry.title.isEmpty ? "pleko 360" : "Next: " + entry.title)
+        case .accessoryRectangular:
+            // Lock screen rectangle under the clock.
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Next step").font(.caption2.weight(.semibold)).widgetAccentable()
+                Text(entry.title.isEmpty ? "Open pleko 360 once." : entry.title).font(.footnote).lineLimit(2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            homeView
+        }
+    }
+
+    var homeView: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 Circle().fill(orange).frame(width: 7, height: 7)
@@ -61,6 +85,6 @@ struct PlekoWidget: Widget {
         }
         .configurationDisplayName("Next step")
         .description("The one next step from pleko 360.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

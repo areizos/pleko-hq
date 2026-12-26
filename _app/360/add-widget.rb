@@ -26,7 +26,7 @@ w.build_configurations.each do |c|
   s['CODE_SIGN_ENTITLEMENTS'] = 'PlekoWidget/PlekoWidget.entitlements'
   s['CODE_SIGN_STYLE'] = 'Automatic'
   s['SWIFT_VERSION'] = '5.0'
-  s['TARGETED_DEVICE_FAMILY'] = '1'
+  s['TARGETED_DEVICE_FAMILY'] = '1,2'
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
   s['MARKETING_VERSION'] = '1.0'
   s['CURRENT_PROJECT_VERSION'] = '1'
