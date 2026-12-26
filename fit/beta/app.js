@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 8;
+  var BUILD = 9;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
   var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
@@ -17,8 +17,10 @@
   var INVITE = (/^[a-f0-9]{16}$/.exec(String(new URLSearchParams(location.search).get('i') || '').trim().toLowerCase()) || [''])[0];
   // Android's saved app opens without the invite in its link but shares this memory, so the invite waits here until it is used.
   if (INVITE) LS.set('inv', INVITE); else INVITE = LS.get('inv') || '';
-  var PASS = LS.get('pass'), D = LS.get('data'), Q = LS.get('q') || [], st = {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PASS = LS.get('pass'), D = mine(LS.get('data')), Q = LS.get('q') || [], st = {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Rows marked "Friends only" in the Sheet (the jumps) stay out of the owner's own sessions.
+  function mine(d) { if (d && d.me && d.me.owner && d.exercises) d.exercises = d.exercises.filter(function (e) { return !/^yes$/i.test(String(e['Friends only'] || '').trim()); }); return d; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function today() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }); }
   function on(sel, fn) { app.querySelectorAll(sel).forEach(function (b) { b.addEventListener('click', function () { fn(b); }); }); }
@@ -83,7 +85,7 @@
   function loadData() {
     var before = saved;
     return call({ action: 'data' }).then(function (r) {
-      if (r.s === 200 && r.b.ok) { if (D && before !== saved) return true; D = r.b; LS.set('data', D); return true; }
+      if (r.s === 200 && r.b.ok) { if (D && before !== saved) return true; D = mine(r.b); LS.set('data', D); return true; }
       return false;
     });
   }
