@@ -24,12 +24,20 @@ let js = readFileSync(join(root, 'fit/beta/app.js'), 'utf8');
 js = swap(js, 'location.origin + location.pathname', `'${WEB}'`, 2, 'app.js');
 // The web manifest is for browsers only.
 js = swap(js, 'if (!IOS) { var mf', 'if (false) { var mf', 1, 'app.js');
+// Reminders (reminders.js): a row in Settings, and a fresh plan when a workout is logged, data arrives or somebody signs out.
+js = swap(js, "row('s-out', 'Sign out', '')", "row('s-rem', 'Workout reminders', PlekoReminders.summary()) + row('s-out', 'Sign out', '')", 1, 'app.js');
+js = swap(js, "on('#s-inv', invite);", "on('#s-inv', invite); on('#s-rem', PlekoReminders.screen);", 1, 'app.js');
+js = swap(js, 'tries: 0 }); saveQ(); flush();', 'tries: 0 }); saveQ(); flush(); PlekoReminders.changed();', 1, 'app.js');
+js = swap(js, "LS.set('data', D); return true; }", "LS.set('data', D); PlekoReminders.changed(); return true; }", 1, 'app.js');
+js = swap(js, 'function signIn(notice, em) {', 'function signIn(notice, em) {\n    PlekoReminders.changed();', 1, 'app.js');
+js = swap(js, "'draft', 'inv'].forEach(LS.del)", "'draft', 'inv', 'rem'].forEach(LS.del)", 1, 'app.js');
+js = swap(js, '  if (SLIP && !PASS) fromGoogle();', "  PlekoReminders.attach({ shell: shell, on: on, say: say, settings: settings, signedIn: function () { return !!(PASS && D); }, logs: function () { return D && D.logs ? logs() : []; } });\n  if (SLIP && !PASS) fromGoogle();", 1, 'app.js');
 writeFileSync(join(www, 'fit/beta/app.js'), js);
 
 let html = readFileSync(join(root, 'fit/beta/index.html'), 'utf8');
-html = swap(html, '<script src="../fig.js', '<script src="native.js"></script>\n<script src="../fig.js', 1, 'index.html');
+html = swap(html, '<script src="../fig.js', '<script src="native.js"></script>\n<script src="reminders.js"></script>\n<script src="../fig.js', 1, 'index.html');
 writeFileSync(join(www, 'fit/beta/index.html'), html);
-cpSync(join(here, 'native.js'), join(www, 'fit/beta/native.js'));
+['native.js', 'reminders.js'].forEach(f => cpSync(join(here, f), join(www, 'fit/beta', f)));
 
 // Capacitor opens www/index.html, so that page only hands over to the real one.
 writeFileSync(join(www, 'index.html'), '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>pleko Fit</title><script src="open.js"></script></head><body></body></html>\n');
