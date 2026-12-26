@@ -8,7 +8,7 @@
   FIT_ALL.forEach(function (e) {
     if (!FIG.has(e.id)) return;
     var f = FIG.hasFront(e.id); if (f) two++;
-    h += '<section class="row" data-id="' + e.id + '"><div><h2>' + esc(e.n) + (f ? '<span class="tag">2 angles</span>' : '') + '</h2><p class="meta">' + esc(e.g) + (e.h ? ' · hold ' + esc(e.h) + ' s' : '') + '</p><ul>' +
+    h += '<section class="row" data-id="' + e.id + '"><div><h2>' + esc(e.n) + (f ? '<span class="tag">2 angles</span>' : '') + (e.noisy ? '<span class="tag">noisy</span>' : '') + '</h2><p class="meta">' + esc(e.g) + (e.h ? ' · hold ' + esc(e.h) + ' s' : '') + '</p><ul>' +
       e.t.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div><div class="figs' + (f ? '' : ' one') + '"><div class="ang" data-l="Side"></div>' + (f ? '<div class="ang" data-l="' + FIG.frontLabel(e.id) + '"></div>' : '') + '</div></section>';
   });
   root.innerHTML = h;
