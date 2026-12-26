@@ -484,6 +484,14 @@ var FIG = (function () {
         return ln([118, 222], [262, 105], 6, C.kitSoft) + ln([52, 112], [98, 208], 14, C.kitSoft) + ln([98, 214], [136, 214], 14, C.kitSoft) + ln([c[0] - q[0] * 30, c[1] - q[1] * 30], [c[0] + q[0] * 30, c[1] + q[1] * 30], 9, C.kit) + ln(c, [c[0] + u[0] * 26, c[1] + u[1] * 26], 6, C.kit); } }
   };
 
+  // Warm-up moves. They are not in the Sheet and are never logged, so they have names instead of numbers.
+  EX.march = { hot: { thigh: 1 },
+    a: { hip: [150, 120], sh: [152, 58], hand: [128, 116], hand2: [184, 82], foot: [178, 172], foot2: [150, 224], toe: [20, 8], toe2: T, kb: -1, eb: -1, nod: 3 },
+    b: { hip: [150, 120], sh: [152, 58], hand: [184, 82], hand2: [128, 116], foot: [150, 224], foot2: [178, 172], toe: T, toe2: [20, 8], kb: -1, eb: -1, nod: 3 } };
+  EX.arms = { z: 0.82, hot: { shoulder: 1 },
+    a: { hip: [150, 120], sh: [152, 58], hand: [158, 126], foot: [150, 224], toe: T, kb: -1, eb: -1, nod: 3 },
+    b: { hip: [150, 120], sh: [152, 58], hand: [160, -10], foot: [150, 224], toe: T, kb: -1, eb: -1, nod: 3 } };
+
   /* Front view (camera in front of the person). Symmetric: one side is given, the other is mirrored.
      Numbers: sh / hip = heights, sw / hw = half widths, hx hy = hand, fx fy = foot,
      as / ls = how much of the arm / leg length is visible (limbs pointing at the camera look shorter). */
@@ -587,6 +595,8 @@ var FIG = (function () {
     76: { hot: { calf: 1, shoulder: 1 }, a: { fx: 9, hx: 48, hy: 132, sh: 60, hip: 122, fy: 224, as: 0.8 }, b: { fx: 9, hx: 48, hy: 114, sh: 42, hip: 104, fy: 206, as: 0.8 },
       front: function (q) { var u = (224 - q.fy) / 18, cy = lerp(-52, 272, u); return '<path d="M' + n1(q.c - q.hx) + ' ' + n1(q.hy) + ' C' + n1(q.c - q.hx - 34) + ' ' + n1(cy) + ' ' + n1(q.c + q.hx + 34) + ' ' + n1(cy) + ' ' + n1(q.c + q.hx) + ' ' + n1(q.hy) + '" fill="none" stroke="' + C.kit + '" stroke-width="3.5" stroke-linecap="round"/>' + grip([q.c - q.hx - 2, q.hy]) + grip([q.c + q.hx + 2, q.hy]); } }
   };
+
+  FR.arms = { z: 0.82, hot: { shoulder: 1 }, a: { hx: 28, hy: 128 }, b: { hx: 30, hy: -10 } };
 
   function svg(inner, label, bare) {
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">' + (bare ? '' : '<line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="160" cy="' + (GROUND + 3) + '" rx="78" ry="5" fill="#14302F" opacity="0.09"/>') + inner + '</svg>';
