@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 1;
+  var BUILD = 2;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   var NEEDS = 'Needs (; = all, | = any of)', MIN_EX = 2, MIN_PER_EX = 4;
   var app = document.getElementById('app');
@@ -10,9 +10,11 @@
     get: function (k) { try { return JSON.parse(localStorage.getItem('fit2-' + k)); } catch (e) { return null; } },
     set: function (k, v) { try { localStorage.setItem('fit2-' + k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { try { localStorage.removeItem('fit2-' + k); } catch (e) {} },
-    wipe: function () { ['pass', 'data', 'q', 's', 'who', 'draft'].forEach(LS.del); }
+    wipe: function () { ['pass', 'data', 'q', 's', 'who', 'draft', 'inv'].forEach(LS.del); }
   };
   var INVITE = (/^[a-f0-9]{16}$/.exec(String(new URLSearchParams(location.search).get('i') || '').trim().toLowerCase()) || [''])[0];
+  // Android's saved app opens without the invite in its link but shares this memory, so the invite waits here until it is used.
+  if (INVITE) LS.set('inv', INVITE); else INVITE = LS.get('inv') || '';
   var PASS = LS.get('pass'), D = LS.get('data'), Q = LS.get('q') || [], st = {}, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -227,6 +229,16 @@
     })(0);
   }
 
+  /* ---------- browser tab or saved app? ---------- */
+  // An iPhone gives the saved app its own memory, so a sign-in done in Safari does not count there. Save first, then sign in once.
+  // iPads call themselves a Mac, but no Mac has a touch screen. No manifest on iPhone or iPad: it would drop the invite from the saved link.
+  var UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), DROID = /Android/.test(UA);
+  var SAVED = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  var installer = null, inTab = false;
+  if (!IOS) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = 'app.webmanifest?v=1'; document.head.appendChild(mf); }
+  window.addEventListener('beforeinstallprompt', function (e) { if (!DROID) return; e.preventDefault(); installer = e; var b = document.getElementById('inst'); if (b) b.hidden = false; });
+  window.addEventListener('appinstalled', function () { installer = null; if (document.getElementById('inst')) shell('<header class="top">' + BRAND + '</header><h1>Saved, now <em>open it</em></h1><p class="lead">Go to your Home Screen, tap pleko Fit and sign in there. You can close this tab.</p>'); });
+
   /* ---------- screens: signing in ---------- */
   var BRAND = '<span class="brand">pleko <em>Fit</em></span>';
   function shell(html) { cancelAnimationFrame(RAF); app.innerHTML = html + '<p class="sync" id="sync" role="status"></p>'; syncNote(); window.scrollTo(0, 0); }
@@ -239,13 +251,31 @@
     '<p><b>Who can see it:</b> you, and Alex, who runs the app. It is never sold or used for marketing.</p>' +
     '<p><b>Leaving:</b> Settings, then Delete my data. It goes straight away. Copies in server backups can last a little longer.</p>' +
     '<p>Questions: <a href="mailto:hello@pleko.es">hello@pleko.es</a>. Full policy: <a href="https://pleko.es/en/privacy/" target="_blank" rel="noopener">pleko.es/en/privacy</a>.</p>';
+  function hello(notice) {
+    return INVITE && !notice ? '<h1>Thank you for <em>coming along</em></h1><p class="lead">This is a free app by pleko, invite only. Tell it where you are and how long you have, and it picks your exercises.</p>'
+      : '<h1>Welcome <em>back</em></h1><p class="lead">' + esc(notice || 'This is a free app by pleko, invite only.') + '</p>';
+  }
+  function saveFirst(notice) {
+    var steps = IOS ? ['Tap <b>Share</b>, the square with an arrow. If you can\'t see it, tap the three dots first.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'If you see <b>Open as Web App</b>, leave it on. Tap <b>Add</b>.', 'Open <b>pleko Fit</b> from your Home Screen and sign in there.']
+      : ['Open your browser\'s menu, usually <b>three dots</b> in a corner.', 'Tap <b>Add to Home screen</b> or <b>Install app</b>.', 'Open <b>pleko Fit</b> from your Home Screen and sign in there.'];
+    shell('<header class="top">' + BRAND + '</header>' + hello(notice) +
+      '<h2>First, save it to your Home Screen</h2><p>Then you only need to sign in once on this phone.</p>' +
+      '<button class="btn big" id="inst"' + (installer ? '' : ' hidden') + '>Save pleko Fit</button>' +
+      '<ol class="how">' + steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+      '<div class="stack"><button class="btn ghost" id="cp">No such option? Copy the link</button></div><p class="mute" id="cpnote" role="status"></p>' +
+      '<p><button class="link" id="tab">Sign in here in the browser instead</button></p>');
+    on('#inst', function () { if (!installer) return; var e = installer; installer = null; document.getElementById('inst').hidden = true; e.prompt(); });
+    on('#cp', function () {
+      var link = location.origin + location.pathname + (INVITE ? '?i=' + INVITE : ''), where = IOS ? 'Safari' : 'Chrome', n = document.getElementById('cpnote');
+      navigator.clipboard.writeText(link).then(function () { n.textContent = 'Copied. Open ' + where + ', paste it in the address bar and follow the steps there.'; }).catch(function () { n.textContent = 'I could not copy it. Go back to the message with your link and open it in ' + where + '.'; });
+    });
+    on('#tab', function () { inTab = true; signIn(notice); });
+  }
   function signIn(notice) {
     stopT();
-    var iosTab = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
+    if ((IOS || DROID) && !SAVED && !inTab) { saveFirst(notice); return; }
     shell('<header class="top">' + BRAND + '</header>' +
-      (INVITE && !notice ? '<h1>Thank you for <em>coming along</em></h1><p class="lead">This is a free app by pleko, invite only. Tell it where you are and how long you have, and it picks your exercises.</p>'
-        : '<h1>Welcome <em>back</em></h1><p class="lead">' + esc(notice || 'This is a free app by pleko, invite only.') + '</p>') +
-      (iosTab ? '<div class="note"><b>On an iPhone, do this first</b>Tap Share, then Add to Home Screen, and open pleko Fit from there. Then sign in. That way you stay signed in.</div>' : '') +
+      hello(notice) +
       '<form id="f" novalidate><label for="email">Your email</label><input class="field" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254">' +
       '<p class="err" id="err" role="alert"></p><div class="stack"><button class="btn big" id="send" type="submit">Email me a code</button></div></form>' +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
@@ -284,7 +314,7 @@
   function signedIn(em, pass) {
     // Somebody else's data never stays behind on a shared phone.
     if (LS.get('who') !== em) { LS.wipe(); D = null; Q = []; }
-    PASS = pass; LS.set('pass', pass); LS.set('who', em); start();
+    PASS = pass; INVITE = ''; LS.del('inv'); LS.set('pass', pass); LS.set('who', em); start();
   }
 
   /* ---------- screens: first set-up ---------- */
