@@ -21,3 +21,12 @@
       return LN.cancel({ notifications: ids() }).then(function () { return LN.schedule({ notifications: list }); });
     }).catch(function () {});
   }
+
+  // Tells the Home Screen widget (Swift, _app/360/ios/App/PlekoWidget) what the one next step is.
+  function appWidget() {
+    if (DEMO) return;
+    var C = window.Capacitor; if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
+    var nx = nowStep(), open = data.steps.filter(function (s) { return !s.done; }).length;
+    var o = { title: nx && nx.title ? String(nx.title).slice(0, 120) : '', more: Math.max(0, open - 1) };
+    try { var f = C.Plugins && C.Plugins.PlekoStep ? C.Plugins.PlekoStep.set : null; (f ? C.Plugins.PlekoStep.set(o) : C.nativePromise('PlekoStep', 'set', o)).catch(function () {}); } catch (e) {}
+  }

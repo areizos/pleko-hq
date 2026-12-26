@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 94; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 95; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -467,7 +467,7 @@
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load pleko 360. Try again in a minute.'); return; }
       if (!DEMO) lastSave(r.body);
       adopt(DEMO ? demoize(r.body) : r.body); loadedAt = Date.now(); orbitQuiz = null; orbitFlip = false; if (DEMO && ES && !esObs) esStart();
-      render(); outdLoad(null, maybeEvening); appNotes();
+      render(); outdLoad(null, maybeEvening); appNotes(); appWidget();
     }).catch(function () { toast('No connection to pleko 360.'); });
   }
 
@@ -2620,6 +2620,15 @@
       }
       return LN.cancel({ notifications: ids() }).then(function () { return LN.schedule({ notifications: list }); });
     }).catch(function () {});
+  }
+
+  // Tells the Home Screen widget (Swift, _app/360/ios/App/PlekoWidget) what the one next step is.
+  function appWidget() {
+    if (DEMO) return;
+    var C = window.Capacitor; if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
+    var nx = nowStep(), open = data.steps.filter(function (s) { return !s.done; }).length;
+    var o = { title: nx && nx.title ? String(nx.title).slice(0, 120) : '', more: Math.max(0, open - 1) };
+    try { var f = C.Plugins && C.Plugins.PlekoStep ? C.Plugins.PlekoStep.set : null; (f ? C.Plugins.PlekoStep.set(o) : C.nativePromise('PlekoStep', 'set', o)).catch(function () {}); } catch (e) {}
   }
   /* ---------- ⌘K quick search (19 Dec): jump to a view, task, person or resource. Hidden until called. ---------- */
   var cmdk = null, cmdkSel = 0, cmdkList = [], cmdkBack = null;
