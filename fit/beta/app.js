@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 3;
+  var BUILD = 4;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   var NEEDS = 'Needs (; = all, | = any of)', MIN_EX = 2, MIN_PER_EX = 4;
   var app = document.getElementById('app');
@@ -35,7 +35,7 @@
     return post('fit-api', body, used).then(function (r) { if (r.s === 401 && used && used === PASS) signedOut(); return r; });
   }
   // The server no longer accepts this pass. Unsent workouts stay on the phone until the same person signs in again.
-  function signedOut() { PASS = null; LS.del('pass'); if (st.plan) save(); st = {}; signIn('You were signed out. Sign in again to carry on.'); }
+  function signedOut() { if (window.PlekoFeedback) PlekoFeedback.close(); PASS = null; LS.del('pass'); if (st.plan) save(); st = {}; signIn('You were signed out. Sign in again to carry on.'); }
 
   /* ---------- data ---------- */
   var saved = 0;
@@ -245,12 +245,13 @@
   function form(id, fn) { document.getElementById(id).addEventListener('submit', function (ev) { ev.preventDefault(); fn(); }); }
   function say(t) { var e = document.getElementById('err'); if (e) e.textContent = t; }
   function busy(id, yes, text) { var b = document.getElementById(id); if (b) { b.disabled = yes; b.textContent = text; } }
-  var STORED = '<p><b>What is kept:</b> your email, first name, equipment, the exercises you hide and the workouts you log.</p>' +
+  var STORED = '<p><b>What is kept:</b> your email, first name, equipment, the exercises you hide, the workouts you log, and any idea or problem report you send.</p>' +
     '<p><b>Why:</b> to sign you in and to choose your next session.</p>' +
     '<p><b>Where:</b> on pleko\'s server in France. Sign-in emails are sent through Brevo, also in France.</p>' +
     '<p><b>Who can see it:</b> you, and Alex, who runs the app. It is never sold or used for marketing.</p>' +
     '<p><b>Counting:</b> Alex also sees totals, such as how many people trained this week and how many exercises were logged.</p>' +
-    '<p><b>Leaving:</b> Settings, then Delete my data. It goes straight away. Copies in server backups can last a little longer.</p>' +
+    '<p><b>Ideas and problem reports:</b> they go to Alex with your first name. If you record a voice note, an AI service (OpenAI, a US company) turns it into text and the recording is not kept.</p>' +
+    '<p><b>Leaving:</b> Settings, then Delete my data. It goes straight away. Copies in server backups can last a little longer. Ideas and problem reports you already sent stay with Alex under your first name: ask, and they go too.</p>' +
     '<p>Questions: <a href="mailto:hello@pleko.es">hello@pleko.es</a>. Full policy: <a href="https://pleko.es/en/privacy/" target="_blank" rel="noopener">pleko.es/en/privacy</a>.</p>';
   function hello(notice) {
     return INVITE && !notice ? '<h1>Thank you for <em>coming along</em></h1><p class="lead">This is a free app by pleko, invite only. Tell it where you are and how long you have, and it picks your exercises.</p>'
@@ -271,6 +272,20 @@
       navigator.clipboard.writeText(link).then(function () { n.textContent = 'Copied. Open ' + where + ', paste it in the address bar and follow the steps there.'; }).catch(function () { n.textContent = 'I could not copy it. Go back to the message with your link and open it in ' + where + '.'; });
     });
     on('#tab', function () { inTab = true; signIn(notice); });
+  }
+  /* ---------- ideas and problem reports (the shared pleko feedback screen, /kit/feedback/) ---------- */
+  function feedback(where) {
+    if (!window.PlekoFeedback || !PASS) return;
+    var used = PASS;
+    PlekoFeedback.open({
+      context: { where: where, version: BUILD },
+      send: function (p) {
+        return post('fit-feedback', p, used).then(function (r) {
+          if (r.s === 401) { PlekoFeedback.close(); if (used === PASS) signedOut(); }
+          return { ok: r.s === 200 && r.b.ok === true, error: r.b && r.b.error };
+        });
+      }
+    });
   }
   function signIn(notice) {
     stopT();
@@ -421,7 +436,7 @@
     function row(id, t, v, c) { return '<button class="set ' + (c || '') + '" id="' + id + '"><span>' + t + '</span><small>' + v + '</small></button>'; }
     shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Your <em>settings</em></h1>' +
       row('s-name', 'First name', esc(D.me.name)) + row('s-often', 'Sessions per week', target()) + row('s-home', 'Equipment at home', kit(p.home)) + row('s-gym', 'Equipment at the gym', kit(p.gym)) + row('s-hide', 'Exercises', (p.hidden || []).length + ' hidden') +
-      (D.me.owner ? row('s-inv', 'Invite a friend', '') + row('s-use', 'Usage', 'totals') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
+      (D.me.owner ? row('s-inv', 'Invite a friend', '') + row('s-use', 'Usage', 'totals') : '') + (window.PlekoFeedback ? row('s-fb', 'Idea or problem?', 'tell Alex') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
     on('#back', home);
     function edit(title, lead, body, wire, read) {
@@ -441,7 +456,7 @@
     on('#s-home', function () { kitEdit('home', 'Equipment at <em>home</em>'); });
     on('#s-gym', function () { kitEdit('gym', 'Equipment at the <em>gym</em>'); });
     on('#s-hide', function () { edit('Exercises you <em>want</em>', 'Tap an exercise to hide it or bring it back.', hideHtml(prof()), function () { toggles('.pick'); }, function (np) { var shown = {}; app.querySelectorAll('.pick').forEach(function (b) { shown[b.dataset.id] = 1; }); np.hidden = readHidden().concat((np.hidden || []).filter(function (x) { return !shown[String(x)]; })); }); });
-    on('#s-inv', invite); on('#s-use', usage); on('#s-out', signOut); on('#s-del', deleteMe);
+    on('#s-inv', invite); on('#s-use', usage); on('#s-fb', function () { feedback('Settings'); }); on('#s-out', signOut); on('#s-del', deleteMe);
   }
   function invite() {
     shell('<header class="top"><button class="link" id="back">‹ Settings</button></header><h1>Invite a <em>friend</em></h1><p class="lead">Each link lets one person join, once, within 14 days.</p><p class="err" id="err" role="alert"></p><div id="box"></div><div class="stack"><button class="btn big" id="mk">Make an invite link</button></div>');
@@ -550,9 +565,11 @@
     shell('<article class="card' + (dir ? ' in' + dir : '') + '"><div class="prog"><button class="link" id="home">‹ Start</button><div class="dots">' + dots + '</div><span>' + (st.i + 1) + ' of ' + n + '</span></div>' +
       '<span class="grade">' + esc(c.grade) + '</span><h2>' + esc(c.name) + '</h2><div class="mute">' + esc(c.group) + '</div>' +
       (FIG.has(c.id) ? '<div class="fig" id="fig"></div>' : '') + info +
-      '<ul>' + c.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="bottom">' + act + '</div></article>');
+      '<ul>' + c.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul><div class="bottom">' + act + '</div>' +
+      (window.PlekoFeedback ? '<button class="link fb" id="fb">Idea or problem? Tell Alex</button>' : '') + '</article>');
     var fig = document.getElementById('fig'); if (fig) playFigure(fig, c.id, c.name);
     on('#home', function () { LS.del('s'); home(); });
+    on('#fb', function () { feedback('Exercise ' + c.id + ': ' + c.name); });
     on('.dots button', function (b) { go(+b.dataset.k); });
     on('#swap', function () {
       var alt = swapFor(st.place, c.id, st.plan.map(function (x) { return x.id; }), st.excl);
@@ -603,7 +620,7 @@
   function checkVersion() {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       var tried = 0; try { tried = Number(sessionStorage.getItem('fit2-upd')) || 0; } catch (e) {}
-      if (j && j.v > BUILD && j.v !== tried && !TM) {
+      if (j && j.v > BUILD && j.v !== tried && !TM && !(window.PlekoFeedback && PlekoFeedback.isOpen())) {
         try { sessionStorage.setItem('fit2-upd', j.v); } catch (e) {}
         var u = new URL(location.href); u.searchParams.set('v', j.v); location.replace(u.toString());
       }

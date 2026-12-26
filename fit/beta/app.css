@@ -51,3 +51,4 @@ a{color:var(--teal)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .facts b{display:block;font:500 20px/1.25 var(--display)}.facts span{font-size:14px;color:var(--mute)}
 .box table{border-collapse:collapse;width:100%;margin-top:8px}.box td,.box th{text-align:right;padding:4px 0;border-bottom:1px solid var(--line);font-weight:400}.box td:first-child,.box th:first-child{text-align:left}.box th{color:var(--mute)}
+.link.fb{display:block;margin:16px auto 0;padding:8px;min-height:32px}
