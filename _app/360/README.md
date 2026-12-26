@@ -14,5 +14,11 @@ Because it opens the live site, every 360 change shows up straight away. No new 
 `npm install && npm run sync`, then open `ios/App/App.xcodeproj` in Xcode, pick the iPhone 16e, Run.
 Never commit the team ID Xcode writes into `project.pbxproj`. Never commit `ios/App/CapApp-SPM/symlinks`.
 
-## Not wired yet (waiting for Alex's OK)
-Notifications and the Home Screen widget. See the thread.
+## Home Screen widget (one next step)
+- `ios/App/App/PlekoStep.swift`: a small bridge. The 360 page (`appWidget()` in `src/10b-app-notes.js`) hands it the next step; it saves it in a shared box ("App Group" `group.es.pleko.hq`) and asks the widget to redraw.
+- `ios/App/PlekoWidget/`: the widget (SwiftUI). It never goes online, it only reads the shared box.
+- One time only: `ruby add-widget.rb` adds the widget target to the Xcode project (needs the `xcodeproj` gem). Until then, Xcode does not know the new Swift files and the build fails.
+- Build for the phone with the team ID on the command line (never in a file): `xcodebuild ... DEVELOPMENT_TEAM=<id> -allowProvisioningUpdates`.
+
+## Notifications
+Done in the web page (`src/10b-app-notes.js`): 09:17 and 20:30, planned by the phone. Plugin: `@capacitor/local-notifications`.
