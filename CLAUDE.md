@@ -50,6 +50,7 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
   - Adapt today (`AD`) lives on the phone for one session. Never send it, never ask why. "Quiet" uses the "Noisy" column in the Sheet and only shows where it would leave something out. Mark new loud exercises there and in `fit/all/exercises.js`.
   - `areasIn()` and `allAreas()` guess the body areas from the exercise's words. Check a new exercise in both.
   - Goal, areas and kind are checked against fixed lists in the n8n door too. A new option needs both.
+- `/fit/lab/next/` is a try-out of the coming version with made-up workouts, built by `python3 _build/fit_preview.py` from `fit/beta/` and `fit/fig.js`. Never edit its files by hand (only `sample.js` is written by hand). It swaps the phone's memory for a stand-in and never calls the server. Delete it once that version is live.
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
 
 ## Feedback kit (/kit/feedback/)
