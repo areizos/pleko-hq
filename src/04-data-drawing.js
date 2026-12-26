@@ -18,7 +18,7 @@
       if (r.status !== 200 || !r.body || !Array.isArray(r.body.steps)) { toast('Could not load pleko 360. Try again in a minute.'); return; }
       if (!DEMO) lastSave(r.body);
       adopt(DEMO ? demoize(r.body) : r.body); loadedAt = Date.now(); orbitQuiz = null; orbitFlip = false; if (DEMO && ES && !esObs) esStart();
-      render(); outdLoad(null, maybeEvening); appNotes(); appWidget();
+      render(); outdLoad(null, maybeEvening); appNotes();
     }).catch(function () { toast('No connection to pleko 360.'); });
   }
 

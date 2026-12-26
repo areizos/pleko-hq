@@ -1,2 +1,5 @@
 node_modules/
 www/
+
+# The widget key lives only on Alex's Mac
+ios/App/PlekoWidget/Secrets.swift

@@ -8,16 +8,35 @@ struct StepEntry: TimelineEntry {
     let more: Int
 }
 
+// The widget asks the pleko 360 server by itself (no shared box with the app, which a free Apple account cannot have).
+// The key is in Secrets.swift, a file that exists only on Alex's Mac and is never committed (see Secrets.example.swift).
 struct StepProvider: TimelineProvider {
-    private func read() -> StepEntry {
-        let box = UserDefaults(suiteName: "group.es.pleko.hq")
-        return StepEntry(date: Date(), title: box?.string(forKey: "title") ?? "", more: box?.integer(forKey: "more") ?? 0)
+    private let memory = UserDefaults.standard   // the widget's own notebook: last answer, shown when offline
+
+    private func remembered() -> StepEntry {
+        StepEntry(date: Date(), title: memory.string(forKey: "title") ?? "", more: memory.integer(forKey: "more"))
+    }
+    private func fetch() async -> StepEntry {
+        guard let url = URL(string: PlekoSecrets.url) else { return remembered() }
+        var req = URLRequest(url: url, timeoutInterval: 15)
+        req.setValue(PlekoSecrets.key, forHTTPHeaderField: "X-Widget-Key")
+        do {
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            guard (resp as? HTTPURLResponse)?.statusCode == 200,
+                  let j = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return remembered() }
+            let title = (j["title"] as? String) ?? "", more = (j["more"] as? Int) ?? 0
+            memory.set(title, forKey: "title"); memory.set(more, forKey: "more")
+            return StepEntry(date: Date(), title: title, more: more)
+        } catch { return remembered() }
     }
     func placeholder(in context: Context) -> StepEntry { StepEntry(date: Date(), title: "Your one next step", more: 0) }
-    func getSnapshot(in context: Context, completion: @escaping (StepEntry) -> Void) { completion(read()) }
+    func getSnapshot(in context: Context, completion: @escaping (StepEntry) -> Void) { completion(remembered()) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<StepEntry>) -> Void) {
-        // The app asks for a fresh picture whenever it saves a new step; this is only a safety refresh.
-        completion(Timeline(entries: [read()], policy: .after(Date().addingTimeInterval(3600))))
+        Task {
+            let entry = await fetch()
+            // iPhone decides how often a widget really refreshes; this only asks for roughly every 15 minutes.
+            completion(Timeline(entries: [entry], policy: .after(Date().addingTimeInterval(900))))
+        }
     }
 }
 
