@@ -1,0 +1,29 @@
+/* Mock-up of the first-time questions. Sizes follow the 4/8/12/16/24/32 ladder. */
+.w-mock{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-left:auto}
+.w-steps{display:flex;gap:8px;margin:24px 0 0}
+.w-steps i{flex:1;height:4px;border-radius:999px;background:var(--line)}
+.w-steps i.on{background:var(--teal)}
+.q{margin-top:24px}
+.q p{margin:8px 0 0}
+.w-field{display:flex;align-items:baseline;gap:12px;margin-top:24px}
+.w-field input{font:500 28px/1.25 var(--display);color:var(--ink);width:140px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.w-field input:focus{outline:2px solid var(--teal);outline-offset:2px}
+.w-field span{color:var(--mute)}
+.w-err{color:var(--down);font-size:14px;min-height:24px;margin-top:8px}
+.w-opts{display:grid;gap:12px;margin-top:24px}
+.w-opt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;font-weight:600;min-height:48px}
+.w-opt small{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.w-opt.on{border-color:var(--teal);background:var(--teal-soft)}
+.w-row{display:flex;gap:12px;align-items:center;margin-top:24px}
+.w-row .btn{flex:1}
+.w-err:empty{display:block}
+.w-ghost{background:none;border:0;color:var(--mute);font-size:14px;padding:12px 16px;min-height:48px}
+.w-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 16px;margin-top:24px}
+.w-big{font:500 28px/1.25 var(--display);margin:8px 0 0}
+.w-bar{display:block;width:100%;height:auto;margin-top:16px}
+.w-note{border-left:4px solid var(--teal);padding:4px 0 4px 12px;margin-top:16px;font-size:14px}
+.w-note b{display:block;font-size:16px}
+.w-src{font-size:12px;color:var(--mute);margin-top:24px}
+.w-src a{color:inherit}
+.w-lock{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--mute);margin-top:16px}
+.w-lock svg{flex:none;margin-top:4px}
