@@ -61,3 +61,7 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - The GitHub check "pleko Fit app check" opens the app in an iPhone simulator and builds an Android test file. No signing keys or passwords in the repository, ever.
 - Workout reminders (`reminders.js`) are made by the phone itself, no server: the next four weeks are planned one by one, days with a logged workout are left out, and signing out clears them. They re-plan each time the app opens. No streaks, no guilt in the wording.
 - Icons and opening screens are drawn by `node icons.cjs` from `fit/icon.svg`.
+
+### /_app/360/ (pleko 360 on Alex's own iPhone)
+
+- A thin Capacitor shell (`es.pleko.hq`) that opens the live https://360.pleko.es/ (`server.url`), so web changes show at once. Own phone only, never the App Store. Same rules as `/_app/fit`: Node 24, never commit the team ID or `CapApp-SPM/symlinks`. Notifications and widget only after Alex approves each one. Approved 26 Dec: a morning note (09:17) and an evening check-in note (20:30), made by the phone itself (`src/10b-app-notes.js`, only runs inside the app, plans 14 days on every load). Real server push waits for the paid Apple account.
