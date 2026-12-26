@@ -18,3 +18,5 @@ main#all{max-width:1040px}
   .row{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:center}
   .figs.one{grid-template-columns:1fr 1fr}
 }
+.all-looks{display:flex;gap:8px;flex-wrap:wrap}
+.all-btn[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
