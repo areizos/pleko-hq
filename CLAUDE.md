@@ -42,3 +42,11 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - Never store or ask for the reason somebody hides an exercise (it could be health data).
 - Usage (Settings, owner only) shows totals about friends. The server counts them and refuses everybody else; it never sends names, emails or IDs, so don't add per-person rows without Alex's OK and a line in the privacy note.
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
+
+## Feedback kit (/kit/feedback/)
+
+- `/kit/feedback/` is a shared screen for ideas and problem reports (typed or a voice note of up to one minute), made to be reused by any pleko app. First used by `/fit/beta/` (since beta v4). How to add it to another app: `kit/feedback/README.md`.
+- It is not built from `/src`: edit `feedback.js` and `feedback.css` directly, then bump their `?v=N` in every page that loads them (and that app's own version, so phones reload).
+- The host app supplies the `send` function, so its own sign-in is used. The screen never sends a name or a person ID: the app's n8n door decides who is asking, then calls the shared n8n flow "pleko feedback – inbox (shared)".
+- Keep it free of app-specific code. On-screen words live in `WORDS` and can be replaced per app.
+- It must work under each host page's Content-Security-Policy without loosening it (no inline styles or scripts, playback through Web Audio).

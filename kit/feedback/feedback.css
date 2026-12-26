@@ -1,0 +1,39 @@
+/* pleko feedback screen. Uses the app's own colours when it has them (--bg, --ink, --teal…), otherwise these. Sizes from the pleko ruler. */
+.pf{--pf-bg:var(--bg,#FAF8F5);--pf-ink:var(--ink,#14302F);--pf-mute:var(--mute,#5B6F6C);--pf-line:var(--line,#E8E1D8);--pf-teal:var(--teal,#14787A);--pf-soft:var(--teal-soft,#E2F1F0);--pf-warn:var(--down,#A8431F);--pf-spark:var(--orange,#CC5500);
+ --pf-display:var(--display,"Literata",Georgia,serif);--pf-body:var(--body,"Source Sans 3",system-ui,-apple-system,sans-serif);
+ box-sizing:border-box;border:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;overflow-y:auto;background:var(--pf-bg);color:var(--pf-ink);font:16px/1.5 var(--pf-body);
+ padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+.pf *{box-sizing:border-box}
+.pf::backdrop{background:var(--pf-bg)}
+.pf [hidden]{display:none}
+html.pf-open,html.pf-open body{overflow:hidden}
+.pf-top,.pf-box{max-width:480px;margin:0 auto}
+.pf-top{display:flex;justify-content:flex-end;min-height:32px}
+.pf-h{font:500 28px/1.25 var(--pf-display);margin:24px 0 8px}
+.pf-h:focus{outline:0}
+.pf-h em{font-style:italic}
+.pf-lead{font-size:18px;margin:0 0 24px}
+.pf-link{font:inherit;font-size:14px;color:var(--pf-mute);background:none;border:0;padding:8px 0 8px 16px;min-height:32px;cursor:pointer}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.pf-chip{font:inherit;color:var(--pf-ink);background:#fff;border:1px solid var(--pf-line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+.pf-chip[aria-pressed=true]{background:var(--pf-teal);border-color:var(--pf-teal);color:#fff}
+.pf-label{display:block;font-size:14px;font-weight:600;margin:24px 0 4px}
+.pf-text{display:block;width:100%;font:inherit;font-size:18px;line-height:1.5;padding:12px 16px;border-radius:12px;border:1px solid var(--pf-line);background:#fff;color:var(--pf-ink);resize:vertical;min-height:96px}
+.pf-btn{font:inherit;font-weight:600;background:var(--pf-teal);color:#fff;border:1px solid var(--pf-teal);border-radius:12px;padding:12px 16px;min-height:48px;cursor:pointer}
+.pf-btn:disabled{opacity:.5;cursor:default}
+.pf-big{display:block;width:100%;font-size:18px;padding:16px;border-radius:16px;margin-top:16px}
+.pf-ghost{background:transparent;color:var(--pf-ink);border-color:var(--pf-line);font-weight:400}
+.pf-rec{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;font-variant-numeric:tabular-nums}
+.pf-dot{width:8px;height:8px;border-radius:999px;background:var(--pf-mute);flex:none}
+.pf-live{border-color:var(--pf-spark)}
+.pf-live .pf-dot{background:var(--pf-spark)}
+.pf-clip{display:flex;align-items:center;gap:4px;margin-top:12px;background:var(--pf-soft);border-radius:12px;padding:4px 16px;min-height:48px}
+.pf-clip span{flex:1}
+.pf-note{font-size:14px;color:var(--pf-mute);margin:16px 0 0}
+.pf-err{color:var(--pf-warn);font-size:14px;margin:8px 0 0}
+.pf-err:empty{display:none}
+.pf button:focus-visible,.pf textarea:focus-visible{outline:2px solid var(--pf-teal);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+ .pf-live .pf-dot{animation:pf-pulse 1.2s ease-in-out infinite}
+ @keyframes pf-pulse{50%{opacity:.25}}
+}
