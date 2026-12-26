@@ -42,6 +42,7 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - This page shares its web address with pleko 360, so escape every value with `esc()` and never loosen the page's Content-Security-Policy.
 - Never store or ask for the reason somebody hides an exercise (it could be health data).
 - Usage (Settings, owner only) shows totals about friends. The server counts them and refuses everybody else; it never sends names, emails or IDs, so don't add per-person rows without Alex's OK and a line in the privacy note.
+- `/fit/lab/weight/` is a mock-up of the first-time questions (age, height, weight, how much you train) and the healthy weight range, waiting for Alex's OK on the wording. Alex chose "worked out on the phone, never sent" (26 Dec 2026): these answers must never reach the server. No sex question (the range is the same), no range under 18, no labels such as "overweight". Its class names start with `w-` because `fit.css` already uses `.card`, `.row`, `.err`.
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
 
 ## Feedback kit (/kit/feedback/)
