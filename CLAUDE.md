@@ -57,6 +57,7 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
   - A best is more kilos, or more reps with the same kilos (`beats()`); the same rule counts "new best" when a session ends.
   - Warm-up (`WARM`, `warmMoves`, setting `fit2-warm`) and cool-down (`coolMoves`) are never logged or sent. Their two drawings are `EX.march` and `EX.arms` in `fit/fig.js`.
   - The "made by" line (`made()`) links to `https://pleko.es/v/en/fit/`. Slogan wording is Alex's: "free for friends forever".
+- Since v11 (Alex, 26 Dec 2026): one figure per person. `figAsk()` ("Your figure": Man or Woman) comes at the end of the set-up, sits under Settings ("Figure"), and shows once before Progress for people who have no pick yet. The pick is `fit2-look` = `{ sex }`, on the phone only, never sent. `figBuild()` turns it into the body type (`'athletic'` or `'athleticw'`) for every `FIG.frame` and `FIG.front` call in `playFigure()` (exercises, warm-up, cool-down); without a pick the old figure is drawn. Progress has no switch: it shows the chosen one. The wording asks which figure to use, not the person's gender.
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
 
 ## Feedback kit (/kit/feedback/)

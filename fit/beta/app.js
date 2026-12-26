@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 10;
+  var BUILD = 11;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
   var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
@@ -314,11 +314,13 @@
   document.addEventListener('click', function () { if (st.plan) keepAwake(); });
   function stopT() { if (TM) { clearInterval(TM); TM = null; } }
   function ease(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function figBuild() { var l = LS.get('look'); return l && l.sex === 'woman' ? 'athleticw' : l && l.sex === 'man' ? 'athletic' : undefined; }
   function playFigure(el, id, name) {
     cancelAnimationFrame(RAF);
     var two = FIG.hasFront(id);
     function ang(l, svg) { return '<div class="ang" data-l="' + l + '">' + svg + '</div>'; }
-    function draw(t, n) { return two ? ang('Side', FIG.frame(id, t, n + ', from the side')) + ang(FIG.frontLabel(id), FIG.front(id, t, n + ', from ' + (FIG.frontLabel(id) === 'Above' ? 'above' : 'the front'))) : FIG.frame(id, t, n); }
+    var who = figBuild();
+    function draw(t, n) { return two ? ang('Side', FIG.frame(id, t, n + ', from the side', who)) + ang(FIG.frontLabel(id), FIG.front(id, t, n + ', from ' + (FIG.frontLabel(id) === 'Above' ? 'above' : 'the front'), who)) : FIG.frame(id, t, n, who); }
     if (two) el.classList.add('two');
     if (reduce) { el.classList.add('stills'); el.innerHTML = draw(0, name + ', start') + draw(1, name + ', end'); return; }
     var last = 0;
@@ -532,7 +534,7 @@
         toggles('.pick');
         on('#ok', function () {
           p.hidden = readHidden(); LS.set('draft', d); busy('ok', true, 'Saving…');
-          saveProfile(d.name, p).then(function (ok) { if (!PASS) return; if (ok) { LS.del('draft'); bodyIntro(home); } else { busy('ok', false, 'Next'); say('I could not save that. Try again in a moment.'); } });
+          saveProfile(d.name, p).then(function (ok) { if (!PASS) return; if (ok) { LS.del('draft'); figAsk(function () { bodyIntro(home); }); } else { busy('ok', false, 'Next'); say('I could not save that. Try again in a moment.'); } });
         });
       }
     }
@@ -552,6 +554,15 @@
   function bodyTop(done, k) {
     var dots = k === undefined ? '' : '<div class="steps" aria-hidden="true">' + [0, 1, 2, 3].map(function (x) { return '<i class="' + (x <= k ? 'on' : '') + '"></i>'; }).join('') + '</div>';
     return '<header class="top">' + (k !== undefined ? '<button class="link" id="back">‹ Back</button>' : done === settings ? '<button class="link" id="back">‹ Settings</button>' : BRAND) + dots + '</header>';
+  }
+  /* Man or woman: which figure the app draws for this person. Their own pick, kept on this phone, never sent. */
+  var FIGS = [['man', 'Man'], ['woman', 'Woman']];
+  function figAsk(done, back) {
+    var now = (LS.get('look') || {}).sex;
+    shell('<header class="top">' + (back ? '<button class="link" id="back">‹ Back</button>' : BRAND) + '</header><h1>Your <em>figure</em></h1><p class="lead">The app draws the exercises and your muscles on a figure. Which one should it use for you?</p>' +
+      '<div class="opts">' + FIGS.map(function (x) { return '<button type="button" class="opt" data-o="' + x[0] + '" aria-pressed="' + (x[0] === now) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      onPhone('This stays on this phone. You can change it in Settings.'));
+    on('#back', back); on('[data-o]', function (b) { LS.set('look', { sex: b.dataset.o }); done(); });
   }
   function bodyIntro(done) {
     shell(bodyTop(done) + '<h1>Four quick <em>questions</em></h1><p class="lead">With your height the app can show a healthy weight range. You can skip any question, or all of them.</p>' +
@@ -610,7 +621,7 @@
     on('[data-p]', function (b) { time(b.dataset.p); }); on('#settings', settings); on('#prog', function () { progress(); });
   }
   function isSecs(e) { return /seconds/.test(String(e['Starting suggestion'] || '')) || /plank/i.test(e.Exercise); }
-  function progress() { PlekoProgress.open({ shell: shell, on: on, esc: esc, back: home, bars: bars, secs: isSecs, logs: logs(), exercises: D.exercises, today: today(), minEx: MIN_EX, look: LS.get('look'), saveLook: function (l) { LS.set('look', l); } }); }
+  function progress() { if (!LS.get('look')) return figAsk(progress, home); PlekoProgress.open({ shell: shell, on: on, esc: esc, back: home, bars: bars, secs: isSecs, logs: logs(), exercises: D.exercises, today: today(), minEx: MIN_EX, look: LS.get('look') }); }
   function time(p) {
     // Quiet only shows where it would leave something out.
     var stretch = !!stretchOf(p), loud = !stretch && visible().filter(eligibleAt(p)).some(noisy), LV = [[-1, 'Easier'], [0, 'As usual'], [1, 'Harder']];
@@ -645,7 +656,7 @@
     function row(id, t, v, c) { return '<button class="set ' + (c || '') + '" id="' + id + '"><span>' + t + '</span><small>' + v + '</small></button>'; }
     shell('<header class="top"><button class="link" id="back">‹ Back</button></header><h1>Your <em>settings</em></h1>' +
       row('s-name', 'First name', esc(D.me.name)) + row('s-often', 'Sessions per week', target()) + row('s-home', 'Equipment at home', kit(p.home)) + row('s-gym', 'Equipment at the gym', kit(p.gym)) + row('s-hide', 'Exercises', (p.hidden || []).length + ' hidden') +
-      row('s-goal', 'Goal', nameOf(GOALS, p.goal, 'not set')) + row('s-focus', 'Work on more', (p.focus || []).join(', ') || 'no area') + row('s-kind', 'Machines or free weights', p.kind === 'learn' ? 'Learning free weights' : nameOf(KINDS, p.kind, 'not set')) + row('s-rest', 'Rest between exercises', restSecs() ? restSecs() + ' seconds' : 'off') + row('s-warm', 'Warm-up and cool-down', warmOn() ? 'on' : 'off') + row('s-body', 'Healthy weight range', 'only on this phone') +
+      row('s-goal', 'Goal', nameOf(GOALS, p.goal, 'not set')) + row('s-focus', 'Work on more', (p.focus || []).join(', ') || 'no area') + row('s-kind', 'Machines or free weights', p.kind === 'learn' ? 'Learning free weights' : nameOf(KINDS, p.kind, 'not set')) + row('s-rest', 'Rest between exercises', restSecs() ? restSecs() + ' seconds' : 'off') + row('s-warm', 'Warm-up and cool-down', warmOn() ? 'on' : 'off') + row('s-look', 'Figure', nameOf(FIGS, (LS.get('look') || {}).sex, 'not set')) + row('s-body', 'Healthy weight range', 'only on this phone') +
       (D.me.owner ? row('s-inv', 'Invite a friend', '') + row('s-use', 'Usage', 'totals') : '') + (window.PlekoFeedback ? row('s-fb', 'Idea or problem?', 'tell Alex') : '') + row('s-out', 'Sign out', '') + (D.me.owner ? '' : row('s-del', 'Delete my data', '', 'danger')) +
       '<details><summary>What pleko Fit keeps about you</summary>' + STORED + '</details>');
     on('#back', home);
@@ -675,6 +686,7 @@
       on('#back', settings); on('[data-r]', function (b) { LS.set('rest', +b.dataset.r); settings(); });
     });
     on('#s-warm', function () { LS.set('warm', !warmOn()); var y = window.scrollY; settings(); window.scrollTo(0, y); document.getElementById('s-warm').focus({ preventScroll: true }); });
+    on('#s-look', function () { figAsk(settings, settings); });
     on('#s-body', function () { if (LS.get('body')) bodyResult(settings); else bodyIntro(settings); });
     on('#s-inv', invite); on('#s-use', usage); on('#s-fb', function () { feedback('Settings'); }); on('#s-out', signOut); on('#s-del', deleteMe);
   }
