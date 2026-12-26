@@ -22,3 +22,7 @@ Never commit the team ID Xcode writes into `project.pbxproj`. Never commit `ios/
 
 ## Notifications
 Done in the web page (`src/10b-app-notes.js`): 09:17 and 20:30, planned by the phone. Plugin: `@capacitor/local-notifications`.
+
+## iPad and Mac
+- iPad: the same app (`TARGETED_DEVICE_FAMILY = "1,2"`). Install it on an iPad the same way as on the iPhone.
+- Mac (Apple chip): runs the iPad app as "Designed for iPad" (free, no extra code). In Xcode pick the destination "My Mac (Designed for iPad)". A truly native Mac build (Mac Catalyst) can come later if wanted.
