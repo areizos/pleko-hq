@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 96; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 97; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -70,7 +70,7 @@
   var CHEERS = ['That was hard to start. You did it.', 'Done. Future you says thanks.', 'One more off your plate. Nice work.'];
   function celebrate(line, undo) {
     toast(line || CHEERS[Math.floor(Math.random() * CHEERS.length)], undo);
-    fxBurst();
+    fxBurst(); appBuzz('success');
   }
 
   /* ---------- v84 (24 Dec 2026): motion that rewards. Every effect is off under "reduce motion". ---------- */
