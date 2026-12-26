@@ -25,3 +25,9 @@ Done in the web page (`src/10b-app-notes.js`): 09:17 and 20:30, planned by the p
 ## iPad and Mac
 - iPad: the same app (`TARGETED_DEVICE_FAMILY = "1,2"`). Install it on an iPad the same way as on the iPhone.
 - Mac (Apple chip): runs the iPad app as "Designed for iPad" (free, no extra code). In Xcode pick the destination "My Mac (Designed for iPad)". A truly native Mac build (Mac Catalyst) can come later if wanted.
+
+## Native touches (26 Dec 2026)
+- Haptics: a light tap on buttons and tab links, a success tap when something is celebrated (`appBuzz` in `src/10b-app-notes.js`, plugin `@capacitor/haptics`).
+- Pull down to refresh: `ios/App/App/PlekoBridgeViewController.swift`. One time: `ruby add-native-touches.rb` adds that file to the Xcode project, then `npm run sync`.
+- No "web page" feel inside the app (`.in-app` rules at the end of `hq.css`): no long-press callouts, no text selection on buttons, no grey tap flash.
+- Not done yet: native bottom tab bar (the page has its own dock), status bar check.
