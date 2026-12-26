@@ -55,10 +55,33 @@ var FIG = (function () {
   function off(p, q, d) { var dx = q[0] - p[0], dy = q[1] - p[1], n = Math.hypot(dx, dy) || 1; return [-dy / n * d, dx / n * d]; }
   function strip(p, q, t0, t1, d, w, c) { var o = off(p, q, d), a = along(p, q, t0), b = along(p, q, t1); return ln([a[0] + o[0], a[1] + o[1]], [b[0] + o[0], b[1] + o[1]], w, c); }
 
+  /* Body types (26 Dec 2026): [arms, legs, trunk] as a share of today's widths, then shoulders and hips wider (+) or narrower (-) in the front view. At the end: 1 = woman (a waist and a bob), 2 = man with short hair. */
+  var BUILDS = { now: [1, 1, 1, 0, 0], slimmer: [0.86, 0.86, 0.8, -1, -1], slim: [0.76, 0.76, 0.62, -2, -2], athletic: [0.86, 0.84, 0.7, 1, -3, 2], athleticw: [0.76, 0.8, 0.56, -2.5, 0.5, 1], fuller: [1.06, 1.06, 1.2, 0, 3] };
+  /* The bob, drawn around the middle of the head (radius 13): behind the head, over the forehead, and seen from behind. */
+  var BOB = {
+    under: 'M-13 15C-19 10 -20 -16 0 -18C20 -16 19 10 13 15C10 17 7 15 7 12L-7 12C-7 15 -10 17 -13 15Z',
+    over: 'M-14 3C-19 -12 -10 -18 0 -18C10 -18 19 -12 14 3C13 -4 10 -8 5 -10C0 -6 -7 -4 -11 -5C-13 -3 -14 0 -14 3Z',
+    back: 'M-14 14C-20 6 -19 -17 0 -18C19 -17 20 6 14 14C7 18 -7 18 -14 14Z'
+  };
+  /* The man's short hair, same way: over the forehead, and seen from behind. */
+  var CROP = {
+    over: 'M-13.6 -1C-16 -11 -9 -16 0 -16C9 -16 16 -11 13.6 -1C12.5 -6 9.5 -9 4.5 -10C-1 -9.2 -7 -8.4 -10.6 -6.6C-12.4 -5 -13.2 -3 -13.6 -1Z',
+    back: 'M-13.8 3C-17 -10 -9 -16 0 -16C9 -16 17 -10 13.8 3C8 8.5 -8 8.5 -13.8 3Z'
+  };
+  /* The same two haircuts from the side, drawn facing right. */
+  var SIDE = {
+    1: 'M10.5 -8C8 -15.5 1 -18.5 -6 -17C-14 -15 -18.5 -8 -17.5 2C-17 8 -15 13 -12 15.5C-8 17 -4.5 15.5 -4 12C-3.5 7 -4.5 2 -3 -2C-1 -6 3 -8 7 -8C8.5 -8 9.5 -8 10.5 -8Z',
+    2: 'M10 -9.5C7 -15 0 -16.5 -5 -15.5C-12 -14 -16.5 -8 -15 0C-14.5 3 -13.5 5 -12 6.5C-11.5 3 -10 0 -7.5 -2C-6 -6 -1 -9 4 -8.5C6.5 -8.5 8.5 -9 10 -9.5Z'
+  };
+  var SHINE = '<path d="M-9 -11.5C-6.5 -14 -3 -15 1 -15" fill="none" stroke-width="2.2" stroke-linecap="round" ';
+  var HAIR_TOP = 18; // how far hair reaches above the middle of the head
+
   /* pose: hip, sh (shoulder), hand, foot, toe [dx,dy], kb / eb = which way knee / elbow bends (1 or -1).
      Optional second limbs: hand2, foot2 (drawn lighter, behind). */
-  function figure(p, ex) {
+  function figure(p, ex, build) {
     var hot = ex.hot || {}, s = '';
+    var B = BUILDS[build] || BUILDS.now, wa = B[0], wl = B[1], wt = build ? 0.45 + 0.55 * B[2] : 1, hairdo = B[5];
+    function w(v, k) { return k === 1 ? v : Math.max(9.2, v * k); }   // limbs thinner than 9 lose their outline, so stop there
     var f1 = p.fs || 1, f2 = p.fs2 || 1;
     var knee = ik(p.hip, p.foot, L.thigh * f1, L.shin * f1, p.kb), elbow = ik(p.sh, p.hand, L.upper, L.fore, p.eb);
     var tx = p.sh[0] - p.hip[0], ty = p.sh[1] - p.hip[1], tn = Math.hypot(tx, ty) || 1;
@@ -66,20 +89,25 @@ var FIG = (function () {
     var toe = [p.foot[0] + p.toe[0], p.foot[1] + p.toe[1]];
     var J = { knee: knee, elbow: elbow, head: head, toe: toe };
     if (ex.back) s += ex.back(p, J);
-    if (p.foot2) { var k2 = ik(p.hip, p.foot2, L.thigh * f2, L.shin * f2, p.kb2 || p.kb), t2 = p.toe2 || p.toe; s += ln(p.hip, k2, 21, C.far) + ln(k2, p.foot2, 15, C.far) + ln(p.foot2, [p.foot2[0] + t2[0], p.foot2[1] + t2[1]], 10, C.far); }
-    if (p.hand2) { var e2 = ik(p.sh, p.hand2, L.upper, L.fore, p.eb2 || p.eb); s += ln(p.sh, e2, 14, C.far) + ln(e2, p.hand2, 11, C.far) + dot(p.hand2, 6.5, C.far); }
-    s += ln(p.hip, knee, 23, hot.thigh ? C.hot : C.body) + ln(knee, p.foot, 16, hot.calf ? C.hot : C.body) + ln(p.foot, toe, 11, C.body);
-    if (hot.ham) s += strip(p.hip, knee, 0.12, 0.9, p.kb * -5, 12, C.hot);
-    s += ln(p.hip, p.sh, 30, C.body);
-    if (hot.glute) s += dot(p.hip, 14, C.hot);
-    if (hot.lats) s += strip(p.hip, p.sh, 0.42, 0.9, -7 * (p.face || 1), 14, C.hot);
-    if (hot.lowback) s += strip(p.hip, p.sh, 0.08, 0.45, -8 * (p.face || 1), 12, C.hot);
-    if (hot.chest) s += strip(p.hip, p.sh, 0.62, 0.92, 7 * (p.face || 1), 14, C.hot);
-    if (hot.core) s += strip(p.hip, p.sh, 0.1, 0.55, 7 * (p.face || 1), 14, C.hot);
+    if (p.foot2) { var k2 = ik(p.hip, p.foot2, L.thigh * f2, L.shin * f2, p.kb2 || p.kb), t2 = p.toe2 || p.toe; s += ln(p.hip, k2, w(21, wl), C.far) + ln(k2, p.foot2, w(15, wl), C.far) + ln(p.foot2, [p.foot2[0] + t2[0], p.foot2[1] + t2[1]], w(10, wl), C.far); }
+    if (p.hand2) { var e2 = ik(p.sh, p.hand2, L.upper, L.fore, p.eb2 || p.eb); s += ln(p.sh, e2, w(14, wa), C.far) + ln(e2, p.hand2, w(11, wa), C.far) + dot(p.hand2, wa === 1 ? 6.5 : 6, C.far); }
+    s += ln(p.hip, knee, w(23, wl), hot.thigh ? C.hot : C.body) + ln(knee, p.foot, w(16, wl), hot.calf ? C.hot : C.body) + ln(p.foot, toe, w(11, wl), C.body);
+    if (hot.ham) s += strip(p.hip, knee, 0.12, 0.9, p.kb * -5 * wl, w(12, wl), C.hot);
+    /* The trunk is widest at the hips today. A man's body type turns it round (chest wider than waist); a woman's keeps the hips. */
+    s += hairdo === 2 ? ln(p.sh, p.hip, 30 * wt + 2, C.body) : ln(p.hip, p.sh, 30 * wt, C.body);
+    if (hot.glute) s += dot(p.hip, 14 * (build ? wl : 1), C.hot);
+    if (hot.lats) s += strip(p.hip, p.sh, 0.42, 0.9, -7 * wt * (p.face || 1), w(14, wt), C.hot);
+    if (hot.lowback) s += strip(p.hip, p.sh, 0.08, 0.45, -8 * wt * (p.face || 1), w(12, wt), C.hot);
+    if (hot.chest) s += strip(p.hip, p.sh, 0.62, 0.92, 7 * wt * (p.face || 1), w(14, wt), C.hot);
+    if (hot.core) s += strip(p.hip, p.sh, 0.1, 0.55, 7 * wt * (p.face || 1), w(14, wt), C.hot);
     s += dot(head, L.head, C.body);
+    if (hairdo) { // hair turns with the body: local x = the way the face looks, local y = towards the feet
+      var f = p.face || 1, tr = ' transform="matrix(' + [-ty / tn * f, tx / tn * f, -tx / tn, -ty / tn, head[0], head[1]].map(function (v) { return Math.round(v * 1000) / 1000; }).join(' ') + ')"';
+      s += '<path d="' + SIDE[hairdo] + '"' + tr + ' fill="' + tone(C.body, -0.55) + '"/>' + SHINE + tr + ' stroke="' + tone(C.body, -0.25) + '"/>';
+    }
     if (ex.mid) s += ex.mid(p, J);
-    s += ln(p.sh, elbow, 15, hot.upper ? C.hot : C.body) + ln(elbow, p.hand, 12, hot.fore ? C.hot : C.body) + dot(p.hand, 7, C.body);
-    if (hot.shoulder) s += dot(p.sh, 10, C.hot);
+    s += ln(p.sh, elbow, w(15, wa), hot.upper ? C.hot : C.body) + ln(elbow, p.hand, w(12, wa), hot.fore ? C.hot : C.body) + dot(p.hand, Math.max(6, 7 * wa), C.body);
+    if (hot.shoulder) s += dot(p.sh, 10 * wa, C.hot);
     if (ex.front) s += ex.front(p, J);
     return s;
   }
@@ -497,26 +525,12 @@ var FIG = (function () {
      as / ls = how much of the arm / leg length is visible (limbs pointing at the camera look shorter). */
   function out(a, b, l1, l2, sgn) { var p = ik(a, b, l1, l2, 1), q = ik(a, b, l1, l2, -1), d = (p[0] - q[0]) * sgn; return Math.abs(d) < 0.5 ? (p[1] > q[1] ? p : q) : (d > 0 ? p : q); }
   var F0 = { c: 160, sh: 58, hip: 120, sw: 22, hw: 12, hx: 28, hy: 128, fx: 16, fy: 224, as: 1, ls: 1, hd: -27, torso: 1, legs: 1 };
-  /* Body types for the front view (try-out, 26 Dec 2026): [arms, legs, trunk] as a share of today's widths, then shoulders and hips wider (+) or narrower (-). At the end: 1 = woman (a waist and a bob), 2 = man with short hair. */
-  var BUILDS = { now: [1, 1, 1, 0, 0], slimmer: [0.86, 0.86, 0.8, -1, -1], slim: [0.76, 0.76, 0.62, -2, -2], athletic: [0.86, 0.84, 0.7, 1, -3, 2], athleticw: [0.76, 0.8, 0.56, -2.5, 0.5, 1], fuller: [1.06, 1.06, 1.2, 0, 3] };
-  /* The bob, drawn around the middle of the head (radius 13): behind the head, over the forehead, and seen from behind. */
-  var BOB = {
-    under: 'M-13 15C-19 10 -20 -16 0 -18C20 -16 19 10 13 15C10 17 7 15 7 12L-7 12C-7 15 -10 17 -13 15Z',
-    over: 'M-14 3C-19 -12 -10 -18 0 -18C10 -18 19 -12 14 3C13 -4 10 -8 5 -10C0 -6 -7 -4 -11 -5C-13 -3 -14 0 -14 3Z',
-    back: 'M-14 14C-20 6 -19 -17 0 -18C19 -17 20 6 14 14C7 18 -7 18 -14 14Z'
-  };
-  /* The man's short hair, same way: over the forehead, and seen from behind. */
-  var CROP = {
-    over: 'M-13.6 -1C-16 -11 -9 -16 0 -16C9 -16 16 -11 13.6 -1C12.5 -6 9.5 -9 4.5 -10C-1 -9.2 -7 -8.4 -10.6 -6.6C-12.4 -5 -13.2 -3 -13.6 -1Z',
-    back: 'M-13.8 3C-17 -10 -9 -16 0 -16C9 -16 17 -10 13.8 3C8 8.5 -8 8.5 -13.8 3Z'
-  };
-  var HAIR_TOP = 18; // how far hair reaches above the middle of the head
   function frontFigure(q0, fx) {
     var q = {}, k; for (k in F0) q[k] = F0[k]; for (k in q0) q[k] = q0[k];
     var B = BUILDS[q.build] || BUILDS.now, wa = B[0], wl = B[1], wt = B[2], woman = B[5]; q.sw += B[3]; q.hw += B[4];
     var HR = woman === 2 ? CROP : BOB;
     /* Hair is flat and dark, with one light streak like the limbs have. */
-    function hair(d, shine) { var tr = ' transform="translate(' + q.c + ' ' + n1(q.sh + q.hd) + ')"'; return '<path d="' + d + '"' + tr + ' fill="' + tone(C.body, -0.55) + '"/>' + (shine ? '<path d="M-9 -11.5C-6.5 -14 -3 -15 1 -15"' + tr + ' fill="none" stroke="' + tone(C.body, -0.25) + '" stroke-width="2.2" stroke-linecap="round"/>' : ''); }
+    function hair(d, shine) { var tr = ' transform="translate(' + q.c + ' ' + n1(q.sh + q.hd) + ')"'; return '<path d="' + d + '"' + tr + ' fill="' + tone(C.body, -0.55) + '"/>' + (shine ? SHINE + tr + ' stroke="' + tone(C.body, -0.25) + '"/>' : ''); }
     var hot = fx.hot || {}, s = '', arms = '', sg, S, Hn, E, Hp, Ft, K;
     if (fx.back) s += fx.back(q);
     for (sg = -1; sg <= 1; sg += 2) {
@@ -615,6 +629,18 @@ var FIG = (function () {
 
   FR.arms = { z: 0.82, hot: { shoulder: 1 }, a: { hx: 28, hy: 128 }, b: { hx: 30, hy: -10 } };
 
+  /* A figure with hair is shrunk a little when the hair would leave the top of the picture.
+     One size for the whole movement, and the same for the side and the front view. */
+  function fit(id, build, z0) {
+    var z = z0 || 1; if (!(BUILDS[build] || [])[5]) return z;
+    var top = 1e9, ex = EX[id], fx = FR[id];
+    function headY(p) { var tx = p.sh[0] - p.hip[0], ty = p.sh[1] - p.hip[1], tn = Math.hypot(tx, ty) || 1; return p.sh[1] + ty / tn * 25 + (p.nod || 0) * (tx / tn); }
+    var A = {}, k, i, t, q; if (fx) { for (k in F0) A[k] = F0[k]; for (k in fx.a) A[k] = fx.a[k]; }
+    for (i = 0; i <= 10; i++) { t = i / 10;
+      if (ex) top = Math.min(top, headY(lift(mix(ex.a, ex.b, t), ex.arc, t, ['hip', 'sh'])));
+      if (fx) { q = lift(mix(A, fx.b, t), fx.arc, t, ['sh']); top = Math.min(top, q.sh + q.hd); } }
+    return Math.round(Math.min(z, (GROUND - 3) / (GROUND - (top - HAIR_TOP))) * 1000) / 1000;
+  }
   function svg(inner, label, bare) {
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '">' + (bare ? '' : '<line x1="24" y1="' + GROUND + '" x2="' + (W - 24) + '" y2="' + GROUND + '" stroke="' + C.line + '" stroke-width="4" stroke-linecap="round"/><ellipse cx="160" cy="' + (GROUND + 3) + '" rx="78" ry="5" fill="#14302F" opacity="0.09"/>') + inner + '</svg>';
   }
@@ -628,18 +654,14 @@ var FIG = (function () {
       var fx = FR[id], A = {}, k; for (k in F0) A[k] = F0[k]; for (k in fx.a) A[k] = fx.a[k];
       if (build) A.build = build;
       var g = frontFigure(lift(mix(A, fx.b, t), fx.arc, t, ['sh', 'hip', 'hy', 'fy']), fx);
-      var z = fx.z || 1;
-      if ((BUILDS[build] || [])[5]) { // a figure with hair: shrink a little if the hair would leave the picture (same size for the whole movement)
-        var top = Math.min(A.sh + A.hd, (fx.b.sh === undefined ? A.sh : fx.b.sh) + (fx.b.hd === undefined ? A.hd : fx.b.hd)) - (fx.arc || 0) - HAIR_TOP;
-        z = Math.min(z, (GROUND - 3) / (GROUND - top));
-      }
-      if (z !== 1) g = '<g transform="translate(160 ' + GROUND + ') scale(' + Math.round(z * 1000) / 1000 + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
+      var z = fit(id, build, fx.z);
+      if (z !== 1) g = '<g transform="translate(160 ' + GROUND + ') scale(' + z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
       return svg(g, label || '', fx.view === 'Above');
     },
     frontLabel: function (id) { return (FR[id] && FR[id].view) || 'Front'; },
-    frame: function (id, t, label) {
-      var ex = EX[id], g = figure(lift(mix(ex.a, ex.b, t), ex.arc, t, ['hip', 'sh', 'hand', 'foot', 'hand2', 'foot2']), ex);
-      if (ex.z) g = '<g transform="translate(160 ' + GROUND + ') scale(' + ex.z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
+    frame: function (id, t, label, build) {
+      var ex = EX[id], g = figure(lift(mix(ex.a, ex.b, t), ex.arc, t, ['hip', 'sh', 'hand', 'foot', 'hand2', 'foot2']), ex, build), z = fit(id, build, ex.z);
+      if (z !== 1) g = '<g transform="translate(160 ' + GROUND + ') scale(' + z + ') translate(-160 ' + (-GROUND) + ')">' + g + '</g>';
       return svg(g, label || '');
     },
     kit: { kettlebell: kettlebell, dumbbell: dumbbell, plate: plate, bench: bench, mat: mat }
