@@ -33,12 +33,20 @@
   chips('sex', SEX.map(function (r) { return r[1]; }), function () { return look.sex === 'woman' ? 1 : 0; }, function (i) { look = { sex: SEX[i][0], build: look.build }; });
   chips('build', BUILD.map(function (r) { return r[1]; }), function () { return Math.max(0, BUILD.map(function (r) { return r[0]; }).indexOf(look.build)); }, function (i) { look = { sex: look.sex, build: BUILD[i][0] }; });
   chips('weeks', WEEKS.map(function (r) { return r[0]; }), function () { return pick; }, function (i) { pick = i; });
-  var VIEW = ['Turning', 'Front and back'], flat = /[?&]view=flat/.test(location.search), stage = document.getElementById('stage');
+  var VIEW = ['3D', 'Turning cut-out', 'Front and back'], view = /[?&]view=flat/.test(location.search) ? 2 : /[?&]view=cut/.test(location.search) ? 1 : 0, stage = document.getElementById('stage');
+  var HINT = 'Put a finger on it to stop it, then turn it yourself.';
   function build() {
+    var load = loadOf(WEEKS[pick][1]), hint = document.getElementById('hint');
     if (fig) fig.destroy();
-    fig = window.PlekoMuscles.mount(stage, { look: look, load: loadOf(WEEKS[pick][1]), spin: !flat, label: flat ? 'A figure, front and back. Muscles worked more in the last 7 days are a deeper orange.' : 'A figure turning slowly. Muscles worked more in the last 7 days are a deeper orange. Drag or use the arrow keys to turn it.' });
-    document.getElementById('hint').hidden = flat;
+    fig = null; hint.hidden = view === 2; hint.textContent = HINT;
+    if (view === 0) {
+      fig = window.PlekoMuscles3D.mount(stage, { src: '../../muscle3d.bin?v=1', load: load, label: 'A body turning slowly. Muscles worked more in the last 7 days are a deeper orange. Drag or use the arrow keys to turn it.', onfail: function () { fig = null; view = 1; build(); hint.textContent = 'The 3D body could not load here, so this is the cut-out.'; } });
+      if (fig) { document.body.classList.add('is-3d'); return; }
+      view = 1; hint.textContent = 'This phone cannot draw the 3D body, so this is the cut-out.';
+    }
+    document.body.classList.remove('is-3d');
+    fig = window.PlekoMuscles.mount(stage, { look: look, load: load, spin: view === 1, label: view === 2 ? 'A figure, front and back. Muscles worked more in the last 7 days are a deeper orange.' : 'A figure turning slowly. Muscles worked more in the last 7 days are a deeper orange. Drag or use the arrow keys to turn it.' });
   }
-  chips('view', VIEW, function () { return flat ? 1 : 0; }, function (i) { flat = i === 1; build(); });
+  chips('view', VIEW, function () { return view; }, function (i) { view = i; build(); });
   build(); show();
 })();

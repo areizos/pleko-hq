@@ -7,3 +7,10 @@
 .mm-fig.mm-turn:active{cursor:grabbing}
 .mm-fig.mm-turn:focus-visible{box-shadow:0 0 0 2px #006565}
 .mm-fig.mm-turn svg{grid-area:1/1;width:62%;will-change:transform}
+/* the real 3D body (muscle3d.js) */
+.mm-fig.mm-3d{display:block;padding:8px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;outline:0}
+.mm-fig.mm-3d:active{cursor:grabbing}
+.mm-fig.mm-3d:focus-visible{box-shadow:0 0 0 2px #006565}
+.mm-fig.mm-3d canvas{display:block;width:100%;aspect-ratio:5/7;opacity:0}
+.mm-fig.mm-3d.on canvas{opacity:1}
+@media (prefers-reduced-motion:no-preference){.mm-fig.mm-3d canvas{transition:opacity .4s}}
