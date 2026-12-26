@@ -2,7 +2,7 @@
    All data is fetched once, sessions, swaps and targets are worked out here, entries are saved in the background. */
 (function () {
   'use strict';
-  var BUILD = 7;
+  var BUILD = 8;
   var SRV = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Google sign-in. The client ID is public by design (the secret lives in n8n only). Empty = no Google button.
   var GOOGLE = '', GBACK = 'https://360.pleko.es/fit/beta/';
