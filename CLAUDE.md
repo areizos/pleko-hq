@@ -58,4 +58,5 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - Never edit the copies. `make-web.mjs` makes them and applies the few differences; it stops if a line it relies on in `fit/beta/app.js` has changed. Then fix `make-web.mjs`. Run `npm run sync` in `_app/fit` (Node 24) after any change.
 - Server calls go through Capacitor's own HTTP (`CapacitorHttp` in `capacitor.config.json`), so n8n's allowed address stays `https://360.pleko.es` only. Do not loosen it.
 - The GitHub check "pleko Fit app check" opens the app in an iPhone simulator and builds an Android test file. No signing keys or passwords in the repository, ever.
+- Workout reminders (`reminders.js`) are made by the phone itself, no server: the next four weeks are planned one by one, days with a logged workout are left out, and signing out clears them. They re-plan each time the app opens. No streaks, no guilt in the wording.
 - Icons and opening screens are drawn by `node icons.cjs` from `fit/icon.svg`.
