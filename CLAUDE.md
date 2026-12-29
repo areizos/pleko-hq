@@ -61,6 +61,15 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - Since v11 (Alex, 26 Dec 2026): one figure per person. `figAsk()` ("Your figure": Man or Woman) comes at the end of the set-up, sits under Settings ("Figure"), and shows once before Progress for people who have no pick yet. The pick is `fit2-look` = `{ sex }`, on the phone only, never sent. `figBuild()` turns it into the body type (`'athletic'` or `'athleticw'`) for every `FIG.frame` and `FIG.front` call in `playFigure()` (exercises, warm-up, cool-down); without a pick the old figure is drawn. Progress has no switch: it shows the chosen one. The wording asks which figure to use, not the person's gender.
 - `/fit/lab/progress/` is a mock-up of the Progress screen with made-up numbers, waiting for Alex's OK. Its sums are the ones to reuse on real entries.
 
+## pleko Language coach (/coach/)
+
+- `/coach/` is a separate little app (daily language drill, own Home Screen icon), not built from `/src`. Edit its files directly. On every change bump together: `BUILD` in `coach/coach.js`, `coach/version.json` and the two `?v=N` in `coach/index.html`.
+- This repository is public, so no card, sentence or mistake ever goes in these files. Cards live in n8n data tables and arrive after sign-in through the n8n flow "pleko Language coach – the door" (`/webhook/coach`).
+- It uses the pleko 360 sign-in (same `pleko-hq-session` in the phone's memory, checked by the same n8n sub-workflow). Signing out there signs out 360 on that device too.
+- A card comes back after 1, 2, 4, 8, 16, 30 days when answered right (`GAP`), and tomorrow when wrong. The phone works out the next visit and sends it; unsaved sessions wait in `pleko-coach-queue`.
+- No streaks, no guilt wording. Languages are told apart by colour: Spanish teal, English plum.
+- pleko 360 shows one small card on Me (`coachCard()` in `src/06-people.js`): counts only, from the door's `card` action.
+
 ## Feedback kit (/kit/feedback/)
 
 - `/kit/feedback/` is a shared screen for ideas and problem reports (typed or a voice note of up to one minute), made to be reused by any pleko app. First used by `/fit/beta/` (since beta v4). How to add it to another app: `kit/feedback/README.md`.

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 97; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 98; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -22,7 +22,8 @@
     verify: N8N + 'hq-auth-verify',
     data: N8N + 'hq-data',
     update: N8N + 'hq-update',
-    chat: N8N + 'hq-chat'
+    chat: N8N + 'hq-chat',
+    coach: N8N + 'coach'
   };
   var KEY = 'pleko-hq-session';
   var WIDE = window.matchMedia('(min-width:1100px)');
