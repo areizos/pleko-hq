@@ -298,6 +298,7 @@
 
     var app = $('app'); app.replaceChildren(); app.className = '';
     if (today) {
+      var secB = null; try { secB = securityBox(); } catch (e) { secB = null; } if (secB) app.append(secB);
       app.append(weekFold(lanes, wk, closed, done, total));
     } else if (tab === 'tasks') {
       app.append(subNav([['tasks', 'All'], ['pleko', 'pleko'], ['home', 'Home']], view, 'Plan'));

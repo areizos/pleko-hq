@@ -290,6 +290,31 @@
       box.append(rest);
     }
   }
+  /* Security notices (29 Dec 2026): account-safety emails (new sign-in, passkey, password changed) used to ping Telegram.
+     Now the email agent files them as category Security and this quiet box lists the last 7 days, folded, on Today only.
+     "Got it" hides what is shown now, in this browser only; a newer notice brings the box back. No red, no counting against anyone. */
+  function securityBox() {
+    var all = (Array.isArray(data.security) ? data.security : []);
+    var seen = ''; try { seen = localStorage.getItem('pleko-360-sec-seen') || ''; } catch (e) { seen = ''; }
+    var list = all.filter(function (x) { return x && x.at && x.at > seen; });
+    if (!list.length) return null;
+    var d = el('details', 'secbox'), sm = el('summary'), k = el('span', 'secbox-k', 'Security notices');
+    sm.append(k, el('small', null, plural(list.length, 'notice', 'notices') + ' this week, nothing to do unless it was not you'));
+    d.append(sm);
+    var ul = el('ul', 'okc-list');
+    list.forEach(function (x) {
+      var li = el('li'); li.append(el('span', null, x.what || x.title || 'Security notice'));
+      var meta = [x.from, agoText(x.at)].filter(Boolean).join(' · ');
+      if (meta) li.append(el('small', null, meta));
+      if (x.link && /^https:\/\/mail\.google\.com\//.test(x.link)) { var a = el('a', 'secbox-a', 'Open in Gmail ↗'); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); }
+      ul.append(li);
+    });
+    d.append(ul);
+    var got = el('button', 'okc-btn line', 'Got it, hide these'); got.type = 'button';
+    got.addEventListener('click', function () { try { localStorage.setItem('pleko-360-sec-seen', list[0].at); } catch (e) {} render(); toast('Hidden until a new one arrives.'); });
+    d.append(got);
+    return d;
+  }
   function agoText(iso) {
     var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     if (!isFinite(m)) return '';
