@@ -324,6 +324,31 @@
       box.replaceChildren.apply(box, meCards(r.body.chart));
     }).catch(function () {});
   }
+  /* Language coach (29 Dec 2026): its own app at /coach/ (same sign-in). This card only shows today's count and links there.
+     The numbers come from the coach's n8n door after sign-in; no cards or sentences ever reach this file. */
+  var coachCache = null;
+  function coachCard() {
+    var c = card('Language coach', '--teal', 'coach'), body = el('div', 'coach-body');
+    var draw = function (s) {
+      body.replaceChildren();
+      var st = el('div', 'stats');
+      if (s.today_cards) st.append(stat(s.today_right + '/' + s.today_cards, 'right today'));
+      else st.append(stat(Math.min(8, (Number(s.due) || 0) + (Number(s.fresh) || 0)), 'cards waiting'));
+      st.append(stat(Number(s.due) || 0, 'due for review'));
+      body.append(st, el('p', 'meta-l', s.today_cards ? 'Done for today.' : 'About 3 minutes.'));
+      if (s.weakest) body.append(el('p', 'meta-l', 'Coming back most often: ' + s.weakest));
+    };
+    var a = el('a', 'coach-go', 'Open the coach →'); a.href = 'coach/';
+    c.append(body, a);
+    if (DEMO) { draw({ today_cards: 0, due: 3, fresh: 20, weakest: 'Time phrases' }); return c; }
+    if (coachCache && Date.now() - coachCache.at < 5 * 60 * 1000) { draw(coachCache.s); return c; }
+    if (coachCache) draw(coachCache.s);
+    api(URLS.coach, { auth: true, body: { action: 'card' } }).then(function (r) {
+      if (r.status !== 200 || !r.body || !r.body.summary) return;
+      coachCache = { s: r.body.summary, at: Date.now() }; draw(coachCache.s);
+    }).catch(function () {});
+    return c;
+  }
   function meView() {
     var wrap = el('div', 'focus me'); wrap.style.setProperty('--c', 'var(--teal)');
     var main = el('div', 'focus-cols'), a = el('div', 'col'), b = el('div', 'col');
@@ -346,6 +371,7 @@
       if (ap.days && ap.days.length) c.append(bars(ap.days, 0, '--navy', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
       b.append(c);
     });
+    b.append(coachCard());
     if (data.health && data.health.weight) b.append(healthCard(data.health));
     /* Usage (24 Dec 2026): how often pleko 360 itself was opened, and which tabs. Plain counts, no targets. */
     var us = data.usage;

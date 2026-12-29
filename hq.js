@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 97; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 98; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -22,7 +22,8 @@
     verify: N8N + 'hq-auth-verify',
     data: N8N + 'hq-data',
     update: N8N + 'hq-update',
-    chat: N8N + 'hq-chat'
+    chat: N8N + 'hq-chat',
+    coach: N8N + 'coach'
   };
   var KEY = 'pleko-hq-session';
   var WIDE = window.matchMedia('(min-width:1100px)');
@@ -336,6 +337,7 @@
     if (ES) { esStart(); toast('Demo en español.'); } else { esStop(); location.reload(); }
   }
   var ES_EXACT = {
+    'Language coach': 'Coach de idiomas', 'cards waiting': 'tarjetas esperando', 'due for review': 'para repasar', 'right today': 'bien hoy', 'Done for today.': 'Hecho por hoy.', 'About 3 minutes.': 'Unos 3 minutos.', 'Open the coach →': 'Abrir el coach →',
     'Overview': 'Resumen', 'Your call': 'Tú decides', 'Open it ↗': 'Abrir ↗', 'Decided ✓': 'Decidido ✓', 'Not today': 'Hoy no', 'Decided. One less open loop.': 'Decidido. Un tema menos abierto.', 'Newsletter: monthly or every two weeks?': 'Boletín: ¿mensual o cada dos semanas?', 'Draft plan is ready. It only needs your pick.': 'El plan está listo. Solo falta tu elección.', 'New proposal template: use it from January?': 'Nueva plantilla de propuesta: ¿usarla desde enero?', 'Waiting for your OK': 'Espera tu OK', 'Copy draft': 'Copiar borrador', 'I sent it ✓': 'Lo envié ✓', 'Not now': 'Ahora no', 'Back in a week': 'Vuelve en una semana', 'Skip 30 days': 'Saltar 30 días', 'Outreach agent': 'Agente de contactos', 'Question desk': 'Mesa de preguntas', 'Review in Telegram ↗': 'Revisar en Telegram ↗', 'Nothing goes to the client until you choose in Telegram.': 'Nada llega al cliente hasta que eliges en Telegram.', 'A client question waits for you': 'Una pregunta de cliente te espera', 'Logged in your asks. Nice.': 'Apuntado en tus contactos. Bien.', 'Okay, back in a week.': 'Vale, vuelve en una semana.', 'Skipped for 30 days.': 'Saltado 30 días.', 'Draft copied. Send it, then tap I sent it.': 'Borrador copiado. Envíalo y toca Lo envié.', 'You talked in October and she asked about automating her invoices. Nothing since.': 'Hablasteis en octubre y preguntó por automatizar sus facturas. Nada desde entonces.', 'Tasks': 'Tareas', 'Clients': 'Clientes', 'Me': 'Yo', 'Calendar': 'Calendario', 'Resources': 'Recursos', 'Today': 'Hoy', 'Tomorrow': 'Mañana',
     'Day closed': 'Día cerrado', 'Enough for today.': 'Suficiente por hoy.', 'Evening check-in': 'Repaso de la noche', 'Show it now': 'Verlo ahora', 'Fresh start': 'Empezar de cero', 'Fresh start:': 'Empezar de cero:', 'Done already': 'Ya está hecho', 'Off my list': 'Fuera de mi lista', 'Keep': 'Dejar igual', 'Stop': 'Parar', 'Okay. Nothing changed.': 'Vale. No ha cambiado nada.', 'Fresh start done. An old date now means one late thing again.': 'Listo. Una fecha antigua vuelve a significar una sola cosa atrasada.',
     'Friday review': 'Repaso del viernes', 'Afternoon ask': 'Contacto de la tarde', 'Look back at the week, then pick from the parking lot.': 'Repasa la semana y luego elige de las ideas aparcadas.', 'Send one ask before you close the day.': 'Envía un contacto antes de cerrar el día.', 'Open the parking lot ↗': 'Abrir ideas aparcadas ↗', 'Open the plan': 'Abrir el plan', 'Reviewed ✓': 'Repasado ✓', 'Sent ✓': 'Enviado ✓', 'Pick who →': 'Elegir a quién →', 'Show my step': 'Ver mi paso', 'Week reviewed. Enjoy the weekend.': 'Semana repasada. Buen fin de semana.', 'Sent. That counts, whatever they say.': 'Enviado. Cuenta, digan lo que digan.',
@@ -374,6 +376,7 @@
     'pleko 360 sections': 'Secciones de pleko 360', 'Record a voice note': 'Grabar una nota de voz', 'Done': 'Hecho', 'pleko 360 chat': 'Chat de pleko 360', 'Close chat': 'Cerrar chat', 'Ask anything…': 'Pregunta lo que quieras…', 'Message': 'Mensaje', 'Quick actions': 'Acciones rápidas', 'Every step in this lane is done.': 'Todos los pasos de este carril están hechos.'
   };
   var ES_RX = [
+    [/^Coming back most often: /, 'Lo que más vuelve: '],
     [/^(\d+) suggestions?$/, function (m, n) { return n + (n === '1' ? ' sugerencia' : ' sugerencias'); }], [/^From (.+)$/, 'De $1'],
     [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'], [/^Ideal (\d+)$/, 'Ideal $1'], [/^Good range (\d+) to (\d+)$/, 'Buen rango $1 a $2'], [/^in your good range, (\d+) to (\d+)$/, 'en tu buen rango, $1 a $2'], [/^kg to your ideal of (\d+)$/, 'kg hasta tu ideal de $1'],
     [/^(\d+) steps have an old date\. Sort them in a minute →$/, '$1 pasos tienen una fecha antigua. Ordénalos en un minuto →'],
@@ -1292,6 +1295,31 @@
       box.replaceChildren.apply(box, meCards(r.body.chart));
     }).catch(function () {});
   }
+  /* Language coach (29 Dec 2026): its own app at /coach/ (same sign-in). This card only shows today's count and links there.
+     The numbers come from the coach's n8n door after sign-in; no cards or sentences ever reach this file. */
+  var coachCache = null;
+  function coachCard() {
+    var c = card('Language coach', '--teal', 'coach'), body = el('div', 'coach-body');
+    var draw = function (s) {
+      body.replaceChildren();
+      var st = el('div', 'stats');
+      if (s.today_cards) st.append(stat(s.today_right + '/' + s.today_cards, 'right today'));
+      else st.append(stat(Math.min(8, (Number(s.due) || 0) + (Number(s.fresh) || 0)), 'cards waiting'));
+      st.append(stat(Number(s.due) || 0, 'due for review'));
+      body.append(st, el('p', 'meta-l', s.today_cards ? 'Done for today.' : 'About 3 minutes.'));
+      if (s.weakest) body.append(el('p', 'meta-l', 'Coming back most often: ' + s.weakest));
+    };
+    var a = el('a', 'coach-go', 'Open the coach →'); a.href = 'coach/';
+    c.append(body, a);
+    if (DEMO) { draw({ today_cards: 0, due: 3, fresh: 20, weakest: 'Time phrases' }); return c; }
+    if (coachCache && Date.now() - coachCache.at < 5 * 60 * 1000) { draw(coachCache.s); return c; }
+    if (coachCache) draw(coachCache.s);
+    api(URLS.coach, { auth: true, body: { action: 'card' } }).then(function (r) {
+      if (r.status !== 200 || !r.body || !r.body.summary) return;
+      coachCache = { s: r.body.summary, at: Date.now() }; draw(coachCache.s);
+    }).catch(function () {});
+    return c;
+  }
   function meView() {
     var wrap = el('div', 'focus me'); wrap.style.setProperty('--c', 'var(--teal)');
     var main = el('div', 'focus-cols'), a = el('div', 'col'), b = el('div', 'col');
@@ -1314,6 +1342,7 @@
       if (ap.days && ap.days.length) c.append(bars(ap.days, 0, '--navy', function (w) { return w.label + ': ' + plural(w.count, 'open', 'opens'); }));
       b.append(c);
     });
+    b.append(coachCard());
     if (data.health && data.health.weight) b.append(healthCard(data.health));
     /* Usage (24 Dec 2026): how often pleko 360 itself was opened, and which tabs. Plain counts, no targets. */
     var us = data.usage;
