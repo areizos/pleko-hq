@@ -67,7 +67,10 @@ Static dashboard on GitHub Pages (360.pleko.es). This repository is public: no p
 - This repository is public, so no card, sentence or mistake ever goes in these files. Cards live in n8n data tables and arrive after sign-in through the n8n flow "pleko Language coach – the door" (`/webhook/coach`).
 - It uses the pleko 360 sign-in (same `pleko-hq-session` in the phone's memory, checked by the same n8n sub-workflow). Signing out there signs out 360 on that device too.
 - A card comes back after 1, 2, 4, 8, 16, 30 days when answered right (`GAP`), and tomorrow when wrong. The phone works out the next visit and sends it; unsaved sessions wait in `pleko-coach-queue`.
-- No streaks, no guilt wording. Languages are told apart by colour: Spanish teal, English plum.
+- No streaks, no guilt wording. Languages are told apart by colour: Spanish teal, English plum, Catalan honey (text in `#7A5A00`, honey is too faint for words).
+- Since v2 (Catalan): a card with a `mistake` value is one of several questions about the same mistake. The door sends those as `items`; the app groups them into units (`shape()`), remembers progress per mistake and draws a different question each visit (`ask()`: the stored one, or Pick one, Is this right?, Fix it, made from a wrong and right pair). A list with `ord` is taught in that order.
+- Later tier (`tier: later`): held back until 8 in 10 core mistakes of that language are settled (box 6), then at most two a session (`tier()`). "Advanced mistakes" on the start screen: Automatic, On now, Off (`pleko-coach-adv`, on the phone only).
+- "Something wrong with this card?" sends only the card's id through the door's `word` action. The Catalan list has not been read by a native writer yet: do not show it to anyone but Alex before that.
 - pleko 360 shows one small card on Me (`coachCard()` in `src/06-people.js`): counts only, from the door's `card` action.
 
 ## Feedback kit (/kit/feedback/)

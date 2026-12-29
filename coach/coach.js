@@ -2,17 +2,20 @@
 (function () {
   'use strict';
 
-  var BUILD = 1; // keep equal to coach/version.json and the ?v= in coach/index.html
+  var BUILD = 2; // keep equal to coach/version.json and the ?v= in coach/index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   var URLS = { request: N8N + 'hq-auth-request', verify: N8N + 'hq-auth-verify', coach: N8N + 'coach' };
   var KEY = 'pleko-hq-session';   // the same sign-in as pleko 360 (same web address, same memory)
   var LAST = 'pleko-coach-last';  // last answer from n8n, so the app opens at once
   var QUEUE = 'pleko-coach-queue'; // sessions not saved yet
   var LANG = 'pleko-coach-lang';
+  var ADV = 'pleko-coach-adv';    // Advanced mistakes: auto, on or off (on this phone only)
+  var VAR = 'pleko-coach-var';    // which question each mistake was last asked with, so the next one differs
   var SIZE = 8;
   var GAP = [0, 1, 2, 4, 8, 16, 30]; // days until a card comes back, by box
   var ORDER = ['subj', 'alegro', 'irvenir', 'enprep', 'cual', 'serestar', 'time', 'enfriend', 'calque', 'ira', 'accent', 'enexact', 'connect', 'words', 'exact', 'enconnect', 'spell', 'spain', 'enclean'];
-  var KIND = { fix: 'Pick the right one', gap: 'Fill the gap', friend: 'How do you say it?', word: 'A word to add', swap: 'Say it better' };
+  var KIND = { fix: 'Pick the right one', gap: 'Fill the gap', friend: 'How do you say it?', word: 'A word to add', swap: 'Say it better', pick: 'Pick one', judge: 'Is this right?', fixit: 'Fix it' };
+  var YES = 'Yes, that is fine', NO = 'No, not like that';
 
   var app = document.getElementById('app');
   var data = null, view = 'home', run = null, lang = 'all';
@@ -107,7 +110,14 @@
     }).catch(function () { if (!data) app.replaceChildren(el('p', 'loading', 'No connection. Reopen to try again.')); });
   }
   function shape(b) {
-    var d = { cards: b.cards || [], prog: {}, days: {}, weekly: b.weekly || [] };
+    var d = { cards: b.cards || [], items: b.items || [], units: [], prog: {}, days: {}, weekly: b.weekly || [] }, by = {};
+    // A unit is what gets remembered: one plain card, or one mistake with several questions about it.
+    d.cards.forEach(function (c) { d.units.push({ id: c.id, lang: c.lang, skill: c.skill, skill_name: c.skill_name, tier: 'core', ord: 0, items: [c] }); });
+    d.items.forEach(function (c) {
+      var u = by[c.mistake];
+      if (!u) { u = by[c.mistake] = { id: c.mistake, lang: c.lang, skill: c.skill, skill_name: c.skill_name, tier: c.tier, ord: c.ord, items: [] }; d.units.push(u); }
+      u.items.push(c);
+    });
     (b.progress || []).forEach(function (p) { d.prog[p.id] = p; });
     (b.days || []).forEach(function (x) { d.days[x.day] = { cards: x.cards, right: x.right, skills: x.skills || {} }; });
     // Sessions answered on this phone but not saved yet count too.
@@ -127,14 +137,38 @@
   }
   function mine(c) { return lang === 'all' || c.lang === lang; }
 
+  /* ---------- the later tier (Advanced mistakes) ---------- */
+  function adv() { try { var v = localStorage.getItem(ADV); return v === 'on' || v === 'off' ? v : 'auto'; } catch (e) { return 'auto'; } }
+  function tier(L) {
+    var st = { has: false, core: 0, settled: 0, open: 0, mode: adv(), unlocked: false, room: 0 }, keys = {}, r = 0, t = 0, from = addDays(today(), -30);
+    data.units.forEach(function (u) {
+      if (u.lang !== L) return; var p = data.prog[u.id]; keys[u.skill] = 1;
+      if (u.tier === 'later') { st.has = true; if (p && p.box < 6) st.open++; }
+      else { st.core++; if (p && p.box >= 6) st.settled++; }
+    });
+    Object.keys(data.days).forEach(function (day) {
+      if (day < from) return; var sk = data.days[day].skills || {};
+      Object.keys(sk).forEach(function (k) { if (keys[k]) { r += sk[k][0] || 0; t += sk[k][1] || 0; } });
+    });
+    // Automatic: opens when 8 in 10 core mistakes are settled (right after 16 days or more), pauses if old ones come back.
+    if (st.mode === 'on') st.unlocked = true;
+    else if (st.mode === 'auto') st.unlocked = st.core > 0 && st.settled >= 0.8 * st.core && !(t >= 10 && r / t < 0.7);
+    st.room = st.has && st.unlocked && st.open < 10 ? 2 : 0;
+    return st;
+  }
+
   /* ---------- picking today's cards ---------- */
   function pick() {
-    var t = today(), due = [], fresh = {};
-    data.cards.filter(mine).forEach(function (c) {
-      var p = data.prog[c.id];
-      if (!p) { (fresh[c.skill] = fresh[c.skill] || []).push(c); }
-      else if (String(p.due || '') <= t) due.push(c);
+    var t = today(), due = [], fresh = {}, later = {};
+    data.units.filter(mine).forEach(function (u) {
+      var p = data.prog[u.id];
+      if (p) { if (String(p.due || '') <= t) due.push(u); return; }
+      if (u.tier === 'later') { (later[u.lang] = later[u.lang] || []).push(u); return; }
+      var k = u.ord ? '~' + u.lang : u.skill; // a list with its own order is taught in that order
+      (fresh[k] = fresh[k] || []).push(u);
     });
+    var byOrd = function (a, b) { return a.ord - b.ord; };
+    Object.keys(fresh).forEach(function (k) { if (k.charAt(0) === '~') fresh[k].sort(byOrd); });
     due.sort(function (a, b) { var pa = data.prog[a.id], pb = data.prog[b.id]; return (pa.box - pb.box) || (pa.due < pb.due ? -1 : 1); });
     var keys = Object.keys(fresh).sort(function (a, b) { var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     // Start each day at a different skill, so new cards spread over all of them.
@@ -144,21 +178,55 @@
       if (list && list.length) news.push(list.shift());
       if (!list || !list.length) { keys.splice(turn % keys.length, 1); } else turn++;
     }
+    // Later-tier mistakes trickle in: at most two a session.
+    Object.keys(later).forEach(function (L) { var room = tier(L).room; if (room) news = later[L].sort(byOrd).slice(0, room).concat(news); });
     var out = due.slice(0, 5).concat(news.slice(0, SIZE - Math.min(5, due.length)));
     if (out.length < SIZE) out = out.concat(due.slice(5, 5 + SIZE - out.length));
     return shuffle(out.slice(0, SIZE));
   }
+  /* ---------- one mistake, many questions ---------- */
+  function ask(u, not) {
+    var p = data.prog[u.id], box = p ? p.box : 0, mem = read(VAR) || {}, last = not || mem[u.id] || '', pool = [];
+    u.items.forEach(function (c, i) {
+      if (c.kind !== 'pair') { pool.push(i + ':card'); return; }
+      pool.push(i + ':pick');
+      if (box >= 1) pool.push(i + ':judge');
+      if (box >= 3 && c.answer.split(' / ')[0].length <= 28) pool.push(i + ':fixit');
+    });
+    var other = pool.filter(function (x) { return x !== last; }); if (other.length) pool = other;
+    other = pool.filter(function (x) { return x.split(':')[0] !== last.split(':')[0]; }); if (other.length && Math.random() < 0.8) pool = other;
+    var v = pool[Math.floor(Math.random() * pool.length)], c = u.items[+v.split(':')[0]], s = v.split(':')[1];
+    mem[u.id] = v; write(VAR, mem);
+    var q = { u: u, id: u.id, item: c.id, v: v, lang: u.lang, skill: u.skill, skill_name: u.skill_name, why: c.why, kind: c.kind, prompt: c.prompt, options: c.options, answer: c.answer, accept: [c.answer], fix: c.answer, show: c.answer, typed: false, fixed: false, reveal: false };
+    if (s === 'card') {
+      var gaps = c.prompt.split('___').length - 1;
+      q.typed = c.kind === 'gap' && box >= 2 && gaps === 1 && c.answer.length <= 20;
+      if (gaps) q.show = fill(c.prompt, c.answer);
+      return q;
+    }
+    var alts = c.answer.split(' / '), good = alts[0], bad = c.prompt, hint = c.hint ? ' (' + c.hint + ')' : '';
+    q.kind = s; q.accept = alts; q.fix = good; q.show = good;
+    if (s === 'pick') { q.prompt = 'Which one is right?' + hint; q.options = [bad, good]; q.answer = good; }
+    else if (s === 'judge') { var x = Math.random() < 0.5 ? bad : good; q.prompt = '“' + x + '”' + hint; q.options = [YES, NO]; q.answer = x === good ? YES : NO; q.fixed = true; q.reveal = x !== good; }
+    else { q.prompt = '“' + bad + '”' + hint; q.typed = true; q.answer = good; }
+    return q;
+  }
+  function fill(prompt, answer) {
+    var parts = prompt.split('___'), a = parts.length > 2 ? answer.split(', ') : [answer];
+    return parts.map(function (x, i) { return i ? (a[i - 1] || '') + x : x; }).join('');
+  }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   function counts() {
     var t = today(), due = 0, fresh = 0;
-    data.cards.filter(mine).forEach(function (c) { var p = data.prog[c.id]; if (!p) fresh++; else if (String(p.due || '') <= t) due++; });
+    data.units.filter(mine).forEach(function (c) { var p = data.prog[c.id]; if (!p) { if (c.tier !== 'later') fresh++; } else if (String(p.due || '') <= t) due++; });
     return { due: due, fresh: fresh, day: data.days[t] || { cards: 0, right: 0, skills: {} } };
   }
 
   /* ---------- skills and trends ---------- */
   function skills() {
     var map = {}, from = addDays(today(), -30);
-    data.cards.forEach(function (c) {
+    data.units.forEach(function (c) {
+      if (c.tier === 'later' && !data.prog[c.id]) return;
       var s = map[c.skill] = map[c.skill] || { key: c.skill, name: c.skill_name, lang: c.lang, total: 0, seen: 0, solid: 0, right: 0, tries: 0 };
       s.total++; var p = data.prog[c.id]; if (p) { s.seen++; if (p.box >= 3) s.solid++; }
     });
@@ -188,9 +256,14 @@
     h.append(el('h1', null, title));
     return h;
   }
+  function langs(all) {
+    var has = {}; data.units.forEach(function (u) { has[u.lang] = 1; });
+    var l = [['es', 'Español'], ['en', 'English'], ['ca', 'Català']].filter(function (o) { return has[o[0]]; });
+    return all ? [['all', 'All']].concat(l) : l;
+  }
   function langPills() {
     var box = el('div', 'pills'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language');
-    [['all', 'Both'], ['es', 'Español'], ['en', 'English']].forEach(function (o) {
+    langs(true).forEach(function (o) {
       var b = btn('pill' + (lang === o[0] ? ' on' : ''), o[1], function () { lang = o[0]; try { localStorage.setItem(LANG, lang); } catch (e) {} render(); });
       b.setAttribute('aria-pressed', lang === o[0] ? 'true' : 'false'); box.append(b);
     });
@@ -220,8 +293,23 @@
     }
     var t = el('section', 'card link'); t.append(el('h3', null, 'Trends'), el('p', 'meta', sk.filter(function (s) { return s.state === 'Solid'; }).length + ' of ' + sk.length + ' skills solid'));
     t.append(btn('go ghost', 'See your trends', function () { view = 'trends'; render(); window.scrollTo(0, 0); }));
-    app.append(t, wordBox());
+    app.append(t); advBox(); app.append(wordBox());
     app.append(btn('linkish', 'Sign out', function () { try { localStorage.removeItem(KEY); } catch (e) {} write(QUEUE, null); showLogin('Signed out. This also signs out pleko 360 on this device.'); }));
+  }
+  function advBox() {
+    ['es', 'en', 'ca'].forEach(function (L) {
+      if (lang !== 'all' && lang !== L) return; var st = tier(L); if (!st.has) return;
+      var s = el('section', 'card'), box = el('div', 'pills');
+      var line = st.mode === 'off' ? 'Off. Only the core mistakes are practised.'
+        : st.unlocked ? (st.mode === 'on' ? 'On. Up to two finer points join each session.' : 'You have the basics down. A few finer points will start to appear.')
+        : 'Waiting until the basics are down: ' + st.settled + ' of ' + st.core + ' core mistakes settled so far.';
+      box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Advanced mistakes');
+      [['auto', 'Automatic'], ['on', 'On now'], ['off', 'Off']].forEach(function (o) {
+        var b = btn('pill' + (st.mode === o[0] ? ' on' : ''), o[1], function () { try { localStorage.setItem(ADV, o[0]); } catch (e) {} render(); });
+        b.setAttribute('aria-pressed', st.mode === o[0] ? 'true' : 'false'); box.append(b);
+      });
+      s.append(el('h3', null, 'Advanced mistakes'), el('p', 'meta', line), box); app.append(s);
+    });
   }
   function wordBox() {
     var s = el('section', 'card'), f = el('form', 'word'), i = el('input'), b = el('button', 'go ghost', 'Add'), m = el('p', 'meta', 'Heard a word you want, or one you are not sure you use right? Drop it here.');
@@ -230,7 +318,7 @@
     f.addEventListener('submit', function (ev) {
       ev.preventDefault(); var text = i.value.trim(); if (text.length < 2) return;
       b.disabled = true;
-      api(URLS.coach, { action: 'word', text: text, language: lang === 'en' ? 'en' : 'es' }, true).then(function (r) {
+      api(URLS.coach, { action: 'word', text: text, language: lang === 'en' || lang === 'ca' ? lang : 'es' }, true).then(function (r) {
         b.disabled = false;
         if (r.status === 200) { i.value = ''; m.textContent = 'Kept: "' + text + '". It joins your cards at the next refill.'; }
         else m.textContent = 'That did not save. Try again.';
@@ -263,7 +351,7 @@
     box.append(st, chart, el('p', 'meta', 'Taller = more cards that day. Teal = 8 in 10 right or better, honey = half or more, plum = under half.'));
     app.append(box);
 
-    [['es', 'Español'], ['en', 'English']].forEach(function (L) {
+    langs(false).forEach(function (L) {
       if (lang !== 'all' && lang !== L[0]) return;
       var list = skills().filter(function (s) { return s.lang === L[0]; });
       if (!list.length) return;
@@ -290,13 +378,12 @@
 
   /* ---------- a session ---------- */
   function start() {
-    var cards = pick(); if (!cards.length) return;
+    var cards = pick().map(function (u) { return ask(u); }); if (!cards.length) return;
     run = { cards: cards, i: 0, first: {}, again: [], answered: false };
     view = 'run'; render(); window.scrollTo(0, 0);
   }
   function fold(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function tidy(s) { return String(s).trim().toLowerCase().replace(/[.!?¿¡]+$/g, '').replace(/\s+/g, ' '); }
-  function typed(c) { var p = data.prog[c.id]; return c.kind === 'gap' && p && p.box >= 2 && c.answer.length <= 20 && c.prompt.indexOf('___') >= 0; }
+  function tidy(s) { return String(s).trim().toLowerCase().replace(/[’`´]/g, "'").replace(/l[.\-•]l/g, 'l·l').replace(/[.!?¿¡]+$/g, '').replace(/\s+/g, ' '); }
   function runView() {
     var all = run.cards.concat(run.again), c = all[run.i];
     if (!c) return endView();
@@ -315,39 +402,46 @@
     var fb = el('div', 'fb'); fb.setAttribute('aria-live', 'polite');
     var answer = function (given, ok, note) {
       if (run.answered) return; run.answered = true;
-      if (!(c.id in run.first)) { run.first[c.id] = ok; if (!ok) run.again.push(c); }
-      var gapEl = prompt.querySelector('.gap'); if (gapEl) { gapEl.textContent = c.answer; gapEl.classList.add('filled'); }
+      if (!(c.id in run.first)) { run.first[c.id] = ok; if (!ok) run.again.push(ask(c.u, c.v)); }
+      var gapEls = prompt.querySelectorAll('.gap'), bits = gapEls.length > 1 ? c.answer.split(', ') : [c.answer];
+      Array.prototype.forEach.call(gapEls, function (g, i) { g.textContent = bits[i] || ''; g.classList.add('filled'); });
       fb.className = 'fb show ' + (ok ? 'ok' : 'no');
       fb.append(el('b', null, ok ? (note || 'Right.') : 'Not quite.'));
-      if (!ok) { var fix = el('p', 'fix'); fix.append(el('span', null, 'It is: '), el('strong', null, c.answer)); fb.append(fix); }
+      if (!ok || c.reveal) { var fix = el('p', 'fix'); fix.append(el('span', null, 'It is: '), el('strong', null, c.fix)); fix.lastChild.lang = c.lang; fb.append(fix); }
       if (c.why) fb.append(el('p', 'why', c.why));
       var next = btn('go', run.i + 1 >= run.cards.concat(run.again).length ? 'Finish' : 'Next', function () { run.i++; run.answered = false; render(); window.scrollTo(0, 0); });
-      fb.append(next); next.focus();
+      fb.append(next);
+      var rep = btn('linkish small', 'Something wrong with this card?', function () {
+        rep.disabled = true; rep.textContent = 'Thanks, noted for checking.';
+        api(URLS.coach, { action: 'word', text: 'CARD ' + c.item + ' ' + c.v, language: c.lang }, true).catch(function () {});
+      });
+      fb.append(rep); next.focus();
       if (ok && !calm()) card.classList.add('pop');
     };
-    if (typed(c)) {
+    if (c.typed) {
       var f = el('form', 'type'), inp = el('input'), go = el('button', 'go', 'Check');
-      f.noValidate = true; inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Type the missing words'); inp.placeholder = 'Type the missing word'; go.type = 'submit';
+      f.noValidate = true; inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false; inp.setAttribute('aria-label', c.kind === 'fixit' ? 'Type it the right way' : 'Type the missing words'); inp.placeholder = c.kind === 'fixit' ? 'Type it the right way' : 'Type the missing word'; go.type = 'submit';
       inp.lang = c.lang; f.append(inp, go);
       f.addEventListener('submit', function (ev) {
-        ev.preventDefault(); if (run.answered) return; var v = tidy(inp.value), a = tidy(c.answer); if (!v) return;
+        ev.preventDefault(); if (run.answered) return; var v = tidy(inp.value), acc = c.accept.map(tidy); if (!v) return;
         inp.disabled = true; go.disabled = true;
-        if (v === a) answer(v, true);
-        else if (fold(v) === fold(a)) answer(v, c.skill !== 'accent', 'Right. Mind the accent: ' + c.answer);
+        var near = acc.filter(function (a) { return fold(a) === fold(v); })[0];
+        if (acc.indexOf(v) >= 0) answer(v, true);
+        else if (near) answer(v, !/accent$/.test(c.skill), 'Right. Mind the accent: ' + c.fix);
         else answer(v, false);
       });
-      card.append(el('p', 'meta', 'You know this one. No choices this time.'), f, fb);
+      card.append(el('p', 'meta', c.kind === 'fixit' ? 'Type it the way it should be.' : 'You know this one. No choices this time.'), f, fb);
       app.append(card); inp.focus();
     } else {
       var opts = el('div', 'opts');
-      shuffle(c.options).forEach(function (o) {
+      (c.fixed ? c.options : shuffle(c.options)).forEach(function (o) {
         var b = btn('opt', o, function () {
           if (run.answered) return; var ok = o === c.answer;
           Array.prototype.forEach.call(opts.children, function (x) { x.disabled = true; if (x.textContent === c.answer) x.classList.add('right'); });
           if (!ok) b.classList.add('wrong');
           answer(o, ok);
         });
-        b.lang = c.lang; opts.append(b);
+        if (!c.fixed) b.lang = c.lang; opts.append(b);
       });
       card.append(opts, fb); app.append(card);
     }
@@ -355,7 +449,7 @@
   function finish() {
     // Work out each answered card's next visit, and today's totals, then save in the background.
     var t = today(), ids = Object.keys(run.first), rows = [], byId = {};
-    data.cards.forEach(function (c) { byId[c.id] = c; });
+    run.cards.forEach(function (c) { byId[c.id] = c; });
     var day = data.days[t] ? JSON.parse(JSON.stringify(data.days[t])) : { cards: 0, right: 0, skills: {} };
     ids.forEach(function (id) {
       var ok = run.first[id], p = data.prog[id] || { box: 0, seen: 0, right: 0, wrong: 0 };
@@ -364,7 +458,7 @@
       var k = byId[id].skill, s = day.skills[k] = day.skills[k] || [0, 0];
       s[1]++; if (ok) s[0]++; day.cards++; if (ok) day.right++;
     });
-    var done = { first: run.first, cards: run.cards.concat(run.again).filter(function (c, i, a) { return a.indexOf(c) === i && c.id in run.first; }) };
+    var done = { first: run.first, cards: run.cards.concat(run.again).filter(function (c) { return c.id in run.first; }).filter(function (c, i, a) { return a.map(function (x) { return x.id; }).indexOf(c.id) === i; }) };
     if (rows.length) { var q = read(QUEUE) || []; var item = { on: t, rows: rows, day: day }; q.push(item); write(QUEUE, q); apply(data, item); flush(); }
     run = null; view = 'home'; app.replaceChildren(); summary(done);
   }
@@ -377,7 +471,7 @@
     app.append(head('pleko Language coach'), s);
     if (missed.length) {
       var m = el('section', 'card'); m.append(el('h3', null, 'Worth one more look'));
-      missed.forEach(function (c) { var r = el('div', 'slip'); r.append(el('b', null, c.prompt.indexOf('___') >= 0 ? c.prompt.replace('___', c.answer) : c.answer), el('small', null, c.why)); r.firstChild.lang = c.lang; m.append(r); });
+      missed.forEach(function (c) { var r = el('div', 'slip'); r.append(el('b', null, c.show), el('small', null, c.why)); r.firstChild.lang = c.lang; m.append(r); });
       app.append(m);
     }
     app.append(btn('go', 'Back to start', function () { render(); window.scrollTo(0, 0); }));
