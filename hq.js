@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var BUILD = 98; // keep equal to version.json and the ?v= in index.html
+  var BUILD = 99; // keep equal to version.json and the ?v= in index.html
   var N8N = 'https://n8n-t5ly.srv2030958.hstgr.cloud/webhook/';
   // Auto-update: on open and on return, reload when a newer version is live (home-screen app never needs reinstalling).
   function checkUpdate() {
@@ -286,6 +286,7 @@
     if (Array.isArray(d.uptime)) d.uptime = d.uptime.map(function (u, i) { return { name: u.group === 'Other websites' ? 'Personal site' : (['Website', 'Website EN', 'Dashboard', 'Client app', 'Automations', 'Database', 'Chat bridge'][i] || 'Service ' + (i + 1)), group: u.group, status: u.status }; });
     if (d.usage) d.usage = { days: ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'].map(function (l, i) { return { label: l, count: [4, 1, 0, 6, 5, 7, 3][i] }; }), week: 26, active: 6, tabs: { overview: 26, tasks: 9, me: 5, people: 3 } };
     if (Array.isArray(d.app_opens)) d.app_opens = d.app_opens.slice(0, 2).map(function (a, i) { return { app: ['Social app', 'Video app'][i], today: [3, 1][i], week: [17, 9][i], days: (a.days || []).map(function (x, j) { return { label: x.label, count: [2, 4, 1, 3, 2, 2, 3][(j + i) % 7] }; }) }; });
+    if (Array.isArray(d.security)) d.security = d.security.slice(0, 2).map(function (x, i) { return { id: 'demo-sec' + i, title: 'Security notice', what: ['A new passkey was added to a demo account.', 'A new sign-in on a demo device.'][i], from: ['Demo Accounts', 'Demo Accounts'][i], at: new Date(Date.now() - (i + 1) * 864e5).toISOString(), link: '' }; });
     if (Array.isArray(d.suggestions)) d.suggestions = d.suggestions.slice(0, 2).map(function (x, i) { return { id: 'demo-s' + i, title: ['Send the case study to two warm contacts', 'Block one morning for the new offer page'][i], note: ['Both asked about results last month.', ''][i], source: ['Assistant', 'Assistant'][i] }; });
     if (d.health) {
       var hp = [], hd = new Date(d.today + 'T12:00:00Z'); for (var hi = 0; hi < 60; hi++) hp.push(Math.round((68.4 + hi * 0.071 + 0.35 * Math.sin(hi * 1.3)) * 10) / 10);
@@ -358,7 +359,7 @@
     'Write the welcome email sequence': 'Escribir secuencia de emails de bienvenida', 'Set up invoice reading automation': 'Montar lectura automática de facturas', 'Record a 2-minute product demo': 'Grabar demo de 2 minutos', 'Publish a case study': 'Publicar caso de cliente', 'Tidy the CRM pipeline': 'Ordenar embudo del CRM', 'Test the booking chatbot': 'Probar chatbot de reservas', 'Plan next month\'s content': 'Planificar contenido del mes', 'Review website analytics': 'Revisar analítica web', 'Draft the onboarding checklist': 'Preparar checklist de bienvenida', 'Automate weekly reports': 'Automatizar informes semanales', 'Update service pricing page': 'Actualizar página de tarifas', 'Back up all workflows': 'Copia de seguridad de flujos',
     'Send proposal to Acme Studio': 'Enviar propuesta a Acme Studio', 'Deliver the chatbot to Bloom Café': 'Entregar chatbot a Bloom Café', 'Invoice Nordic Dental': 'Facturar a Nordic Dental', 'Onboarding call with Casa Verde': 'Llamada de bienvenida con Casa Verde', 'Review results with Acme Studio': 'Revisar resultados con Acme Studio', 'Send case study draft to Olive & Co': 'Enviar borrador del caso a Olive & Co', 'Renew retainer with Studio Lumen': 'Renovar cuota con Studio Lumen', 'Clients by month': 'Clientes por mes', 'Booked up until mid-January. New projects start from 18 Jan.': 'Agenda completa hasta mediados de enero. Nuevos proyectos a partir del 18 de enero.', 'Kick-off call with Bloom Café': 'Llamada de arranque con Bloom Café', 'Follow up with Nordic Dental': 'Seguimiento con Nordic Dental', 'Contract template for new clients': 'Plantilla de contrato para clientes', 'Monthly report for Olive & Co': 'Informe mensual para Olive & Co', 'Workshop prep for Studio Lumen': 'Preparar taller de Studio Lumen',
     'Book a haircut': 'Pedir cita en la peluquería', 'Pay the electricity bill': 'Pagar factura de la luz', 'Buy a birthday present': 'Comprar regalo de cumpleaños', 'Sort the receipts folder': 'Ordenar carpeta de tickets', 'Call the landlord': 'Llamar al casero', 'Clean out the inbox': 'Vaciar bandeja de entrada',
-    'Coming up': 'Próximamente', 'Plan': 'Plan', 'People': 'Personas', 'More': 'Más', 'Tools': 'Herramientas', 'Money': 'Dinero', 'All': 'Todo', 'Now': 'Ahora', 'Then today': 'Después, hoy', 'Needs you': 'Te necesita', 'After that:': 'Después:', 'Waiting on them:': 'Esperando respuesta:', 'Ask:': 'Contacto:', 'Birthday:': 'Cumpleaños:', 'Start ↗': 'Empezar ↗', 'Plan →': 'Plan →', 'This week': 'Esta semana', 'Ask or tell pleko': 'Pregunta o dile a pleko', 'Email ↗': 'Correo ↗', 'Drafts ↗': 'Borradores ↗', 'Okay. Here is the next one.': 'Vale. Aquí va el siguiente.', 'Five minutes in. Keep going, or tick it.': 'Cinco minutos hechos. Sigue, o márcalo.', 'Open Clients →': 'Abrir Clientes →', 'Open Tools →': 'Abrir Herramientas →', 'Open People →': 'Abrir Personas →', 'Sort them in chat': 'Ordenarlas en el chat', 'Client question': 'Pregunta de cliente', 'Nobody to show yet.': 'Aún no hay nadie.', 'Loading pleko 360…': 'Cargando pleko 360…', 'No connection to pleko 360.': 'Sin conexión con pleko 360.', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', 'All tasks': 'Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
+    'Coming up': 'Próximamente', 'Plan': 'Plan', 'People': 'Personas', 'More': 'Más', 'Tools': 'Herramientas', 'Money': 'Dinero', 'All': 'Todo', 'Now': 'Ahora', 'Then today': 'Después, hoy', 'Needs you': 'Te necesita', 'Security notices': 'Avisos de seguridad', 'Got it, hide these': 'Entendido, ocultar', 'Hidden until a new one arrives.': 'Oculto hasta que llegue uno nuevo.', 'Security notice': 'Aviso de seguridad', 'Open in Gmail ↗': 'Abrir en Gmail ↗', 'After that:': 'Después:', 'Waiting on them:': 'Esperando respuesta:', 'Ask:': 'Contacto:', 'Birthday:': 'Cumpleaños:', 'Start ↗': 'Empezar ↗', 'Plan →': 'Plan →', 'This week': 'Esta semana', 'Ask or tell pleko': 'Pregunta o dile a pleko', 'Email ↗': 'Correo ↗', 'Drafts ↗': 'Borradores ↗', 'Okay. Here is the next one.': 'Vale. Aquí va el siguiente.', 'Five minutes in. Keep going, or tick it.': 'Cinco minutos hechos. Sigue, o márcalo.', 'Open Clients →': 'Abrir Clientes →', 'Open Tools →': 'Abrir Herramientas →', 'Open People →': 'Abrir Personas →', 'Sort them in chat': 'Ordenarlas en el chat', 'Client question': 'Pregunta de cliente', 'Nobody to show yet.': 'Aún no hay nadie.', 'Loading pleko 360…': 'Cargando pleko 360…', 'No connection to pleko 360.': 'Sin conexión con pleko 360.', 'Waiting on someone': 'Esperando a alguien', 'No date yet': 'Sin fecha', 'Home': 'Casa', 'All tasks': 'Todas las tareas', 'See all tasks': 'Ver todas las tareas', 'Move up': 'Subir', 'Move down': 'Bajar',
     'Asks this week': 'Peticiones esta semana', 'An ask is any message or outreach you send, whatever the answer. The reply does not change the count.': 'Una petición es cualquier mensaje o contacto que envías, sea cual sea la respuesta. La respuesta no cambia el recuento.',
     'Log an ask': 'Apuntar una petición', 'Follow-ups to send': 'Seguimientos por enviar', 'Sent': 'Enviado', 'None yet': 'Aún nada', 'Yes': 'Sí', 'Call': 'Llamada', 'In person': 'En persona', 'Other': 'Otro', 'Who did you ask?': '¿A quién se lo pediste?', 'Log it': 'Apuntar', 'Cancel': 'Cancelar', 'No asks yet.': 'Aún no hay peticiones.',
     'Liked the proposal, send the next step': 'Le gustó la propuesta, envía el siguiente paso',
@@ -377,7 +378,7 @@
   };
   var ES_RX = [
     [/^Coming back most often: /, 'Lo que más vuelve: '],
-    [/^(\d+) suggestions?$/, function (m, n) { return n + (n === '1' ? ' sugerencia' : ' sugerencias'); }], [/^From (.+)$/, 'De $1'],
+    [/^(\d+) notices? this week, nothing to do unless it was not you$/, function (m, n) { return n + (n === '1' ? ' aviso' : ' avisos') + ' esta semana, nada que hacer salvo que no fueras tú'; }], [/^(\d+) suggestions?$/, function (m, n) { return n + (n === '1' ? ' sugerencia' : ' sugerencias'); }], [/^From (.+)$/, 'De $1'],
     [/^kg to your goal of (\d+)$/, 'kg hasta tu objetivo de $1'], [/^Scale first, before breakfast\. \((\d+)\/(\d+) this week\) →$/, 'Primero la báscula, antes de desayunar. ($1/$2 esta semana) →'], [/^Goal (\d+)$/, 'Objetivo $1'], [/^Ideal (\d+)$/, 'Ideal $1'], [/^Good range (\d+) to (\d+)$/, 'Buen rango $1 a $2'], [/^in your good range, (\d+) to (\d+)$/, 'en tu buen rango, $1 a $2'], [/^kg to your ideal of (\d+)$/, 'kg hasta tu ideal de $1'],
     [/^(\d+) steps have an old date\. Sort them in a minute →$/, '$1 pasos tienen una fecha antigua. Ordénalos en un minuto →'],
     [/^Next up when you are back: (.+)$/, 'Lo siguiente cuando vuelvas: $1'],
@@ -2290,6 +2291,31 @@
       box.append(rest);
     }
   }
+  /* Security notices (29 Dec 2026): account-safety emails (new sign-in, passkey, password changed) used to ping Telegram.
+     Now the email agent files them as category Security and this quiet box lists the last 7 days, folded, on Today only.
+     "Got it" hides what is shown now, in this browser only; a newer notice brings the box back. No red, no counting against anyone. */
+  function securityBox() {
+    var all = (Array.isArray(data.security) ? data.security : []);
+    var seen = ''; try { seen = localStorage.getItem('pleko-360-sec-seen') || ''; } catch (e) { seen = ''; }
+    var list = all.filter(function (x) { return x && x.at && x.at > seen; });
+    if (!list.length) return null;
+    var d = el('details', 'secbox'), sm = el('summary'), k = el('span', 'secbox-k', 'Security notices');
+    sm.append(k, el('small', null, plural(list.length, 'notice', 'notices') + ' this week, nothing to do unless it was not you'));
+    d.append(sm);
+    var ul = el('ul', 'okc-list');
+    list.forEach(function (x) {
+      var li = el('li'); li.append(el('span', null, x.what || x.title || 'Security notice'));
+      var meta = [x.from, agoText(x.at)].filter(Boolean).join(' · ');
+      if (meta) li.append(el('small', null, meta));
+      if (x.link && /^https:\/\/mail\.google\.com\//.test(x.link)) { var a = el('a', 'secbox-a', 'Open in Gmail ↗'); a.href = x.link; a.target = '_blank'; a.rel = 'noopener noreferrer'; li.append(a); }
+      ul.append(li);
+    });
+    d.append(ul);
+    var got = el('button', 'okc-btn line', 'Got it, hide these'); got.type = 'button';
+    got.addEventListener('click', function () { try { localStorage.setItem('pleko-360-sec-seen', list[0].at); } catch (e) {} render(); toast('Hidden until a new one arrives.'); });
+    d.append(got);
+    return d;
+  }
   function agoText(iso) {
     var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
     if (!isFinite(m)) return '';
@@ -2596,6 +2622,7 @@
 
     var app = $('app'); app.replaceChildren(); app.className = '';
     if (today) {
+      var secB = null; try { secB = securityBox(); } catch (e) { secB = null; } if (secB) app.append(secB);
       app.append(weekFold(lanes, wk, closed, done, total));
     } else if (tab === 'tasks') {
       app.append(subNav([['tasks', 'All'], ['pleko', 'pleko'], ['home', 'Home']], view, 'Plan'));
